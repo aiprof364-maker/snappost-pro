@@ -28,6 +28,26 @@ const FREE_START_FEATURES = [
   "Connect or create one Facebook Page when you are ready to publish",
 ] as const;
 
+const PROOF_POST_TIPS: ReadonlyArray<{
+  title: string;
+  body: string;
+  example?: string;
+}> = [
+  {
+    title: "Before-and-after shots",
+    body: "Show the starting point and the finished result in the same post. The change is the proof.",
+  },
+  {
+    title: "The owner in frame",
+    body: "Stand with the finished work so people see the person who did the job.",
+  },
+  {
+    title: "A specific caption",
+    body: "Name the town, the job type, and the result.",
+    example: "Kitchen repaint in Maplewood, finished in three days.",
+  },
+];
+
 const LOCAL_BUSINESS_CATEGORIES = [
   {
     title: "Trades & Home Services",
@@ -111,6 +131,10 @@ export default function Home() {
           }}
         />
         <div className="container pb-3 pt-4 sm:pb-3 sm:pt-5 md:pb-3 md:pt-6">
+          <p className="font-display mx-auto mb-4 max-w-3xl rounded-2xl border border-primary/20 bg-primary/5 px-4 py-3 text-center text-xl font-bold leading-tight text-foreground sm:px-6 sm:text-2xl">
+            Customers can spot stock and AI images. Your real job photos win the
+            job.
+          </p>
           <div className="mx-auto grid max-w-[90rem] items-start gap-4 xl:grid-cols-[minmax(0,1.45fr)_minmax(22rem,0.8fr)] xl:gap-6">
             <ResultsFirstHero freeStartFeatures={FREE_START_FEATURES} />
 
@@ -180,6 +204,74 @@ export default function Home() {
                 Facebook Page when you are ready to publish
               </p>
             </div>
+          </div>
+        </div>
+      </section>
+
+      <section
+        aria-labelledby="proof-post-heading"
+        className="border-t border-border/60 py-3"
+      >
+        <div className="container">
+          <div className="mx-auto max-w-2xl text-center">
+            <p className="text-sm font-bold uppercase tracking-[0.16em] text-primary">
+              Proof of real work
+            </p>
+            <h2
+              id="proof-post-heading"
+              className="font-display mt-3 text-3xl font-bold sm:text-4xl"
+            >
+              What makes a strong proof post
+            </h2>
+            <p className="mt-3 text-muted-foreground">
+              Customers can spot stock and AI images. Your real job photos win
+              the job. These three details make that photo specific enough to
+              trust.
+            </p>
+          </div>
+          <div className="mt-12 grid gap-6 md:grid-cols-3">
+            {PROOF_POST_TIPS.map(tip => (
+              <div
+                key={tip.title}
+                className="rounded-xl border border-border bg-card p-6 text-left"
+              >
+                <h3 className="font-semibold">{tip.title}</h3>
+                <p className="mt-2 text-sm leading-6 text-muted-foreground">
+                  {tip.body}
+                </p>
+                {tip.example ? (
+                  <p className="mt-3 rounded-lg border border-primary/15 bg-primary/5 px-3 py-2 text-sm font-medium leading-6 text-foreground">
+                    <span className="font-semibold">Example. </span>
+                    {tip.example}
+                  </p>
+                ) : null}
+              </div>
+            ))}
+          </div>
+          <div className="mt-8 text-center">
+            {isAuthenticated ? (
+              <Link href="/dashboard">
+                <Button
+                  size="lg"
+                  className="w-full gap-2 px-8 py-6 text-base font-semibold sm:w-auto"
+                >
+                  Go to dashboard <ArrowRight className="h-5 w-5" />
+                </Button>
+              </Link>
+            ) : (
+              <a href={primaryCta}>
+                <Button
+                  size="lg"
+                  className="w-full gap-2 px-8 py-6 text-base font-semibold sm:w-auto"
+                >
+                  Create my free post preview{" "}
+                  <ArrowRight className="h-5 w-5 text-emerald-300" />
+                </Button>
+              </a>
+            )}
+            <p className="mt-3 text-sm text-muted-foreground">
+              3 free posts. No card required.
+            </p>
           </div>
         </div>
       </section>

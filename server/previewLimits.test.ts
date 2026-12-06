@@ -90,7 +90,7 @@ describe("anonymous preview limits", () => {
     );
     expect(blocked).toEqual({ ok: false, scope: "daily" });
     expect(previewLimitMessage("daily", limits)).toContain("3");
-    expect(previewLimitMessage("global", limits)).toContain("3 free posts");
+    expect(previewLimitMessage("global", limits)).toContain("5 free posts a month");
   });
 
   it("refunds a counted attempt that never reached the caption model", () => {

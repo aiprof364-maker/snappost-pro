@@ -31,7 +31,8 @@ export default function ReferralPanel() {
       <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
         Share your link. When a new business creates an account, you get{" "}
         {data.signupBonusPosts} extra free posts, up to {data.maxSignupBonuses}{" "}
-        signups. Extra posts are added to the free allowance. When they become
+        signups. Extra posts are added to that month's free allowance, and they
+        do not reset. When they become
         a paying customer, you get {credit} off a future invoice. A trial by
         itself does not count.
       </p>

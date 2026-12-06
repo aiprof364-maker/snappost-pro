@@ -73,6 +73,11 @@ export function registerAuthRoutes(app: Express) {
         ...getSessionCookieOptions(req),
         maxAge: sessionCookieMaxAge(),
       });
+      if (authResult.founding?.status === "claimed") {
+        redirectUrl.searchParams.set("founding", "claimed");
+      } else if (authResult.founding?.status === "full") {
+        redirectUrl.searchParams.set("founding", "full");
+      }
       if (authResult.accountCreated) {
         redirectUrl.searchParams.set("account_created", "1");
         if (authResult.user.role !== "admin") {

@@ -67,7 +67,7 @@ export function previewLimitMessage(
   if (scope === "daily") {
     return `You can create up to ${limits.ipDailyLimit} free previews a day from this network. Please try again tomorrow.`;
   }
-  return "Free previews are paused until tomorrow so this tool stays available. Sign up for 3 free posts with no card, or try again tomorrow.";
+  return "Free previews are paused until tomorrow so this tool stays available. Sign up for 5 free posts a month with no card, or try again tomorrow.";
 }
 
 function freshBucket(

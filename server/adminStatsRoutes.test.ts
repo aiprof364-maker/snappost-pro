@@ -55,6 +55,11 @@ const stats: AdminStats = {
     previewDay1Reminders: { sent: 0, failed: 0, lastRun: null },
     previewDay3Reminders: { sent: 0, failed: 0, lastRun: null },
   },
+  offers: {
+    freePlanUsers: 1,
+    freePostsMade: 0,
+    foundingSpotsClaimed: 0,
+  },
 };
 
 let server: Server;

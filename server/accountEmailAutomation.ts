@@ -438,15 +438,28 @@ export function buildDueAccountEmailQuery(now: Date) {
 
 function metadataDates(metadata: string | null) {
   try {
-    const parsed = JSON.parse(metadata ?? "{}") as { trialEndsAt?: string; renewalAt?: string; subscriptionStatus?: "trialing" | "active"; contactId?: number };
+    const parsed = JSON.parse(metadata ?? "{}") as {
+      trialEndsAt?: string;
+      renewalAt?: string;
+      foundingEndsAt?: string;
+      subscriptionStatus?: "trialing" | "active";
+      contactId?: number;
+    };
     return {
       trialEndsAt: toDate(parsed.trialEndsAt),
       renewalAt: toDate(parsed.renewalAt),
+      foundingEndsAt: toDate(parsed.foundingEndsAt),
       subscriptionStatus: parsed.subscriptionStatus,
       contactId: Number.isSafeInteger(parsed.contactId) ? parsed.contactId : undefined,
     };
   } catch {
-    return {};
+    return {
+      trialEndsAt: null,
+      renewalAt: null,
+      foundingEndsAt: null,
+      subscriptionStatus: undefined,
+      contactId: undefined,
+    };
   }
 }
 
@@ -504,6 +517,20 @@ async function deliverOne(connection: PoolConnection, delivery: AccountDeliveryR
       ],
     );
     return false;
+  }
+  if (delivery.kind === "founding-review" && delivery.userId) {
+    const [reviews] = await connection.execute<RowDataPacket[]>(
+      "SELECT reviewNote FROM founding_claims WHERE userId = ? LIMIT 1",
+      [delivery.userId]
+    );
+    const note = reviews[0]?.reviewNote;
+    if (typeof note === "string" && note.trim()) {
+      await connection.execute(
+        "UPDATE account_email_delivery SET status = 'cancelled', nextAttemptAt = NULL, lastErrorClass = 'review_received' WHERE id = ?",
+        [delivery.id]
+      );
+      return false;
+    }
   }
   if (!delivery.email || (!delivery.userId && !allowsMissingUser(delivery.kind))) {
     await connection.execute("UPDATE account_email_delivery SET status = 'cancelled', nextAttemptAt = NULL, lastErrorClass = 'recipient_unavailable' WHERE id = ?", [delivery.id]);
@@ -596,6 +623,7 @@ async function deliverOne(connection: PoolConnection, delivery: AccountDeliveryR
       trialEndsAt: dates.trialEndsAt,
       renewalAt: dates.renewalAt,
       subscriptionStatus: dates.subscriptionStatus,
+      foundingEndsAt: dates.foundingEndsAt,
       contact,
       signInUrl: previewSend?.signInUrl,
       unsubscribeUrl: previewSend?.unsubscribeUrl,

@@ -450,8 +450,8 @@ export function BrandNameNudge({ onAdd }: { onAdd: () => void }) {
     >
       <h2 className="font-display text-lg font-bold">Add your business name</h2>
       <p className="mt-1 text-sm">
-        You skipped this at sign-up, so posts without a logo only show the
-        SnapPost mark. Add your business name and new posts will show it.
+        You skipped this at sign-up. Add your business name and new posts
+        without a logo can show it.
       </p>
       <Button type="button" className="mt-4" size="sm" onClick={onAdd}>
         Add your business name

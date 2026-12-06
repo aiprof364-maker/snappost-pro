@@ -3,13 +3,14 @@ import { getUploadLimitNotice } from "./uploadLimit";
 
 describe("getUploadLimitNotice", () => {
   it("returns no notice while the account can still create a post", () => {
-    expect(getUploadLimitNotice("free", { used: 2, limit: 3 })).toBeNull();
+    expect(getUploadLimitNotice("free", { used: 2, limit: 5 })).toBeNull();
     expect(getUploadLimitNotice("pro", { used: 300, limit: null })).toBeNull();
   });
 
   it("explains a free-account lock and gives the user a pricing route", () => {
-    expect(getUploadLimitNotice("free", { used: 5, limit: 3 })).toEqual({
-      message: "You've used all 3 free posts. Choose a plan to keep creating posts.",
+    expect(getUploadLimitNotice("free", { used: 5, limit: 5 })).toEqual({
+      message:
+        "You've used all 5 free posts this month. Choose a plan to keep creating posts and remove the SnapPost mark, or wait until the 1st.",
       action: { href: "/pricing", label: "Choose a plan" },
     });
   });

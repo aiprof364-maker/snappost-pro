@@ -47,7 +47,7 @@ export type TradeLandingPage = TradeLandingNavItem & {
   closingBody: string;
 };
 
-const PRICING_ANSWER = `You can create ${PLAN_POST_LIMITS.free} Facebook posts free, and no card is required. After that, Starter is ${PLANS.starter.priceLabel} for ${PLANS.starter.postsPerMonth.replace(" / ", " per ")} and Pro is ${PLANS.pro.priceLabel} for ${PLANS.pro.postsPerMonth.replace(" / ", " per ")}. Paid plans have no SnapPost watermark.`;
+const PRICING_ANSWER = `You can create ${PLAN_POST_LIMITS.free} Facebook posts each calendar month on the free plan, and no card is required. Free images include a small Made with SnapPost mark. After that, or to remove the mark, Starter is ${PLANS.starter.priceLabel} for ${PLANS.starter.postsPerMonth.replace(" / ", " per ")} and Pro is ${PLANS.pro.priceLabel} for ${PLANS.pro.postsPerMonth.replace(" / ", " per ")}. Paid plans have no SnapPost watermark. The first 100 people can also claim Pro free for 3 months, with no card and no charge unless they subscribe.`;
 
 const PAGE_LATER =
   "No. Make the preview from a photo first. Add a logo only if you have one. Connect a Facebook Page, or follow the steps to create one, when you decide to publish.";
@@ -64,7 +64,7 @@ function page(
 export const contractorsPage = page("contractors", {
   title: "Facebook Post Ideas for Contractors | SnapPost Pro",
   description:
-    "Facebook post ideas for contractors, made from finished-job photos. Add your logo, review the caption, and start with 3 free posts. No card required.",
+    "Facebook post ideas for contractors, made from finished-job photos. Add your logo, review the caption, and start with 5 free posts a month. No card required.",
   h1: "Facebook post ideas for contractors",
   eyebrow: "For contractors — no Page or logo needed to start",
   intro:
@@ -143,13 +143,13 @@ export const contractorsPage = page("contractors", {
   ],
   closingHeading: "Post the job you finished today.",
   closingBody:
-    "See the branded post before you enter an email. Then sign up for 3 free posts. No card required.",
+    "See the branded post before you enter an email. Then sign up for 5 free posts a month. No card required.",
 });
 
 export const landscapersPage = page("landscapers", {
   title: "Facebook Post Ideas for Landscapers | SnapPost Pro",
   description:
-    "Facebook post ideas for landscapers, from mowing, planting, and patio photos. Review the caption and start with 3 free posts. No card required.",
+    "Facebook post ideas for landscapers, from mowing, planting, and patio photos. Review the caption and start with 5 free posts a month. No card required.",
   h1: "Facebook post ideas for landscapers",
   eyebrow: "For landscapers — no Page or logo needed to start",
   intro:
@@ -229,13 +229,13 @@ export const landscapersPage = page("landscapers", {
   ],
   closingHeading: "Post the yard while it still looks finished.",
   closingBody:
-    "Create the preview from today's photo, then sign up for 3 free posts. No card required.",
+    "Create the preview from today's photo, then sign up for 5 free posts a month. No card required.",
 });
 
 export const hairdressersPage = page("hairdressers", {
   title: "Facebook Post Ideas for Salons | SnapPost Pro",
   description:
-    "Facebook post ideas for salons and hairdressers. Turn a color, cut, or shop photo into a branded post. 3 free posts, no card required.",
+    "Facebook post ideas for salons and hairdressers. Turn a color, cut, or shop photo into a branded post. 5 free posts a month, no card required.",
   h1: "Facebook post ideas for salons and hairdressers",
   eyebrow: "For salons and hairdressers — no Page or logo needed to start",
   intro:
@@ -314,13 +314,13 @@ export const hairdressersPage = page("hairdressers", {
   ],
   closingHeading: "Post the work between clients.",
   closingBody:
-    "Preview the post from a photo you already have, then sign up for 3 free posts. No card required.",
+    "Preview the post from a photo you already have, then sign up for 5 free posts a month. No card required.",
 });
 
 export const foodTrucksPage = page("food-trucks", {
   title: "Social Media for Food Trucks | SnapPost Pro",
   description:
-    "Social media for food trucks: turn today's special, truck, or line photo into a Facebook post. Start with 3 free posts. No card required.",
+    "Social media for food trucks: turn today's special, truck, or line photo into a Facebook post. Start with 5 free posts a month. No card required.",
   h1: "Social media for food trucks",
   eyebrow: "For food trucks — no Page or logo needed to start",
   intro:
@@ -400,13 +400,13 @@ export const foodTrucksPage = page("food-trucks", {
   ],
   closingHeading: "Tell people where the truck is today.",
   closingBody:
-    "Turn the photo you just took into a post preview, then sign up for 3 free posts. No card required.",
+    "Turn the photo you just took into a post preview, then sign up for 5 free posts a month. No card required.",
 });
 
 export const realtorsPage = page("realtors", {
   title: "Facebook Post Ideas for Realtors | SnapPost Pro",
   description:
-    "Facebook post ideas for realtors, made from listing and open-house photos. Review the caption and start with 3 free posts. No card required.",
+    "Facebook post ideas for realtors, made from listing and open-house photos. Review the caption and start with 5 free posts a month. No card required.",
   h1: "Facebook post ideas for realtors",
   eyebrow: "For realtors — no Page or logo needed to start",
   intro:
@@ -485,13 +485,13 @@ export const realtorsPage = page("realtors", {
   ],
   closingHeading: "Turn today's listing photo into a post.",
   closingBody:
-    "Preview the post before you sign up. 3 free posts, and no card required.",
+    "Preview the post before you sign up. 5 free posts a month, and no card required.",
 });
 
 export const cleanersPage = page("cleaners", {
   title: "Social Media for Cleaning Businesses | SnapPost Pro",
   description:
-    "Social media for cleaning businesses. Turn an after photo into a branded Facebook post, review the caption, and start with 3 free posts. No card required.",
+    "Social media for cleaning businesses. Turn an after photo into a branded Facebook post, review the caption, and start with 5 free posts a month. No card required.",
   h1: "Social media for cleaning businesses",
   eyebrow: "For house cleaners — no Page or logo needed to start",
   intro:
@@ -566,18 +566,18 @@ export const cleanersPage = page("cleaners", {
     {
       question: "Do I need a logo to make the first posts?",
       answer:
-        "No. The logo is optional. You can still get a caption and a post preview from the photo, then sign up for 3 free posts with no card.",
+        "No. The logo is optional. You can still get a caption and a post preview from the photo, then sign up for 5 free posts a month with no card.",
     },
   ],
   closingHeading: "Show a room you just finished.",
   closingBody:
-    "Make the preview from the after photo, then sign up for 3 free posts. No card required.",
+    "Make the preview from the after photo, then sign up for 5 free posts a month. No card required.",
 });
 
 export const autoDetailersPage = page("auto-detailers", {
   title: "Facebook Post Ideas for Auto Detailers | SnapPost Pro",
   description:
-    "Facebook post ideas for auto detailers, from paint and interior photos. Add your logo, review the caption, and get 3 free posts. No card required.",
+    "Facebook post ideas for auto detailers, from paint and interior photos. Add your logo, review the caption, and get 5 free posts a month. No card required.",
   h1: "Facebook post ideas for auto detailers",
   eyebrow: "For auto detailers — no Page or logo needed to start",
   intro:
@@ -657,13 +657,13 @@ export const autoDetailersPage = page("auto-detailers", {
   ],
   closingHeading: "Post the finish before the car goes home.",
   closingBody:
-    "Preview the post from the photo you just took, then sign up for 3 free posts. No card required.",
+    "Preview the post from the photo you just took, then sign up for 5 free posts a month. No card required.",
 });
 
 export const petGroomersPage = page("pet-groomers", {
   title: "Facebook Post Ideas for Pet Groomers | SnapPost Pro",
   description:
-    "Facebook post ideas for pet groomers. Turn a groom photo into a branded post, review the caption, and start with 3 free posts. No card required.",
+    "Facebook post ideas for pet groomers. Turn a groom photo into a branded post, review the caption, and start with 5 free posts a month. No card required.",
   h1: "Facebook post ideas for pet groomers",
   eyebrow: "For pet groomers — no Page or logo needed to start",
   intro:
@@ -741,7 +741,7 @@ export const petGroomersPage = page("pet-groomers", {
   ],
   closingHeading: "Post the groom while it still looks fresh.",
   closingBody:
-    "Create a free preview from a photo you can share, then sign up for 3 free posts. No card required.",
+    "Create a free preview from a photo you can share, then sign up for 5 free posts a month. No card required.",
 });
 
 const PAGES_BY_ID = {

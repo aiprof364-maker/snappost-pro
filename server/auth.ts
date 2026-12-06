@@ -13,7 +13,12 @@ export const SESSION_COOKIE = "snappost_session";
 const SESSION_MAX_AGE_SECONDS = 60 * 60 * 24 * 30;
 
 export type MagicLinkConsumption =
-  | { status: "ok"; user: User; accountCreated: boolean }
+  | {
+      status: "ok";
+      user: User;
+      accountCreated: boolean;
+      founding: { status: "claimed" | "already" | "full" | "paid"; spotsLeft: number } | null;
+    }
   | { status: "expired" }
   | { status: "invalid" };
 
@@ -41,7 +46,8 @@ function independentOpenId(email: string) {
 
 export async function createMagicLinkToken(
   email: string,
-  referralCode?: string | null
+  referralCode?: string | null,
+  claimFounding = false
 ) {
   const db = await getDb();
   if (!db) throw new Error("Database unavailable");
@@ -53,6 +59,7 @@ export async function createMagicLinkToken(
     tokenHash: hash(rawToken),
     expiresAt: accessLinkExpiresAt(),
     referralCode: referralCode ?? null,
+    claimFounding,
   });
   return rawToken;
 }
@@ -169,6 +176,19 @@ export async function consumeMagicLinkToken(
       }
     }
   }
+  let founding: {
+    status: "claimed" | "already" | "full" | "paid";
+    spotsLeft: number;
+  } | null = null;
+  if (token.claimFounding) {
+    try {
+      const { claimFoundingSpot } = await import("./founding");
+      const claimed = await claimFoundingSpot(user.id);
+      founding = { status: claimed.status, spotsLeft: claimed.spotsLeft };
+    } catch (error) {
+      console.error("[Founding] claim failed", error);
+    }
+  }
   return {
     status: "ok",
     user: {
@@ -180,6 +200,7 @@ export async function consumeMagicLinkToken(
       role,
     },
     accountCreated,
+    founding,
   };
 }
 

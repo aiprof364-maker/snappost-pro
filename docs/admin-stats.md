@@ -92,6 +92,11 @@ The token is compared in constant time. Send it only in the `Authorization` head
     "postsPublished": 1,
     "landingAccounts": { "contractors": 1, "hairdressers": 0 }
   },
+  "offers": {
+    "freePlanUsers": 2,
+    "freePostsMade": 4,
+    "foundingSpotsClaimed": 7
+  },
   "emailReminders": {
     "trialExpirationWarnings": {
       "sent": 1,
@@ -104,5 +109,7 @@ The token is compared in constant time. Send it only in the `Authorization` head
   }
 }
 ```
+
+`offers.freePlanUsers` is accounts on the free plan right now. Admin, owner, and `mail.grokbot.com` accounts are left out, and so is anyone with an active Founding 100 grant or a paid Stripe plan. `offers.freePostsMade` is posts by those free-plan accounts. `offers.foundingSpotsClaimed` is spots that count toward 100. The bot mailbox `d5pjj33g@mail.grokbot.com` and its plus tags do not count.
 
 The endpoint only runs `SELECT` queries. It does not create rows, send email, or call Stripe. Promo codes are the same public codes already shown on the dashboard.

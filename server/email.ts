@@ -21,6 +21,7 @@ export type AccountEmailKind =
   | "renewal"
   | "purchase"
   | "contact-owner-alert"
+  | "founding-review"
   | FreePostsUsedKind
   | PreviewReminderKind;
 export type PurchaseConfirmationInput = {
@@ -129,7 +130,7 @@ export async function sendMagicSignInLink(
   options?: { preview?: boolean }
 ) {
   const previewIntro = options?.preview
-    ? `<p>Your branded preview is ready. Open the secure link below to save it on a Free account and get 3 free posts. No card needed.</p>`
+    ? `<p>Your branded preview is ready. Open the secure link below to save it on a Free account and get 5 free posts a month. No card needed.</p>`
     : "";
   return sendAccountMessage({
     to: email,
@@ -247,7 +248,7 @@ export async function sendOnboardingDay5(
 ) {
   const details =
     plan === "free"
-      ? { name: "Free", allowance: "3 branded posts total", upgrade: true }
+      ? { name: "Free", allowance: "5 branded posts each month", upgrade: true }
       : plan === "pro"
         ? {
             name: "Pro",
@@ -260,7 +261,7 @@ export async function sendOnboardingDay5(
             upgrade: false,
           };
   const upgrade = details.upgrade
-    ? `<div style="background:#fff3cd;padding:15px;border-radius:6px;margin:20px 0"><h3 style="margin-top:0">Ready to post more?</h3><p>You are on the Free plan with <strong>3 posts total</strong>. Starter includes 30 posts per month and Pro includes 300 posts per month.</p><a href="https://snappostpro.com/pricing" style="background:#ffc107;color:#333;padding:10px 20px;border-radius:6px;text-decoration:none">View Plans</a></div>`
+    ? `<div style="background:#fff3cd;padding:15px;border-radius:6px;margin:20px 0"><h3 style="margin-top:0">Ready to post more?</h3><p>You are on the Free plan with <strong>5 posts each month</strong>. Starter includes 30 posts per month and Pro includes 300 posts per month. Paid plans have no SnapPost mark.</p><a href="https://snappostpro.com/pricing" style="background:#ffc107;color:#333;padding:10px 20px;border-radius:6px;text-decoration:none">View Plans</a></div>`
     : "";
   const watermarkItem =
     plan === "free"
@@ -285,6 +286,7 @@ export async function sendAccountEmail(
     renewalAt?: Date | null;
     subscriptionStatus?: "trialing" | "active" | null;
     trialEligible?: boolean;
+    foundingEndsAt?: Date | null;
     signInUrl?: string;
     unsubscribeUrl?: string;
     hasAccount?: boolean;
@@ -367,6 +369,13 @@ export async function sendAccountEmail(
         },
         idempotencyKey
       );
+    case "founding-review":
+      return sendFoundingReviewEmail(
+        input.email,
+        input.userName,
+        input.foundingEndsAt ?? null,
+        idempotencyKey
+      );
     case "contact-owner-alert": {
       if (!input.contact) throw new Error("Contact details are required");
       return sendContactFormNotification(
@@ -402,6 +411,29 @@ export async function sendPreviewReminderEmail(
       "List-Unsubscribe": `<${input.unsubscribeUrl}>`,
       "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
     },
+  });
+}
+
+export async function sendFoundingReviewEmail(
+  email: string,
+  userName: string | null | undefined,
+  endsAt: Date | null,
+  idempotencyKey?: string
+) {
+  const when = endsAt
+    ? endsAt.toLocaleDateString("en-US", {
+        timeZone: "UTC",
+        month: "long",
+        day: "numeric",
+        year: "numeric",
+      })
+    : "the date shown in your account";
+  return sendAccountMessage({
+    to: email,
+    subject: "Your SnapPost Pro founding months are almost over",
+    idempotencyKey,
+    replyTo: getSupportReplyTo(),
+    html: `<div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;color:#172033;line-height:1.55"><p>Hi ${greetingName(userName)},</p><p>Your free Pro access ends on <strong>${when}</strong>. If you do not subscribe, the account moves to the free plan that day: 5 posts a month, with a small Made with SnapPost mark. We will not charge you.</p><p>If you have a minute, reply with a short review or a before-and-after we can share. It is optional, and you can keep using SnapPost Pro either way.</p><p style="margin:28px 0"><a href="https://snappostpro.com/dashboard" style="background:#6366f1;color:#fff;padding:13px 20px;border-radius:8px;text-decoration:none;font-weight:700;display:inline-block">Open your account</a></p><p>SnapPost Pro</p>${accountFooter()}</div>`,
   });
 }
 
@@ -548,7 +580,7 @@ export async function sendNewsletterSignupInvitation(email: string) {
       "List-Unsubscribe": `<${unsubscribeUrl}>`,
       "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
     },
-    html: `<div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;color:#172033;line-height:1.55"><p>Hi,</p><p>You subscribed to SnapPost Pro updates, so here is a closer look at the product.</p><p>When you have a completed photo of your work, product, space, or result, SnapPost Pro helps you prepare it for one selected Facebook Page:</p><ul><li>Upload your real completed photo</li><li>Add your logo overlay</li><li>Generate an AI caption you can edit</li><li>Review it, then publish when you are ready</li></ul><p style="margin:28px 0"><a href="https://snappostpro.com" style="background:#5747e8;color:#fff;padding:13px 20px;border-radius:8px;text-decoration:none;font-weight:700">Start with 3 free posts</a></p><p>— SnapPost Pro</p><hr style="margin:30px 0;border:none;border-top:1px solid #ddd"><p style="font-size:12px;color:#64748b">You received this because you subscribed to SnapPost Pro updates. <a href="${escapeHtml(unsubscribeUrl)}" style="color:#5747e8">Unsubscribe</a>.</p></div>`,
+    html: `<div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;color:#172033;line-height:1.55"><p>Hi,</p><p>You subscribed to SnapPost Pro updates, so here is a closer look at the product.</p><p>When you have a completed photo of your work, product, space, or result, SnapPost Pro helps you prepare it for one selected Facebook Page:</p><ul><li>Upload your real completed photo</li><li>Add your logo overlay</li><li>Generate an AI caption you can edit</li><li>Review it, then publish when you are ready</li></ul><p style="margin:28px 0"><a href="https://snappostpro.com" style="background:#5747e8;color:#fff;padding:13px 20px;border-radius:8px;text-decoration:none;font-weight:700">Start with 5 free posts a month</a></p><p>— SnapPost Pro</p><hr style="margin:30px 0;border:none;border-top:1px solid #ddd"><p style="font-size:12px;color:#64748b">You received this because you subscribed to SnapPost Pro updates. <a href="${escapeHtml(unsubscribeUrl)}" style="color:#5747e8">Unsubscribe</a>.</p></div>`,
   });
   return acceptedEmailId(result);
 }

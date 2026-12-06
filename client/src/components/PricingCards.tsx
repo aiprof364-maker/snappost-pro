@@ -34,27 +34,27 @@ export default function PricingCards() {
   };
 
   const order: PlanId[] = ["starter", "pro"];
-  const freeHref = isAuthenticated ? "/dashboard" : "/preview";
+  const freeHref = isAuthenticated ? "/dashboard" : "/login?next=/dashboard";
 
   return (
     <div className="mx-auto grid max-w-5xl gap-6 md:grid-cols-3">
       <div className="relative flex flex-col rounded-2xl border border-border bg-card p-8">
-        <h3 className="font-display text-xl font-bold">Free</h3>
+        <h3 className="font-display text-xl font-bold">Free forever</h3>
         <div className="mt-4 flex items-baseline gap-1">
           <span className="font-display text-4xl font-extrabold">$0</span>
           <span className="text-muted-foreground">/mo</span>
         </div>
-        <p className="mt-2 text-sm text-muted-foreground">3 posts total</p>
+        <p className="mt-2 text-sm text-muted-foreground">5 posts / month</p>
         <p className="mt-2 text-sm font-medium text-primary">
           No card required.
         </p>
         <ul className="mt-6 flex-1 space-y-3">
           {[
-            "3 branded post drafts total",
+            "5 branded posts every month",
             "SnapPost Pro-written captions",
             "Logo branding overlay",
             "Post history",
-            "Small SnapPost watermark",
+            "Small Made with SnapPost mark",
           ].map(feature => (
             <li key={feature} className="flex items-start gap-2 text-sm">
               <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
@@ -64,7 +64,7 @@ export default function PricingCards() {
         </ul>
         <a href={freeHref} className="mt-8">
           <Button className="w-full" variant="outline">
-            Create free preview
+            Start free
           </Button>
         </a>
       </div>

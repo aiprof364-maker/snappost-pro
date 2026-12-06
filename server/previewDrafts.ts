@@ -1,9 +1,8 @@
 import { createHash, randomBytes } from "crypto";
 import { and, desc, eq, gt, gte, isNull, lt, or, sql } from "drizzle-orm";
 import { previewDrafts, posts, users } from "../drizzle/schema";
-import { type PlanId } from "@shared/const";
 import { carryPreviewBrand } from "@shared/previewHandoff";
-import { postCreationLimit } from "@shared/referrals";
+import { resolvePostingAccess } from "./accountAccess";
 import { getDb } from "./db";
 import { PREVIEW_REMINDER_HOLD_MS } from "./previewReminderEmail";
 import { storageDelete } from "./storage";
@@ -43,15 +42,6 @@ function previewAccessMatch(token: string) {
 /** Stable key for anonymous conversion events. The raw preview token is never stored. */
 export function anonymousPreviewDedupeKey(token: string) {
   return tokenHash(token);
-}
-
-function startOfMonth(): Date {
-  const now = new Date();
-  return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
-}
-
-function usageStartForPlan(plan: "free" | PlanId): Date {
-  return plan === "free" ? new Date(0) : startOfMonth();
 }
 
 function publicPreviewFields(draft: typeof previewDrafts.$inferSelect) {
@@ -512,6 +502,7 @@ export async function claimPreviewDraft(input: {
   if (!db)
     throw new PreviewDraftError("Preview storage is temporarily unavailable.");
 
+  const access = await resolvePostingAccess(input.userId);
   return db.transaction(async tx => {
     const now = new Date();
     const claim = await tx
@@ -555,8 +546,8 @@ export async function claimPreviewDraft(input: {
       );
     }
 
-    const plan = (user.plan ?? "free") as "free" | PlanId;
-    const limit = postCreationLimit(plan, user.bonusFreePosts);
+    const plan = access.plan;
+    const limit = access.limit;
     if (limit !== null) {
       const [usage] = await tx
         .select({ count: sql<number>`count(*)` })
@@ -564,13 +555,13 @@ export async function claimPreviewDraft(input: {
         .where(
           and(
             eq(posts.userId, input.userId),
-            gte(posts.createdAt, usageStartForPlan(plan))
+            gte(posts.createdAt, access.since)
           )
         );
       if (Number(usage?.count ?? 0) >= limit) {
         throw new PreviewDraftError(
           plan === "free"
-            ? `You've reached the free limit of ${limit} posts. Your preview is still available until it expires.`
+            ? `You've used all ${limit} free posts this month. Your preview is still available until it expires.`
             : "You've reached this month's post limit. Your preview is still available until it expires.",
           plan === "free" ? "free_limit" : "plan_limit",
         );

@@ -76,11 +76,11 @@ function previewImageCaption(preview: PreviewResult) {
 }
 
 const PREVIEW_SAVE_PROMPT =
-  "Enter your email to save these posts and get 3 free posts, no card needed.";
+  "Enter your email to save these posts and get 5 free posts a month, no card needed.";
 const PREVIEW_PAGE_TITLE =
   "Turn a Job Photo into a Facebook Post | SnapPost Pro";
 const PREVIEW_PAGE_DESCRIPTION =
-  "No account needed. Upload one job photo, add your business name and logo if you have them, pick a trade, and review a branded Facebook post with an AI caption. Sign up to keep it: 3 free posts, no card.";
+  "No account needed. Upload one job photo, add your business name and logo if you have them, pick a trade, and review a branded Facebook post with an AI caption. Sign up to keep it: 5 free posts a month, no card.";
 
 function updateMetaContent(
   attribute: "name" | "property",
@@ -608,7 +608,7 @@ export default function FreePreview() {
         {accountCreated && !preview && (
           <section className="border-b border-emerald-200 bg-emerald-50">
             <div className="container max-w-3xl py-4 text-center text-emerald-950">
-              <p className="font-bold">Your 3 free posts are ready.</p>
+              <p className="font-bold">Your 5 free posts a month are ready.</p>
               <p className="mt-1 text-sm text-emerald-900">
                 Add a photo of your work now to create your first branded
                 Facebook post.
@@ -635,7 +635,7 @@ export default function FreePreview() {
               <p className="mt-4 text-base leading-7 text-muted-foreground sm:text-lg">
                 No account needed to try it. Upload one photo, add your business
                 name and logo if you have them, and pick your trade. Then sign
-                up to keep the post: 3 free posts, no card.
+                up to keep the post: 5 free posts a month, no card.
               </p>
             </div>
           </div>
@@ -759,7 +759,7 @@ export default function FreePreview() {
                               more than once.
                             </p>
                             <p className="mt-2 text-sm leading-6 text-emerald-900">
-                              Your 3 free posts are waiting. No card needed.
+                              Your 5 free posts a month are waiting. No card needed.
                               Nothing is posted to Facebook until you choose to
                               publish.
                             </p>
@@ -908,8 +908,8 @@ export default function FreePreview() {
                     Try it with one job photo
                   </h2>
                   <p className="mt-1 text-sm leading-6 text-muted-foreground">
-                    See the branded post and caption before you sign up. 3 free
-                    posts when you do, no card required.
+                    See the branded post and caption before you sign up. 5 free
+                    posts a month when you do, no card required.
                   </p>
                 </div>
               </div>

@@ -7,6 +7,7 @@ import {
   evaluateReferralSignup,
   formatReferralCredit,
   normalizeReferralCode,
+  bonusPostsUsedBeforeMonth,
   postCreationLimit,
   presentPostForAccount,
   publishableCaption,
@@ -325,11 +326,30 @@ describe("SnapPost mark visibility", () => {
     ).toBe("marked.jpg");
   });
 
-  it("adds referral posts only to the free allowance", () => {
-    expect(postCreationLimit("free", 4)).toBe(7);
+  it("adds referral posts only to the free monthly allowance", () => {
+    expect(postCreationLimit("free", 4)).toBe(9);
+    expect(postCreationLimit("free", 4, 3)).toBe(6);
+    expect(postCreationLimit("free", 4, 9)).toBe(5);
     expect(postCreationLimit("starter", 4)).toBe(30);
     expect(postCreationLimit("pro", 0)).toBe(300);
     expect(formatReferralCredit(1900)).toBe("$19");
+    const now = new Date("2026-12-06T00:00:00.000Z");
+    expect(
+      bonusPostsUsedBeforeMonth(
+        [
+          "2026-10-02T00:00:00.000Z",
+          "2026-10-03T00:00:00.000Z",
+          "2026-10-04T00:00:00.000Z",
+          "2026-10-05T00:00:00.000Z",
+          "2026-10-06T00:00:00.000Z",
+          "2026-10-07T00:00:00.000Z",
+          "2026-11-02T00:00:00.000Z",
+          "2026-12-01T00:00:00.000Z",
+        ],
+        now,
+        5
+      )
+    ).toBe(1);
   });
 });
 

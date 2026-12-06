@@ -82,7 +82,8 @@ describe("onboarding email copy", () => {
 
     const email = lastPayload();
     expect(email.subject).toBe("Connect your Page and use your SnapPost Pro posts");
-    expect(email.html).toContain("3 branded posts total");
+    expect(email.html).toContain("5 branded posts each month");
+    expect(email.html).toContain("5 posts each month");
     expect(email.html).not.toContain("3 posts per month");
     expect(email.html).toContain("Starter includes 30 posts per month");
     expect(email.html).toContain("Pro includes 300 posts per month");

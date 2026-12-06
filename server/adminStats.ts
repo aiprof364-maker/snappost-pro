@@ -1,8 +1,10 @@
 import { sql, type SQLWrapper } from "drizzle-orm";
+import { foundingGrantActive } from "@shared/founding";
 import type { ReferralFunnelRow } from "@shared/referrals";
 import {
   authTokens,
   conversionEvents,
+  foundingClaims,
   integrations,
   posts,
   previewDrafts,
@@ -106,6 +108,18 @@ export type EmailReminderStats = {
   };
 };
 
+export type FoundingClaimStat = {
+  userId: number;
+  countsTowardCap: boolean;
+  expiresAt: Timestamp;
+};
+
+export type OfferStats = {
+  freePlanUsers: number;
+  freePostsMade: number;
+  foundingSpotsClaimed: number;
+};
+
 export type AdminStats = {
   generated_at: string;
   realAccounts: {
@@ -115,12 +129,70 @@ export type AdminStats = {
   subscriberFunnel: ReturnType<typeof buildSubscriberFunnel>;
   freePreviewFunnel: ReturnType<typeof buildFreePreviewFunnel>;
   emailReminders: EmailReminderStats;
+  offers: OfferStats;
 };
 
 function timestamp(value: Timestamp | null | undefined): number | null {
   if (value == null) return null;
   const time = value instanceof Date ? value.getTime() : Date.parse(value);
   return Number.isFinite(time) ? time : null;
+}
+
+const PAID_STATUSES = new Set(["active", "trialing", "past_due"]);
+
+function countsAsPaidPlan(user: {
+  plan: string;
+  subscriptionStatus: string | null;
+}) {
+  return (
+    (user.plan === "starter" || user.plan === "pro") &&
+    PAID_STATUSES.has((user.subscriptionStatus ?? "").toLowerCase())
+  );
+}
+
+/**
+ * Free-forever accounts, the posts those accounts have made, and founding
+ * spots that count toward 100. Internal and bot mail is left out. An active
+ * founding grant is not a free-plan user. Expired grants are.
+ */
+export function summarizeOffers(input: {
+  now: Date;
+  users: Array<{
+    id: number;
+    role: string;
+    plan: string;
+    subscriptionStatus: string | null;
+    email: string | null;
+    openId: string;
+  }>;
+  posts: Array<{ userId: number }>;
+  foundingClaims?: FoundingClaimStat[];
+}): OfferStats {
+  const activeFounding = new Set(
+    (input.foundingClaims ?? [])
+      .filter(claim => foundingGrantActive(claim, input.now))
+      .map(claim => claim.userId)
+  );
+  const freeUserIds = new Set<number>();
+  for (const user of input.users) {
+    if (isInternalOrTestAccount(user)) continue;
+    if (countsAsPaidPlan(user)) continue;
+    if (activeFounding.has(user.id)) continue;
+    if (user.plan !== "free") continue;
+    freeUserIds.add(user.id);
+  }
+  return {
+    freePlanUsers: freeUserIds.size,
+    freePostsMade: input.posts.filter(post => freeUserIds.has(post.userId))
+      .length,
+    foundingSpotsClaimed: (input.foundingClaims ?? []).filter(claim =>
+      claimCountsTowardCap(claim.countsTowardCap)
+    ).length,
+  };
+}
+
+function claimCountsTowardCap(value: boolean | number) {
+  return value === true || value === 1;
 }
 
 function isOnOrAfter(value: Timestamp | null | undefined, sinceMs: number) {
@@ -521,6 +593,7 @@ export function assembleAdminStats(
     tokens: StatsToken[];
     previewDrafts: StatsPreviewDraft[];
     emailReminders: EmailReminderStats;
+    foundingClaims?: FoundingClaimStat[];
   },
   now: Date
 ): AdminStats {
@@ -530,6 +603,12 @@ export function assembleAdminStats(
     subscriberFunnel: buildSubscriberFunnel(input),
     freePreviewFunnel: buildFreePreviewFunnel({ ...input, now }),
     emailReminders: input.emailReminders,
+    offers: summarizeOffers({
+      now,
+      users: input.users,
+      posts: input.posts,
+      foundingClaims: input.foundingClaims,
+    }),
   };
 }
 
@@ -547,6 +626,7 @@ export async function loadAdminStats(now = new Date()): Promise<AdminStats> {
     tokenRows,
     previewRows,
     emailReminders,
+    foundingClaims,
   ] = await Promise.all([
     db
       .select({
@@ -606,6 +686,7 @@ export async function loadAdminStats(now = new Date()): Promise<AdminStats> {
       })
       .from(previewDrafts),
     loadEmailReminderStats(db),
+    loadFoundingClaims(db),
   ]);
 
   return assembleAdminStats(
@@ -618,7 +699,30 @@ export async function loadAdminStats(now = new Date()): Promise<AdminStats> {
       tokens: tokenRows,
       previewDrafts: previewRows,
       emailReminders,
+      foundingClaims,
     },
     now
   );
+}
+
+async function loadFoundingClaims(
+  db: NonNullable<Awaited<ReturnType<typeof getDb>>>
+): Promise<FoundingClaimStat[]> {
+  try {
+    const rows = await db
+      .select({
+        userId: foundingClaims.userId,
+        countsTowardCap: foundingClaims.countsTowardCap,
+        expiresAt: foundingClaims.expiresAt,
+      })
+      .from(foundingClaims);
+    return rows.map(row => ({
+      userId: row.userId,
+      countsTowardCap: claimCountsTowardCap(row.countsTowardCap),
+      expiresAt: row.expiresAt,
+    }));
+  } catch (error) {
+    if (isMissingRelation(error)) return [];
+    throw error;
+  }
 }

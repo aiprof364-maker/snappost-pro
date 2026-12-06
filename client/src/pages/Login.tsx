@@ -16,6 +16,9 @@ import { Input } from "@/components/ui/input";
 
 export default function Login() {
   const [email, setEmail] = useState("");
+  const [claimFounding, setClaimFounding] = useState(
+    () => new URLSearchParams(window.location.search).get("offer") === "founding"
+  );
   const [sent, setSent] = useState(false);
   const [message, setMessage] = useState("");
   const [cooldown, setCooldown] = useState(0);
@@ -27,6 +30,12 @@ export default function Login() {
   const isFreeStart =
     nextUrl.pathname === "/dashboard" || nextUrl.pathname === "/preview";
   const problem = accessLinkProblem(query.get("error"));
+  const availability = trpc.founding.availability.useQuery(undefined, {
+    staleTime: 15_000,
+  });
+  const spotsLeft = availability.data?.spotsLeft;
+  const spotsTotal = availability.data?.spotsTotal ?? 100;
+  const foundingOpen = spotsLeft == null || spotsLeft > 0;
   const requestLink = trpc.auth.requestSignInLink.useMutation({
     onSuccess: () => {
       trackMetaEvent("Lead", {
@@ -66,6 +75,7 @@ export default function Login() {
       origin: window.location.origin,
       next,
       referralCode: captureReferralCode(),
+      claimFounding: claimFounding && foundingOpen,
     });
   };
 
@@ -84,14 +94,14 @@ export default function Login() {
     : isAdminAccess
       ? "Admin access"
       : isFreeStart
-        ? "Start your 3 free posts"
+        ? "Start free. No card."
         : "Sign in securely";
   const intro = problem
     ? `${problem.body} ${accessLinkProblemHelp(isAdminAccess)}`
     : isAdminAccess
       ? `Send a secure access link to the SnapPost Pro admin inbox. It stays active for ${ACCESS_LINK_LIFETIME_LABEL}, and you can open it more than once.`
       : isFreeStart
-        ? `No password or card required. Enter your business email and we'll send a free access link so you can create your first branded post. The link stays active for ${ACCESS_LINK_LIFETIME_LABEL}, and you can open it more than once.`
+        ? `No password or card required. The free plan is 5 branded posts every month. Enter your business email and we'll send a free access link. The link stays active for ${ACCESS_LINK_LIFETIME_LABEL}, and you can open it more than once.`
         : `Enter your email and we'll send a sign-in link. It stays active for ${ACCESS_LINK_LIFETIME_LABEL}, and you can open it more than once. No Manus account is needed.`;
 
   return (
@@ -174,6 +184,34 @@ export default function Login() {
           </div>
         ) : (
           <form onSubmit={submit} className="mt-7 space-y-4">
+            {!isAdminAccess && (
+              <div className="rounded-2xl border border-primary/20 bg-primary/5 p-4 text-sm leading-6">
+                <p className="font-bold">
+                  {typeof spotsLeft === "number"
+                    ? `${spotsLeft} of ${spotsTotal} spots left`
+                    : "Founding 100 spots update live"}
+                </p>
+                <p className="mt-1 text-slate-600">
+                  Pro free for 3 months, no card. Then the free plan, unless
+                  you subscribe. We do not charge you unless you start a paid
+                  plan.
+                </p>
+                <label className="mt-3 flex items-start gap-2 font-medium">
+                  <input
+                    type="checkbox"
+                    className="mt-1"
+                    checked={claimFounding && foundingOpen}
+                    disabled={!foundingOpen}
+                    onChange={event => setClaimFounding(event.target.checked)}
+                  />
+                  <span>
+                    {foundingOpen
+                      ? "Claim a Founding 100 spot with this account."
+                      : "Founding 100 is full. The free plan is still open."}
+                  </span>
+                </label>
+              </div>
+            )}
             <label className="block text-sm font-bold">
               Business email address
               <Input

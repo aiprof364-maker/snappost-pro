@@ -348,9 +348,9 @@ function day3Offer(input: { hasAccount: boolean; plan: PreviewReminderAudience["
     return "Open SnapPost Pro and publish it when you are ready.";
   }
   if (input.hasAccount) {
-    return "Your free account includes 3 posts. No card needed.";
+    return "Your free account includes 5 posts a month. No card needed.";
   }
-  return "A free account includes 3 posts. No card needed.";
+  return "A free account includes 5 posts a month. No card needed.";
 }
 
 /**
@@ -380,7 +380,7 @@ export function buildPreviewReminderEmail(
     ? [
         "You already did the slow part. Your photo is a branded post, and it is saved.",
         "Writing a Facebook post after a long day is what usually gets pushed to tomorrow. This one is ready.",
-        "Open the link to put it on a free account. You get 3 free posts, and you do not need a card. The link works for 24 hours.",
+        "Open the link to put it on a free account. You get 5 free posts a month, and you do not need a card. The link works for 24 hours.",
       ]
     : [
         "A Facebook post should not take the rest of your evening.",

@@ -33,7 +33,7 @@ import type { ComponentType } from "react";
 import { Link } from "wouter";
 
 const FREE_FEATURES = [
-  "3 Facebook posts total",
+  "5 Facebook posts every month",
   "No card required",
   "SnapPost Pro-written captions to review",
   "Logo optional",
@@ -151,7 +151,7 @@ export default function TradeLandingPage({
                 </div>
               </div>
               <p className="mt-3 text-sm font-medium text-muted-foreground">
-                Sign up after the preview for 3 free posts. No card required.
+                Sign up after the preview for 5 free posts a month. No card required.
                 Logo optional. Connect a Facebook Page when you are ready to
                 publish.
               </p>
@@ -181,7 +181,7 @@ export default function TradeLandingPage({
                     size="lg"
                     className="gap-2 px-7 py-6 text-base font-bold"
                   >
-                    {isAuthenticated ? "Go to dashboard" : "Start 3 free posts"}{" "}
+                    {isAuthenticated ? "Go to dashboard" : "Start free"}{" "}
                     <ArrowRight className="h-5 w-5" />
                   </Button>
                 </a>
@@ -350,7 +350,7 @@ export default function TradeLandingPage({
                   variant="secondary"
                   className="gap-2 px-8 py-6 text-base font-bold"
                 >
-                  {isAuthenticated ? "Go to dashboard" : "Start 3 free posts"}{" "}
+                  {isAuthenticated ? "Go to dashboard" : "Start free"}{" "}
                   <ArrowRight className="h-5 w-5" />
                 </Button>
               </a>

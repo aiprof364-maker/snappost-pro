@@ -24,6 +24,11 @@ vi.mock("@/lib/trpc", () => ({
         useMutation: () => ({ mutate: () => undefined, isPending: false }),
       },
     },
+    founding: {
+      availability: {
+        useQuery: () => ({ data: { spotsLeft: 97, spotsTotal: 100 } }),
+      },
+    },
   },
 }));
 
@@ -109,7 +114,9 @@ describe("expired access link page", () => {
   it("still invites a new free user to request their first link", async () => {
     const html = await renderLogin("");
 
-    expect(html).toContain("Start your 3 free posts");
+    expect(html).toContain("Start free. No card.");
+    expect(html).toContain("97 of 100 spots left");
+    expect(html).toContain("Claim a Founding 100 spot");
     expect(html).toContain("we&#x27;ll send a free access link");
     expect(html).not.toContain("we&#x27;re send");
     expect(html).not.toContain("we're send");

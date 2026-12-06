@@ -8,6 +8,7 @@ import {
   loadEmailReminderStats,
   readExecuteRows,
   summarizeEmailReminderRows,
+  summarizeOffers,
   summarizeRealAccounts,
 } from "./adminStats";
 
@@ -463,6 +464,11 @@ describe("admin stats payload", () => {
       postsPublished: 1,
       landingAccounts: { contractors: 1, hairdressers: 1 },
     });
+    expect(stats.offers).toEqual({
+      freePlanUsers: 3,
+      freePostsMade: 3,
+      foundingSpotsClaimed: 0,
+    });
     expect(stats.emailReminders).toEqual({
       trialExpirationWarnings: {
         sent: 3,
@@ -503,9 +509,55 @@ describe("admin stats payload", () => {
       "emailReminders",
       "freePreviewFunnel",
       "generated_at",
+      "offers",
       "realAccounts",
       "subscriberFunnel",
     ]);
+  });
+});
+
+describe("offer counts", () => {
+  it("counts free-plan users and posts, and only founding spots that count", () => {
+    const now = new Date("2026-12-06T00:00:00.000Z");
+    const offers = summarizeOffers({
+      now,
+      users: [
+        user(1, "free@example.com", "free", now, "free", "none"),
+        user(2, "founder@example.com", "founder", now, "free", "none"),
+        user(3, "expired@example.com", "expired", now, "free", "none"),
+        user(4, "paid@example.com", "paid", now, "starter", "active"),
+        user(5, "bot@mail.grokbot.com", "bot", now, "free", "none"),
+      ],
+      posts: [
+        { userId: 1, status: "draft" },
+        { userId: 1, status: "draft" },
+        { userId: 2, status: "published" },
+        { userId: 3, status: "draft" },
+        { userId: 5, status: "draft" },
+      ],
+      foundingClaims: [
+        {
+          userId: 2,
+          countsTowardCap: true,
+          expiresAt: "2027-03-06T00:00:00.000Z",
+        },
+        {
+          userId: 3,
+          countsTowardCap: true,
+          expiresAt: "2026-11-01T00:00:00.000Z",
+        },
+        {
+          userId: 5,
+          countsTowardCap: false,
+          expiresAt: "2027-03-06T00:00:00.000Z",
+        },
+      ],
+    });
+    expect(offers).toEqual({
+      freePlanUsers: 2,
+      freePostsMade: 3,
+      foundingSpotsClaimed: 2,
+    });
   });
 });
 

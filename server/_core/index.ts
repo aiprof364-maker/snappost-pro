@@ -58,6 +58,11 @@ import { startAccountEmailAutomationAfterListen } from "../accountEmailAutomatio
 import { startNewsletterAutomationAfterListen } from "../newsletterAutomation";
 import { startPreviewDraftCleanupAfterListen } from "../previewDrafts";
 import { ensureReferralSchema } from "../referralSchema";
+import {
+  localMediaRoot,
+  setLocalMediaOrigin,
+  useLocalMediaStorage,
+} from "../storage";
 import { registerShareTargetRoutes } from "../shareTargetRoutes";
 import { registerTrackingRedirects } from "../trackingRedirects";
 
@@ -106,6 +111,9 @@ async function startServer() {
 
   // Short caption links must 301 before Vite or the production SPA shell.
   registerTrackingRedirects(app);
+  if (useLocalMediaStorage()) {
+    app.use("/local-media", express.static(localMediaRoot()));
+  }
 
   // development mode uses Vite, production mode uses static files
   if (process.env.NODE_ENV === "development") {
@@ -122,6 +130,9 @@ async function startServer() {
   }
 
   server.listen(port, () => {
+    if (useLocalMediaStorage()) {
+      setLocalMediaOrigin(`http://127.0.0.1:${port}`);
+    }
     console.log(`Server running on http://localhost:${port}/`);
     // All autonomous email work is owned by this Railway process. Both workers
     // use durable outboxes and MySQL advisory locks, not Manus scheduling.

@@ -8,9 +8,9 @@ import {
   renderSnapPostMarkOverlay,
 } from "./snapPostMark";
 
-describe("Made with SnapPost Pro watermark", () => {
+describe("Made with SnapPost watermark", () => {
   it("uses the free-plan credit line", () => {
-    expect(WATERMARK_TEXT).toBe("Made with SnapPost Pro · snappostpro.com");
+    expect(WATERMARK_TEXT).toBe("Made with SnapPost");
   });
 
   it("draws a small dark pill in the bottom-left and leaves the logo corner clear", async () => {
@@ -76,6 +76,30 @@ describe("Made with SnapPost Pro watermark", () => {
     expect(left).not.toBeNull();
     expect(right!.left).toBeGreaterThan(left!.left + left!.pillWidth);
     expect(right!.pillHeight).toBe(left!.pillHeight);
+  });
+
+  it("keeps the white lettering readable on a dark photo", async () => {
+    const photo = await sharp({
+      create: { width: 800, height: 600, channels: 3, background: "#111111" },
+    })
+      .jpeg()
+      .toBuffer();
+    const marked = await compositeSnapPostMark(photo);
+    expect(marked).not.toBeNull();
+    const { data, info } = await sharp(marked!)
+      .raw()
+      .toBuffer({ resolveWithObject: true });
+    const letters = lightLetterStats(
+      data,
+      info,
+      10,
+      info.height - 70,
+      420,
+      info.height - 4
+    );
+    expect(letters.light).toBeGreaterThan(30);
+    const centerIndex = (300 * info.width + 400) * info.channels;
+    expect(data[centerIndex]).toBeLessThan(40);
   });
 
   it("skips photos that are too small to hold a readable mark", async () => {

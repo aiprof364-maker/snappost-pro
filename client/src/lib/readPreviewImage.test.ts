@@ -124,7 +124,7 @@ describe("preview image sizing", () => {
     expect(source).toContain("logo?.dataUrl");
     expect(source).not.toContain("fileToDataUrl");
     expect(source).toContain(
-      "Enter your email to save these posts and get 3 free posts, no card needed."
+      "Enter your email to save these posts and get 5 free posts a month, no card needed."
     );
   });
 });

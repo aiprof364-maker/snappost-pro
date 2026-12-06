@@ -1,3 +1,4 @@
+import OfferBanner from "@/components/OfferBanner";
 import PricingCards from "@/components/PricingCards";
 import SiteFooter from "@/components/SiteFooter";
 import SiteHeader from "@/components/SiteHeader";
@@ -31,6 +32,7 @@ export default function Pricing() {
         Build: {buildTime}
       </div>
       <SiteHeader />
+      <OfferBanner />
       <main className="flex-1">
         <section className="py-16 md:py-20">
           <div className="container">

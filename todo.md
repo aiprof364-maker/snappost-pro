@@ -2,6 +2,14 @@
 
 **⚠️ IMPORTANT:** See AI_AGENT_GUIDELINES.md for rules to prevent repeated mistakes
 
+## Free forever and Founding 100
+- [x] Free plan is 5 posts each calendar month, with the existing corner watermark, and the paid checkout when the month is used up or the mark should come off
+  - Reused `PLAN_POST_LIMITS`, `showsSnapPostMark`, `FreePostsUpgradePanel`, and `usePlanCheckout`
+  - Key files: shared/const.ts, shared/referrals.ts, server/accountAccess.ts, client/src/pages/Dashboard.tsx
+- [x] Founding 100 grants Pro for 3 months with no Stripe subscription, then the free plan
+  - Bot mailbox `d5pjj33g@mail.grokbot.com` and its plus tags do not take a spot
+  - Key files: shared/founding.ts, server/founding.ts, drizzle/0018_founding_offer.sql
+
 ## Active Production Issue
 - [x] Diagnose why the mobile session showed the free three-post limit instead of the paid Starter entitlement, without creating a duplicate payment
   - Stripe showed the prior Starter subscription was canceled, so the free limit was correctly enforced.

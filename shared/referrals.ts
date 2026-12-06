@@ -179,19 +179,61 @@ export function formatReferralCredit(cents: number) {
   return Number.isInteger(dollars) ? `$${dollars}` : `$${dollars.toFixed(2)}`;
 }
 
+/** First moment of the UTC calendar month that contains `now`. */
+export function startOfUtcMonth(now = new Date()): Date {
+  return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
+}
+
+function utcMonthKey(date: Date) {
+  return `${date.getUTCFullYear()}-${date.getUTCMonth()}`;
+}
+
 /**
- * Free lifetime allowance plus referral bonus posts. Paid plans keep their
- * monthly cap; banked bonus posts apply again only if the account is free.
+ * Referral bonus posts are extra free posts, not a second monthly allowance.
+ * Posts above the free monthly cap in earlier calendar months have already
+ * spent that bonus. The current month is excluded so those posts still fit
+ * inside this month's raised cap.
+ */
+export function bonusPostsUsedBeforeMonth(
+  createdAt: Array<Date | string | null | undefined>,
+  now: Date,
+  monthlyAllowance: number
+): number {
+  const allowance = Math.max(0, Math.floor(monthlyAllowance));
+  const currentKey = utcMonthKey(now);
+  const counts = new Map<string, number>();
+  for (const value of createdAt) {
+    if (value == null) continue;
+    const date = value instanceof Date ? value : new Date(value);
+    if (Number.isNaN(date.getTime())) continue;
+    const key = utcMonthKey(date);
+    if (key === currentKey) continue;
+    counts.set(key, (counts.get(key) ?? 0) + 1);
+  }
+  let used = 0;
+  for (const count of Array.from(counts.values())) {
+    used += Math.max(0, count - allowance);
+  }
+  return used;
+}
+
+/**
+ * Free accounts get the monthly allowance plus unused referral posts.
+ * Paid plans keep their own monthly cap. Bonus posts do not raise a paid cap.
  */
 export function postCreationLimit(
   plan: "free" | PlanId,
-  bonusFreePosts: number | null | undefined
+  bonusFreePosts: number | null | undefined,
+  bonusPostsUsedBeforeThisMonth = 0
 ): number | null {
   if (plan !== "free") return PLAN_POST_LIMITS[plan];
   const bonus = Number.isFinite(bonusFreePosts)
     ? Math.max(0, Math.floor(bonusFreePosts ?? 0))
     : 0;
-  return (PLAN_POST_LIMITS.free ?? 0) + bonus;
+  const used = Number.isFinite(bonusPostsUsedBeforeThisMonth)
+    ? Math.max(0, Math.floor(bonusPostsUsedBeforeThisMonth))
+    : 0;
+  return (PLAN_POST_LIMITS.free ?? 0) + Math.max(0, bonus - used);
 }
 
 /**

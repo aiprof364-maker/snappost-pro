@@ -202,7 +202,7 @@ describe("preview reminder copy", () => {
     const email = message("preview-day-1");
     expect(email.subject).toBe("Your saved post is waiting");
     expect(email.html).toContain("Save my post");
-    expect(email.html).toContain("3 free posts");
+    expect(email.html).toContain("5 free posts a month");
     expect(email.html).toContain("do not need a card");
     expect(email.html).toContain(escaped(signInUrl));
     expect(email.html.match(/display:inline-block/g)).toHaveLength(1);
@@ -215,9 +215,9 @@ describe("preview reminder copy", () => {
     const signedUp = message("preview-day-3", { hasAccount: true, plan: "free" });
     expect(waiting.subject).toBe("Your first post is one minute away");
     expect(waiting.html).toContain("Finish my first post");
-    expect(waiting.html).toContain("3 posts");
+    expect(waiting.html).toContain("5 posts a month");
     expect(waiting.html).toContain("No card needed");
-    expect(signedUp.html).toContain("Your free account includes 3 posts");
+    expect(signedUp.html).toContain("Your free account includes 5 posts a month");
     expect(waiting.html.match(/display:inline-block/g)).toHaveLength(1);
     expect(waiting.html).not.toMatch(/tradies|suburb|favourite|colour|whilst/i);
   });
@@ -226,7 +226,7 @@ describe("preview reminder copy", () => {
     const email = message("preview-day-3", { hasAccount: true, plan: "starter" });
     expect(email.html).toContain("publish it when you are ready");
     expect(email.html).not.toContain("No card");
-    expect(email.html).not.toContain("3 posts");
+    expect(email.html).not.toContain("5 posts");
   });
 
   it("includes a one-click unsubscribe and the existing sender", () => {

@@ -18,7 +18,7 @@ The names on the posts (Halo Room, Northfield Yard, Maple & Rye, and the rest) a
 | Offer on the assets | 3 free posts, no card. Then $19 or $29 a month. |
 | Link | https://snappostpro.com/preview |
 
-Prices match `shared/const.ts` (Starter $19, Pro $29). The free offer matches the public pricing page: 3 posts total, no card.
+Prices match `shared/const.ts` (Starter $19, Pro $29). The files in this folder still say 3 free posts. The live pricing page is 5 posts each month.
 
 On-screen video lines, on every clip:
 

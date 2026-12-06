@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
+import OfferBanner from "@/components/OfferBanner";
 import PricingCards from "@/components/PricingCards";
 import SiteFooter from "@/components/SiteFooter";
 import SiteHeader from "@/components/SiteHeader";
@@ -20,11 +21,11 @@ import { Sparkles, ArrowRight, Check } from "lucide-react";
 import { Link } from "wouter";
 
 const FREE_START_FEATURES = [
-  "3 Facebook posts total",
+  "5 Facebook posts every month",
   "No card required",
   "SnapPost Pro-written captions to review",
   "Logo optional",
-  "Small SnapPost watermark on free images",
+  "Small Made with SnapPost mark on free images",
   "Connect or create one Facebook Page when you are ready to publish",
 ] as const;
 
@@ -100,7 +101,7 @@ const FAQS = [
   },
   {
     q: "Which plan should I choose?",
-    a: "Starter ($19/mo) suits solo operators posting a few times a week. Pro ($29/mo) provides 300 posts/month (about 10 a day) for higher-volume posting. Paid plans have no SnapPost watermark.",
+    a: "The free plan is 5 posts every month, with a small Made with SnapPost mark and no card. Starter ($19/mo) suits solo operators posting a few times a week. Pro ($29/mo) provides 300 posts/month for higher-volume posting. Paid plans have no SnapPost mark. Founding 100 is Pro free for 3 months, then the free plan unless you subscribe.",
   },
 ];
 
@@ -120,6 +121,7 @@ export default function Home() {
   return (
     <div className="flex min-h-screen flex-col">
       <SiteHeader />
+      <OfferBanner />
 
       {/* Hero */}
       <section className="relative overflow-hidden">
@@ -147,8 +149,8 @@ export default function Home() {
                 {[
                   "Buy back your time",
                   "Post your work faster",
-                  "Try free today",
-                  "3 free posts",
+                  "Free forever",
+                  "5 posts a month",
                   "No card required",
                 ].map(line => (
                   <span key={line} className="flex items-center gap-3">
@@ -200,7 +202,7 @@ export default function Home() {
                 )}
               </div>
               <p className="mt-3 text-sm text-muted-foreground">
-                3 posts total · No card required · Logo optional · Connect a
+                5 posts a month · No card required · Logo optional · Connect a
                 Facebook Page when you are ready to publish
               </p>
             </div>
@@ -270,7 +272,7 @@ export default function Home() {
               </a>
             )}
             <p className="mt-3 text-sm text-muted-foreground">
-              3 free posts. No card required.
+              5 free posts a month. No card required.
             </p>
           </div>
         </div>

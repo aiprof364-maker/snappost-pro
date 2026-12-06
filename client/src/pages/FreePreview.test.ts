@@ -11,10 +11,10 @@ describe("free job-photo preview page", () => {
     expect(source).toContain("Choose a trade");
     expect(source).toContain("PREVIEW_TRADES");
     expect(source).toContain(
-      "Enter your email to save these posts and get 3 free posts, no card needed."
+      "Enter your email to save these posts and get 5 free posts a month, no card needed."
     );
     expect(source).toContain("Email my free access link");
-    expect(source).toContain("3 free posts");
+    expect(source).toContain("5 free posts a month");
     expect(source).toContain("no card");
     expect(source).toContain("Nothing is posted to Facebook");
     expect(source).toContain("snapPostCaptionFooter");
@@ -73,7 +73,7 @@ describe("free job-photo preview page", () => {
     expect(source).toContain("<BrandSetupGate");
     expect(source).toContain("preview.businessName");
     expect(source).toContain("preview.suburb");
-    expect(source).toContain("Your 3 free posts are ready.");
+    expect(source).toContain("Your 5 free posts a month are ready.");
     const gateAt = source.indexOf("<BrandSetupGate");
     const savedAt = source.indexOf("{PREVIEW_SAVE_PROMPT}");
     expect(gateAt).toBeGreaterThan(-1);

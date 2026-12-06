@@ -45,9 +45,12 @@ export const PLANS: Record<
   },
 };
 
-/** Monthly post creation limits per plan. null = unlimited. */
+/**
+ * Monthly post creation limits per plan. null = unlimited.
+ * Free is 5 posts each calendar month, not a one-time allowance.
+ */
 export const PLAN_POST_LIMITS: Record<"free" | PlanId, number | null> = {
-  free: 3,
+  free: 5,
   starter: 30,
   pro: 300,
 };

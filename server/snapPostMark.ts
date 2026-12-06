@@ -1,13 +1,17 @@
 import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
-import { SNAPPOST_CAPTION_FOOTER } from "@shared/referrals";
 import { measureSnapPostText, snapPostGlyphPath } from "./glyphText";
 
-export const WATERMARK_TEXT = SNAPPOST_CAPTION_FOOTER;
+/** Short corner credit. The caption can still add the site and referral link. */
+export const WATERMARK_TEXT = "Made with SnapPost";
 
-/** Pill height as a fraction of the image height. */
-const HEIGHT_RATIO = 0.03;
+/**
+ * Pill height as a fraction of image width. On a square post this is about
+ * twice the previous 3% of image height, and a portrait or landscape photo
+ * of the same width gets the same badge.
+ */
+export const WATERMARK_WIDTH_RATIO = 0.06;
 const MIN_FONT = 7;
 const MIN_PILL = 11;
 
@@ -96,9 +100,9 @@ function metricsFor(fontSize: number, pillHeight: number, includeLogo: boolean):
 }
 
 /**
- * Bottom-corner pill for the free-plan watermark. Height is about 3% of the
- * image and scales with it. The corner is the one opposite the customer logo.
- * Returns null when the photo is too small to keep the line readable.
+ * Bottom-corner pill for the free-plan watermark. Height, type, padding, and
+ * the logo all scale with image width, so the badge looks the same on square,
+ * portrait, and landscape posts. Returns null when the photo is too small.
  */
 export function layoutSnapPostMark(
   width: number,
@@ -115,7 +119,7 @@ export function layoutSnapPostMark(
   if (available < 48 || height - margin < MIN_PILL) return null;
 
   const includeLogo = Boolean(readSnapPostLogo());
-  const targetPill = Math.round(height * HEIGHT_RATIO);
+  const targetPill = Math.round(width * WATERMARK_WIDTH_RATIO);
   let pillHeight = Math.max(MIN_PILL, targetPill);
   let fontSize = Math.min(
     pillHeight - 4,

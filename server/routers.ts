@@ -1,7 +1,6 @@
-import { COOKIE_NAME, PLANS, type PlanId } from "@shared/const";
+import { COOKIE_NAME, PLANS } from "@shared/const";
 import {
   normalizeReferralCode,
-  postCreationLimit,
   presentPostForAccount,
   publishableCaption,
   publishableImageKey,
@@ -30,6 +29,8 @@ import { PreviewLogoError, readPreviewLogo } from "./previewLogo";
 import { PreviewPhotoError, readPreviewPhoto } from "./previewPhoto";
 import { brandSignedInPhoto, signedInTextBadge } from "./signedInBranding";
 import { accountShowsWatermark, brandingForClaim } from "./freeMark";
+import { resolvePostingAccess } from "./accountAccess";
+import { claimFoundingSpot, foundingAvailability, saveFoundingReview } from "./founding";
 import {
   describePreviewFailure,
   previewFailureMessage,
@@ -39,7 +40,6 @@ import { photoFitsSnapPostMark } from "./snapPostMark";
 import { retryTransient } from "./transientRetry";
 import { generateCaption } from "./captions";
 import {
-  countUserPostsSince,
   createPost,
   deleteIntegration,
   getIntegration,
@@ -164,12 +164,14 @@ async function noteFreePostsExhausted(
 }
 
 async function maybeNoteFreePostsExhausted(userId: number) {
-  const user = await getUserById(userId);
-  if ((user?.plan ?? "free") !== "free") return;
-  const limit = postCreationLimit("free", user?.bonusFreePosts);
-  if (limit === null) return;
-  const used = await countUserPostsSince(userId, new Date(0));
-  if (used >= limit) await noteFreePostsExhausted(userId, { used, limit });
+  const access = await resolvePostingAccess(userId);
+  if (access.plan !== "free" || access.limit === null) return;
+  if (access.used >= access.limit) {
+    await noteFreePostsExhausted(userId, {
+      used: access.used,
+      limit: access.limit,
+    });
+  }
 }
 
 const magicLinkRequestTimes = new Map<string, number>();
@@ -208,17 +210,6 @@ function previewLanding(value: string | undefined): PreviewLanding {
     : undefined;
 }
 
-/** First day of the current month (UTC) — used for monthly usage limits. */
-function startOfMonth(): Date {
-  const now = new Date();
-  return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
-}
-
-/** Free accounts receive a one-time allowance; paid plans reset monthly. */
-function usageStartForPlan(plan: "free" | PlanId): Date {
-  return plan === "free" ? new Date(0) : startOfMonth();
-}
-
 export const appRouter = router({
   admin: adminRouter,
 
@@ -232,6 +223,7 @@ export const appRouter = router({
           next: z.string().optional(),
           previewToken: z.string().min(32).max(128).optional(),
           referralCode: z.string().trim().max(32).optional(),
+          claimFounding: z.boolean().optional(),
         })
       )
       .mutation(async ({ input }) => {
@@ -263,7 +255,8 @@ export const appRouter = router({
 
         const token = await createMagicLinkToken(
           email,
-          normalizeReferralCode(input.referralCode)
+          normalizeReferralCode(input.referralCode),
+          input.claimFounding === true
         );
         const next = input.next?.startsWith("/") ? input.next : "/dashboard";
         const link = new URL("/api/auth/verify", input.origin);
@@ -549,7 +542,12 @@ export const appRouter = router({
             suburb,
             callToAction: PREVIEW_CALL_TO_ACTION,
           });
-          const showMark = accountShowsWatermark(ctx.user);
+          const signedInAccess = ctx.user
+            ? await resolvePostingAccess(ctx.user.id)
+            : null;
+          const showMark = signedInAccess
+            ? signedInAccess.showMark
+            : accountShowsWatermark(ctx.user);
           const caption = withSnapPostCaptionFooter(generatedCaption, {
             include: showMark,
           });
@@ -681,9 +679,15 @@ export const appRouter = router({
       .mutation(async ({ ctx, input }) => {
         try {
           const draft = await getUnclaimedPreviewDraft(input.token);
-          const claimer = draft
-            ? await reconcileUserSubscription(await getUserById(ctx.user.id))
-            : null;
+          const access = draft ? await resolvePostingAccess(ctx.user.id) : null;
+          const claimer =
+            access?.user
+              ? {
+                  ...access.user,
+                  plan: access.plan,
+                  subscriptionStatus: access.account.subscriptionStatus,
+                }
+              : null;
           const prepared =
             draft && claimer ? await brandingForClaim(claimer, draft) : null;
           const result = await claimPreviewDraft({
@@ -709,11 +713,10 @@ export const appRouter = router({
             error instanceof PreviewDraftError &&
             error.code === "free_limit"
           ) {
-            const claimer = await getUserById(ctx.user.id);
-            const limit = postCreationLimit("free", claimer?.bonusFreePosts);
+            const access = await resolvePostingAccess(ctx.user.id);
             await noteFreePostsExhausted(ctx.user.id, {
-              used: limit ?? 0,
-              limit: limit ?? 0,
+              used: access.limit ?? 0,
+              limit: access.limit ?? 0,
             });
           }
           throw error;
@@ -726,23 +729,19 @@ export const appRouter = router({
     /** Full account snapshot: plan, subscription, logo, facebook connection. */
     overview: protectedProcedure.query(async ({ ctx }) => {
       await ensureReferralSchema();
-      const user = await reconcileUserSubscription(
-        await getUserById(ctx.user.id)
-      );
+      const access = await resolvePostingAccess(ctx.user.id);
+      const user = access.user;
       const integration = await getIntegration(ctx.user.id, "facebook");
       const facebookConnected = hasPublishingReadyFacebookPage(integration);
-      const plan = (user?.plan ?? "free") as "free" | PlanId;
+      const plan = access.plan;
       const trial = await getTrialEligibility({
         userId: ctx.user.id,
         email: user?.email,
         facebookPageId: integration?.pageId,
         stripeCustomerId: user?.stripeCustomerId,
       });
-      const used = await countUserPostsSince(
-        ctx.user.id,
-        usageStartForPlan(plan)
-      );
-      const limit = postCreationLimit(plan, user?.bonusFreePosts);
+      const used = access.used;
+      const limit = access.limit;
       let logoUrl: string | null = null;
       if (user?.logoKey) {
         try {
@@ -760,7 +759,10 @@ export const appRouter = router({
         : await getLatestClaimedPreviewBrand(ctx.user.id);
       return {
         plan,
-        subscriptionStatus: user?.subscriptionStatus ?? "none",
+        subscriptionStatus: access.effective.founding
+          ? "founding"
+          : (user?.subscriptionStatus ?? "none"),
+        founding: access.founding,
         trialEligible: trial.eligible,
         usage: { used, limit },
         hasLogo: Boolean(user?.logoKey),
@@ -941,13 +943,9 @@ export const appRouter = router({
   /* ---------------------------- Posts ---------------------------- */
   posts: router({
     list: protectedProcedure.query(async ({ ctx }) => {
-      const user = await getUserById(ctx.user.id);
-      const account = {
-        plan: user?.plan,
-        subscriptionStatus: user?.subscriptionStatus,
-      };
+      const access = await resolvePostingAccess(ctx.user.id);
       const rows = await getUserPosts(ctx.user.id);
-      return rows.map(post => presentPostForAccount(post, account));
+      return rows.map(post => presentPostForAccount(post, access.account));
     }),
 
     /**
@@ -964,31 +962,24 @@ export const appRouter = router({
         })
       )
       .mutation(async ({ ctx, input }) => {
-        // Enforce the lifetime Free limit and monthly paid-plan limits (server-side).
-        const user0 = await reconcileUserSubscription(
-          await getUserById(ctx.user.id)
-        );
-        const plan = (user0?.plan ?? "free") as "free" | PlanId;
-        const limit = postCreationLimit(plan, user0?.bonusFreePosts);
-        const used =
-          limit === null
-            ? 0
-            : await countUserPostsSince(ctx.user.id, usageStartForPlan(plan));
-        if (limit !== null) {
-          if (used >= limit) {
-            if (plan === "free") {
-              await noteFreePostsExhausted(ctx.user.id, { used, limit });
-            }
-            throw new TRPCError({
-              code: "FORBIDDEN",
-              message:
-                plan === "free"
-                  ? `You've reached the free limit of ${limit} posts. Upgrade to keep posting.`
-                  : plan === "starter"
-                    ? `You've reached your Starter limit of ${limit} posts this month. Upgrade to Pro (300/mo) or wait until next month.`
-                    : `You've reached your monthly limit of ${limit} posts. Your allowance resets at the start of next month.`,
-            });
+        const access = await resolvePostingAccess(ctx.user.id);
+        const user0 = access.user;
+        const plan = access.plan;
+        const limit = access.limit;
+        const used = access.used;
+        if (limit !== null && used >= limit) {
+          if (plan === "free") {
+            await noteFreePostsExhausted(ctx.user.id, { used, limit });
           }
+          throw new TRPCError({
+            code: "FORBIDDEN",
+            message:
+              plan === "free"
+                ? `You've used all ${limit} free posts this month. Upgrade to keep posting and remove the SnapPost mark, or wait until the 1st.`
+                : plan === "starter"
+                  ? `You've reached your Starter limit of ${limit} posts this month. Upgrade to Pro (300/mo) or wait until next month.`
+                  : `You've reached your monthly limit of ${limit} posts. Your allowance resets at the start of next month.`,
+          });
         }
 
         const { buffer, mime } = decodeBase64Image(input.image);
@@ -1038,11 +1029,8 @@ export const appRouter = router({
 
         // 3. Brand with logo (if present). The clean file is what paid plans publish.
         // A name badge is only drawn when that logo is missing.
-        const account = {
-          plan: user?.plan ?? plan,
-          subscriptionStatus: user?.subscriptionStatus,
-        };
-        const showMark = accountShowsWatermark(account);
+        const account = access.account;
+        const showMark = access.showMark;
         if (showMark) {
           const code = await ensureReferralCode(ctx.user.id);
           caption = withSnapPostCaptionFooter(caption, {
@@ -1135,13 +1123,8 @@ export const appRouter = router({
           });
         }
         try {
-          const publisher = await reconcileUserSubscription(
-            await getUserById(ctx.user.id)
-          );
-          const account = {
-            plan: publisher?.plan,
-            subscriptionStatus: publisher?.subscriptionStatus,
-          };
+          const access = await resolvePostingAccess(ctx.user.id);
+          const account = access.account;
           const imageKey = publishableImageKey(post, account);
           if (!imageKey) {
             throw new Error("This post has no image to publish.");
@@ -1590,6 +1573,34 @@ export const appRouter = router({
 
         return { success: true } as const;
       }),
+  }),
+
+  founding: router({
+    availability: publicProcedure.query(async () => foundingAvailability()),
+    claim: protectedProcedure.mutation(async ({ ctx }) => {
+      try {
+        const result = await claimFoundingSpot(ctx.user.id);
+        const expiresAt = result.grant?.expiresAt;
+        return {
+          status: result.status,
+          spotsLeft: result.spotsLeft,
+          expiresAt: expiresAt
+            ? (expiresAt instanceof Date ? expiresAt : new Date(expiresAt)).toISOString()
+            : null,
+        };
+      } catch (error) {
+        console.error("[Founding] claim failed", error);
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: "We could not claim a founding spot. Please try again.",
+        });
+      }
+    }),
+    submitReview: protectedProcedure
+      .input(z.object({ note: z.string().max(2000) }))
+      .mutation(async ({ ctx, input }) =>
+        saveFoundingReview(ctx.user.id, input.note)
+      ),
   }),
 
   onboarding: router({

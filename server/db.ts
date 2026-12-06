@@ -353,6 +353,19 @@ export async function deleteIntegration(userId: number, provider = "facebook") {
     .where(and(eq(integrations.userId, userId), eq(integrations.provider, provider)));
 }
 
+/** Created times for every post, used to see which referral bonus posts are spent. */
+export async function listUserPostCreatedAt(userId: number): Promise<Date[]> {
+  const db = await getDb();
+  if (!db) return [];
+  const rows = await db
+    .select({ createdAt: posts.createdAt })
+    .from(posts)
+    .where(eq(posts.userId, userId));
+  return rows.map(row =>
+    row.createdAt instanceof Date ? row.createdAt : new Date(row.createdAt)
+  );
+}
+
 /** Count posts created by a user since the given date (for monthly plan limits). */
 export async function countUserPostsSince(
   userId: number,

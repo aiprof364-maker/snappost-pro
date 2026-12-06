@@ -15,6 +15,7 @@ type Props = {
   trialEligible: boolean;
   freePostLimit?: number | null;
   latestPost?: LatestPost | null;
+  reason?: "limit" | "watermark";
 };
 
 const PLAN_ORDER: PlanId[] = ["starter", "pro"];
@@ -23,6 +24,7 @@ export default function FreePostsUpgradePanel({
   trialEligible,
   freePostLimit,
   latestPost,
+  reason = "limit",
 }: Props) {
   const { startCheckout, isPending, pendingPlan } = usePlanCheckout();
   const trackPaywall = trpc.billing.trackPaywallShown.useMutation();
@@ -49,13 +51,17 @@ export default function FreePostsUpgradePanel({
         )}
         <div className="p-6 sm:p-8">
           <p className="text-xs font-bold uppercase tracking-[0.16em] text-primary">
-            Free posts used
+            {reason === "watermark" ? "Remove the mark" : "Free posts used"}
           </p>
           <h2 className="mt-2 font-display text-2xl font-bold">
-            You've used your {freePostLimit ?? 3} free posts
+            {reason === "watermark"
+              ? "Publish without the SnapPost mark"
+              : `You've used your ${freePostLimit ?? 5} free posts this month`}
           </h2>
           <p className="mt-2 text-sm text-muted-foreground">
-            {upgradeOfferLine(trialEligible)} Your posts stay in this account.
+            {reason === "watermark"
+              ? `${upgradeOfferLine(trialEligible)} Paid plans have no Made with SnapPost mark.`
+              : `They reset on the 1st. ${upgradeOfferLine(trialEligible)} Upgrade to keep posting now and to remove the mark. Your posts stay in this account.`}
           </p>
           <div className="mt-6 grid gap-3 sm:grid-cols-2">
             {PLAN_ORDER.map(id => {

@@ -131,10 +131,10 @@ describe("free-plan image watermark", () => {
     expect(largePill).not.toBeNull();
     const smallHeight = smallPill!.maxY - smallPill!.minY + 1;
     const largeHeight = largePill!.maxY - largePill!.minY + 1;
-    expect(smallHeight / 540).toBeGreaterThan(0.02);
-    expect(smallHeight / 540).toBeLessThan(0.045);
-    expect(largeHeight / 1080).toBeGreaterThan(0.02);
-    expect(largeHeight / 1080).toBeLessThan(0.045);
+    expect(smallHeight / 540).toBeGreaterThan(0.045);
+    expect(smallHeight / 540).toBeLessThan(0.09);
+    expect(largeHeight / 1080).toBeGreaterThan(0.045);
+    expect(largeHeight / 1080).toBeLessThan(0.09);
     expect(largeHeight / smallHeight).toBeGreaterThan(1.7);
     expect(largeHeight / smallHeight).toBeLessThan(2.3);
   });

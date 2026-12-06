@@ -24,7 +24,7 @@ export default function Features() {
             <Button size="lg">Create free preview</Button>
           </Link>
           <p className="mt-3 text-sm text-muted-foreground">
-            3 free posts total · No card required · Logo optional
+            5 free posts a month · No card required · Logo optional
           </p>
         </div>
       </main>

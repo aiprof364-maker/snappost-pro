@@ -75,7 +75,7 @@ describe("account email copy", () => {
     const message = payload();
     expect(message.subject).toBe("Your secure SnapPost Pro access link");
     expect(message.html).toContain("Your branded preview is ready");
-    expect(message.html).toContain("3 free posts");
+    expect(message.html).toContain("5 free posts a month");
     expect(message.html).toContain("No card needed");
     expect(message.html).toContain("stays active for 24 hours");
     expect(message.html).not.toMatch(/tradies/i);

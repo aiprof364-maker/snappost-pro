@@ -1,7 +1,10 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
-const source = readFileSync(new URL("./Home.tsx", import.meta.url), "utf8");
+const source = [
+  readFileSync(new URL("./Home.tsx", import.meta.url), "utf8"),
+  readFileSync(new URL("../components/OfferBanner.tsx", import.meta.url), "utf8"),
+].join("\n");
 const text = source.replace(/\s+/g, " ");
 
 describe("home landing proof copy", () => {
@@ -20,7 +23,9 @@ describe("home landing proof copy", () => {
 
   it("keeps the free-post offer as the call to action", () => {
     expect(source).toContain("Create my free post preview");
-    expect(source).toContain("3 free posts. No card required.");
+    expect(source).toContain("5 free posts a month. No card required.");
+    expect(source).toContain("Founding 100");
+    expect(source).toContain("spots left");
     expect(source).not.toMatch(/P\.?O\.?\s*Box|postal address/i);
   });
 });

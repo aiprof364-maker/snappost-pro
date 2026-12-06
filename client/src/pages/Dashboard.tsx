@@ -70,6 +70,8 @@ export default function Dashboard() {
   } | null>(null);
   const [selectedPostId, setSelectedPostId] = useState<number | null>(null);
   const [selectedCaption, setSelectedCaption] = useState("");
+  const [removeMarkOpen, setRemoveMarkOpen] = useState(false);
+  const [reviewNote, setReviewNote] = useState("");
   const captionLoadedFor = useRef<number | null>(null);
   const uploadLogo = trpc.account.uploadLogo.useMutation({
     onSuccess: () => {
@@ -83,6 +85,32 @@ export default function Dashboard() {
     onSuccess: d => d.url && (window.location.href = d.url),
     onError: e => toast.error(e.message),
   });
+  const saveReview = trpc.founding.submitReview.useMutation({
+    onSuccess: result => {
+      if (!result.saved) {
+        toast.error("Add a short note if you want to send one.");
+        return;
+      }
+      toast.success("Thanks. That note is saved, and you can keep posting.");
+      setReviewNote("");
+      void utils.account.overview.invalidate();
+    },
+    onError: error => toast.error(error.message),
+  });
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const foundingStatus = params.get("founding");
+    if (foundingStatus === "claimed") {
+      toast.success(
+        "Your founding spot is saved. Pro is free for 3 months, and no card was charged."
+      );
+    } else if (foundingStatus === "full") {
+      toast.message(
+        "Founding 100 is full. Your free plan is ready: 5 posts a month, no card."
+      );
+    }
+  }, []);
 
   const resendVerificationEmail = trpc.auth.resendVerificationEmail.useMutation(
     {
@@ -279,13 +307,15 @@ export default function Dashboard() {
   const usage = overview.data?.usage;
   const subStatus = overview.data?.subscriptionStatus ?? "none";
   const emailVerified = user?.emailVerified ?? false;
+  const founding = overview.data?.founding;
+  const onFounding = founding?.active === true;
   const usageLabel =
     usage == null
       ? null
       : usage.limit === null
         ? `${usage.used} posts this month · Unlimited`
         : plan === "free"
-          ? `${usage.used} / ${usage.limit} free posts used`
+          ? `${usage.used} / ${usage.limit} free posts this month`
           : `${usage.used} / ${usage.limit} posts this month`;
   const atLimit =
     usage != null && usage.limit !== null && usage.used >= usage.limit;
@@ -322,9 +352,12 @@ export default function Dashboard() {
             <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
               <div className="flex items-center gap-2">
                 <Badge variant={plan === "free" ? "secondary" : "default"}>
-                  {planLabel} plan
+                  {onFounding ? "Pro" : planLabel} plan
                 </Badge>
-                {plan !== "free" && subStatus !== "none" && (
+                {onFounding && <Badge variant="secondary">Founding</Badge>}
+                {plan !== "free" &&
+                  subStatus !== "none" &&
+                  subStatus !== "founding" && (
                   <Badge
                     variant={
                       subStatus === "active" || subStatus === "trialing"
@@ -363,7 +396,21 @@ export default function Dashboard() {
                   </div>
                 </div>
               )}
-              {plan === "free" ? (
+              {onFounding ? (
+                <p className="max-w-xs text-sm text-muted-foreground">
+                  Pro through{" "}
+                  {founding?.expiresAt
+                    ? new Date(founding.expiresAt).toLocaleDateString("en-US", {
+                        month: "long",
+                        day: "numeric",
+                        year: "numeric",
+                        timeZone: "UTC",
+                      })
+                    : "the end of your 3 months"}
+                  . No card on file. After that, this account returns to the
+                  free plan unless you subscribe.
+                </p>
+              ) : plan === "free" ? (
                 <a href="/pricing">
                   <Button size="sm">Upgrade</Button>
                 </a>
@@ -397,16 +444,27 @@ export default function Dashboard() {
                 <span className="font-medium">{usageLabel}</span>
                 {plan === "free" ? (
                   <p className="mt-1 text-xs text-muted-foreground">
-                    Free posts include a small &quot;Made with SnapPost Pro ·
-                    snappostpro.com&quot; watermark and your referral link in
-                    the caption. Paid plans and the 7-day trial do not.
+                    Resets on the 1st. Free images include a small Made with
+                    SnapPost mark in the corner. Paid plans do not.
+                    {usage && usage.limit != null && usage.limit > 5
+                      ? " This month includes referral posts on top of the 5."
+                      : ""}
                   </p>
                 ) : (
                   <p className="mt-1 text-xs text-muted-foreground">
-                    Resets on the 1st of each month
+                    Resets on the 1st of each month. No SnapPost mark.
                   </p>
                 )}
               </div>
+              {plan === "free" && !atLimit && (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => setRemoveMarkOpen(true)}
+                >
+                  Remove the mark
+                </Button>
+              )}
               {atLimit && !showFreeUpgrade && (
                 <a href="/pricing">
                   <Button size="sm" variant="outline">
@@ -435,14 +493,70 @@ export default function Dashboard() {
             </section>
           )}
 
+          {founding?.active === false && (
+            <section className="mt-5 rounded-2xl border border-border bg-card p-5 text-sm leading-6">
+              <h2 className="font-display text-xl font-bold">
+                Your founding months have ended
+              </h2>
+              <p className="mt-2 text-muted-foreground">
+                This account is on the free plan. You have not been charged.
+                Subscribe when you want the mark removed and a higher monthly
+                limit.
+              </p>
+              <a href="/pricing" className="mt-4 inline-flex">
+                <Button>See paid plans</Button>
+              </a>
+            </section>
+          )}
+
+          {onFounding && founding?.askForReview && (
+            <section className="mt-5 rounded-2xl border border-primary/30 bg-card p-5">
+              <h2 className="font-display text-xl font-bold">
+                A short review helps, and it is optional
+              </h2>
+              <p className="mt-2 text-sm leading-6 text-muted-foreground">
+                Your free Pro months are almost over. If you want, send a short
+                review or a before-and-after we can share. You can keep posting
+                either way.
+              </p>
+              <Textarea
+                className="mt-4"
+                value={reviewNote}
+                onChange={event => setReviewNote(event.target.value)}
+                maxLength={2000}
+                placeholder="What changed after you started posting the work?"
+              />
+              <Button
+                className="mt-3"
+                variant="outline"
+                disabled={saveReview.isPending || reviewNote.trim().length === 0}
+                onClick={() => saveReview.mutate({ note: reviewNote })}
+              >
+                {saveReview.isPending ? "Sending..." : "Send this note"}
+              </Button>
+            </section>
+          )}
+
           <div className="mt-5">
             {showFreeUpgrade ? (
               <FreePostsUpgradePanel
                 trialEligible={overview.data?.trialEligible === true}
                 freePostLimit={usage?.limit}
                 latestPost={posts.data?.[0]}
+                reason="limit"
               />
             ) : (
+              <>
+                {removeMarkOpen && plan === "free" && (
+                  <div className="mb-5">
+                    <FreePostsUpgradePanel
+                      trialEligible={overview.data?.trialEligible === true}
+                      freePostLimit={usage?.limit}
+                      latestPost={posts.data?.[0]}
+                      reason="watermark"
+                    />
+                  </div>
+                )}
               <UploadCard
                 hasLogo={hasLogo}
                 businessName={overview.data?.businessName}
@@ -458,6 +572,7 @@ export default function Dashboard() {
                   }, 100);
                 }}
               />
+              </>
             )}
           </div>
 

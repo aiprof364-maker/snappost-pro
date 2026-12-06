@@ -68,7 +68,10 @@ export const users = mysqlTable("users", {
   emailVerificationTokenExpiry: timestamp("emailVerificationTokenExpiry"),
   /** Public code for this account's referral link. Null until first requested. */
   referralCode: varchar("referralCode", { length: 16 }),
-  /** Extra lifetime free posts earned from referrals. Paid plans ignore these. */
+  /**
+   * Extra free posts earned from referrals. They raise the free monthly
+   * allowance until they are used. Paid plans ignore them.
+   */
   bonusFreePosts: int("bonusFreePosts").default(0).notNull(),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
@@ -92,6 +95,8 @@ export const authTokens = mysqlTable("auth_tokens", {
   usedAt: timestamp("usedAt"),
   /** Referral code captured when the access link was requested. */
   referralCode: varchar("referralCode", { length: 16 }),
+  /** True when this sign-in should claim a Founding 100 spot. */
+  claimFounding: boolean("claimFounding").default(false).notNull(),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
 });
 
@@ -154,6 +159,44 @@ export const referrals = mysqlTable(
 
 export type Referral = typeof referrals.$inferSelect;
 export type InsertReferral = typeof referrals.$inferInsert;
+
+/**
+ * One row. `claimed` is the number of Founding 100 spots that count.
+ * Bot test accounts are stored on founding_claims and do not increment this.
+ */
+export const foundingOffer = mysqlTable("founding_offer", {
+  id: int("id").primaryKey(),
+  claimed: int("claimed").default(0).notNull(),
+});
+
+export type FoundingOffer = typeof foundingOffer.$inferSelect;
+
+/**
+ * Complimentary Pro for three months, with no Stripe subscription.
+ * spotNumber is null when the claim does not count toward the 100.
+ */
+export const foundingClaims = mysqlTable(
+  "founding_claims",
+  {
+    id: int("id").autoincrement().primaryKey(),
+    userId: int("userId").notNull(),
+    email: varchar("email", { length: 320 }).notNull(),
+    countsTowardCap: boolean("countsTowardCap").default(true).notNull(),
+    spotNumber: int("spotNumber"),
+    claimedAt: timestamp("claimedAt").defaultNow().notNull(),
+    expiresAt: timestamp("expiresAt").notNull(),
+    reviewNote: text("reviewNote"),
+    createdAt: timestamp("createdAt").defaultNow().notNull(),
+    updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+  },
+  table => ({
+    userUnique: uniqueIndex("founding_claims_user_uq").on(table.userId),
+    spotUnique: uniqueIndex("founding_claims_spot_uq").on(table.spotNumber),
+  })
+);
+
+export type FoundingClaim = typeof foundingClaims.$inferSelect;
+export type InsertFoundingClaim = typeof foundingClaims.$inferInsert;
 
 /**
  * Social integrations (Facebook pages). Stores OAuth tokens and the selected page.

@@ -72,6 +72,28 @@ export async function ensureReferralSchema() {
       "ALTER TABLE `users` ADD `borderColor` varchar(7)",
       "ALTER TABLE `users` ADD CONSTRAINT `users_referral_code_uq` UNIQUE (`referralCode`)",
       "ALTER TABLE `auth_tokens` ADD `referralCode` varchar(16)",
+      "ALTER TABLE `auth_tokens` ADD `claimFounding` boolean NOT NULL DEFAULT false",
+      `CREATE TABLE IF NOT EXISTS \`founding_offer\` (
+        \`id\` int NOT NULL,
+        \`claimed\` int NOT NULL DEFAULT 0,
+        PRIMARY KEY (\`id\`)
+      )`,
+      "INSERT IGNORE INTO `founding_offer` (`id`, `claimed`) VALUES (1, 0)",
+      `CREATE TABLE IF NOT EXISTS \`founding_claims\` (
+        \`id\` int NOT NULL AUTO_INCREMENT,
+        \`userId\` int NOT NULL,
+        \`email\` varchar(320) NOT NULL,
+        \`countsTowardCap\` boolean NOT NULL DEFAULT true,
+        \`spotNumber\` int NULL,
+        \`claimedAt\` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        \`expiresAt\` timestamp NOT NULL,
+        \`reviewNote\` text,
+        \`createdAt\` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        \`updatedAt\` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+        PRIMARY KEY (\`id\`),
+        UNIQUE KEY \`founding_claims_user_uq\` (\`userId\`),
+        UNIQUE KEY \`founding_claims_spot_uq\` (\`spotNumber\`)
+      )`,
       "ALTER TABLE `posts` ADD `markedImageKey` varchar(256)",
       "ALTER TABLE `posts` ADD `markedImageUrl` varchar(512)",
       "ALTER TABLE `preview_drafts` ADD `cleanImageKey` varchar(256)",

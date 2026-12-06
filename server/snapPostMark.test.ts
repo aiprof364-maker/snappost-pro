@@ -6,6 +6,7 @@ import {
   layoutSnapPostMark,
   photoFitsSnapPostMark,
   renderSnapPostMarkOverlay,
+  WATERMARK_WIDTH_RATIO,
 } from "./snapPostMark";
 
 describe("Made with SnapPost watermark", () => {
@@ -34,10 +35,11 @@ describe("Made with SnapPost watermark", () => {
       return red < 140 && green < 140 && blue < 170 && blue >= red;
     });
     expect(pill).not.toBeNull();
-    expect(pill!.minY).toBeGreaterThan(info.height * 0.85);
+    expect(pill!.minY).toBeGreaterThan(info.height * 0.75);
     expect(pill!.maxX).toBeLessThan(info.width * 0.7);
-    expect(pill!.maxY - pill!.minY).toBeGreaterThan(8);
-    expect(pill!.maxY - pill!.minY).toBeLessThan(info.height * 0.06);
+    expect(pill!.maxY - pill!.minY).toBeGreaterThan(info.height * 0.05);
+    expect(pill!.maxY - pill!.minY).toBeLessThan(info.height * 0.2);
+    expect(pill!.minY).toBeGreaterThan(info.height * 0.5);
 
     const letters = lightLetterStats(
       data,
@@ -57,16 +59,28 @@ describe("Made with SnapPost watermark", () => {
     expect(lowerRight[0]).toBeGreaterThan(245);
   });
 
-  it("scales the pill with the image height", () => {
+  it("scales the pill with image width, including portrait and landscape", () => {
     const small = layoutSnapPostMark(640, 640);
     const large = layoutSnapPostMark(1280, 1280);
+    const landscape = layoutSnapPostMark(1080, 608);
+    const portrait = layoutSnapPostMark(1080, 1920);
+    const square = layoutSnapPostMark(1080, 1080);
     expect(small).not.toBeNull();
     expect(large).not.toBeNull();
-    expect(small!.pillHeight).toBe(Math.round(640 * 0.03));
-    expect(large!.pillHeight).toBe(Math.round(1280 * 0.03));
-    expect(large!.pillHeight).toBe(small!.pillHeight * 2);
-    expect(large!.fontSize).toBeGreaterThan(small!.fontSize);
+    expect(small!.pillHeight).toBe(Math.round(640 * WATERMARK_WIDTH_RATIO));
+    expect(large!.pillHeight).toBe(Math.round(1280 * WATERMARK_WIDTH_RATIO));
+    expect(large!.pillHeight / small!.pillHeight).toBeGreaterThan(1.9);
+    expect(large!.pillHeight / small!.pillHeight).toBeLessThan(2.1);
+    expect(large!.fontSize).toBeGreaterThan(small!.fontSize * 1.8);
+    expect(large!.padX).toBeGreaterThan(small!.padX * 1.8);
+    expect(large!.logoSize).toBeGreaterThan(small!.logoSize * 1.8);
     expect(large!.left).toBeGreaterThan(small!.left);
+    expect(landscape!.pillHeight).toBe(square!.pillHeight);
+    expect(portrait!.pillHeight).toBe(square!.pillHeight);
+    expect(landscape!.fontSize).toBe(square!.fontSize);
+    expect(portrait!.logoSize).toBe(square!.logoSize);
+    expect(landscape!.top).toBeGreaterThan(608 * 0.7);
+    expect(portrait!.top).toBeGreaterThan(1920 * 0.85);
   });
 
   it("puts the pill in the opposite bottom corner when asked", () => {
@@ -74,7 +88,7 @@ describe("Made with SnapPost watermark", () => {
     const left = layoutSnapPostMark(1000, 800, { corner: "bottom-left" });
     expect(right).not.toBeNull();
     expect(left).not.toBeNull();
-    expect(right!.left).toBeGreaterThan(left!.left + left!.pillWidth);
+    expect(right!.left).toBeGreaterThanOrEqual(left!.left + left!.pillWidth);
     expect(right!.pillHeight).toBe(left!.pillHeight);
   });
 

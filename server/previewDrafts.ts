@@ -276,23 +276,27 @@ export async function createPreviewDraft(input: {
 
   const token = randomBytes(32).toString("base64url");
   const expiresAt = new Date(Date.now() + PREVIEW_TTL_MS);
-  await db.insert(previewDrafts).values({
-    tokenHash: tokenHash(token),
-    landing: input.landing ?? null,
-    originalImageKey: input.originalImageKey,
-    originalImageUrl: input.originalImageUrl,
-    logoImageKey: input.logoImageKey,
-    brandedImageKey: input.brandedImageKey,
-    brandedImageUrl: input.brandedImageUrl,
-    cleanImageKey: input.cleanImageKey ?? null,
-    cleanImageUrl: input.cleanImageUrl ?? null,
-    caption: input.caption,
-    businessName: input.businessName ?? null,
-    suburb: input.suburb ?? null,
-    expiresAt,
-  });
+  const created = await db
+    .insert(previewDrafts)
+    .values({
+      tokenHash: tokenHash(token),
+      landing: input.landing ?? null,
+      originalImageKey: input.originalImageKey,
+      originalImageUrl: input.originalImageUrl,
+      logoImageKey: input.logoImageKey,
+      brandedImageKey: input.brandedImageKey,
+      brandedImageUrl: input.brandedImageUrl,
+      cleanImageKey: input.cleanImageKey ?? null,
+      cleanImageUrl: input.cleanImageUrl ?? null,
+      caption: input.caption,
+      businessName: input.businessName ?? null,
+      suburb: input.suburb ?? null,
+      expiresAt,
+    })
+    .$returningId();
 
   return {
+    id: created[0]?.id ?? null,
     token,
     ...publicPreviewFields({
       landing: input.landing ?? null,
@@ -330,6 +334,26 @@ export async function getPublicPreviewDraft(token: string) {
     .limit(1);
 
   return draft ? publicPreviewFields(draft) : null;
+}
+
+/** Id of an unclaimed preview, so an anonymous event can point at the row that later stores the email. */
+export async function previewDraftIdForToken(token: string) {
+  if (token.length < 32) return null;
+  await ensurePreviewDraftSchema();
+  const db = await getDb();
+  if (!db) return null;
+  const [draft] = await db
+    .select({ id: previewDrafts.id })
+    .from(previewDrafts)
+    .where(
+      and(
+        previewAccessMatch(token),
+        isNull(previewDrafts.userId),
+        gt(previewDrafts.expiresAt, new Date())
+      )
+    )
+    .limit(1);
+  return draft?.id ?? null;
 }
 
 /** Save a visitor caption edit before the secure email-link handoff. */

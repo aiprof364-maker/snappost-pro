@@ -98,6 +98,7 @@ import {
   getLatestClaimedPreviewBrand,
   getUnclaimedPreviewDraft,
   markPreviewEmailRequested,
+  previewDraftIdForToken,
   PreviewDraftError,
   updatePublicPreviewCaption,
   type PreviewLanding,
@@ -237,10 +238,13 @@ export const appRouter = router({
                 "This preview has expired. Create a new free preview to continue.",
             });
           }
+          const previewDraftId = await previewDraftIdForToken(
+            input.previewToken
+          );
           await logAnonymousConversionOnce(
             "tool_signup_click",
             anonymousPreviewDedupeKey(input.previewToken),
-            { source: "preview_signup" }
+            { source: "preview_signup", previewDraftId }
           );
         }
         const lastRequestedAt = magicLinkRequestTimes.get(email) ?? 0;
@@ -619,6 +623,7 @@ export const appRouter = router({
               trade: trade ?? null,
               hasLogo: Boolean(logo),
               hasBusinessName: Boolean(businessName),
+              previewDraftId: draft.id,
             });
           } catch (logError) {
             console.error("[Preview] Could not log tool_used event", logError);
@@ -1157,6 +1162,9 @@ export const appRouter = router({
             status: "failed",
             errorMessage: e?.message ?? "Publish failed",
           });
+          await logConversionEvent(ctx.user.id, "post_publish_failed", {
+            postId: input.id,
+          });
           throw new TRPCError({
             code: "INTERNAL_SERVER_ERROR",
             message: e?.message ?? "Publish failed",
@@ -1210,6 +1218,9 @@ export const appRouter = router({
         return await listBusinesses(integration.accessToken);
       } catch (error) {
         console.error("[Facebook] Business portfolio discovery failed", error);
+        await logConversionEvent(ctx.user.id, "facebook_connection_failed", {
+          step: "list_businesses",
+        });
         throw new TRPCError({
           code: "BAD_REQUEST",
           message:
@@ -1232,6 +1243,9 @@ export const appRouter = router({
           return pages.map(p => ({ id: p.id, name: p.name }));
         } catch (error) {
           console.error("[Facebook] Page discovery failed", error);
+          await logConversionEvent(ctx.user.id, "facebook_connection_failed", {
+            step: "list_pages",
+          });
           throw new TRPCError({
             code: "BAD_REQUEST",
             message:
@@ -1252,6 +1266,9 @@ export const appRouter = router({
       .mutation(async ({ ctx, input }) => {
         const integration = await getIntegration(ctx.user.id, "facebook");
         if (!integration?.accessToken) {
+          await logConversionEvent(ctx.user.id, "facebook_connection_failed", {
+            step: "select_page",
+          });
           throw new TRPCError({ code: "PRECONDITION_FAILED" });
         }
         const pages = await listPagesForBusiness(

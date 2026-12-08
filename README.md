@@ -102,7 +102,10 @@ Available pre-defined system envs:
 - `BUILT_IN_FORGE_API_KEY`: Bearer token used by Manus built-in apis (server-side)
 - `VITE_FRONTEND_FORGE_API_KEY`: Bearer token for frontend access to Manus built-in apis
 - `VITE_FRONTEND_FORGE_API_URL`: Manus built-in apis URL for frontend
-- `ADMIN_STATS_TOKEN`: Bearer token for read-only `GET /api/admin/stats`. Leave it unset to disable that route. See `docs/admin-stats.md`.
+- `ADMIN_STATS_TOKEN`: Bearer token for the read-only routes `GET /api/admin/stats`, `GET /api/admin/users`, and `GET /api/admin/funnel`. Leave it unset to disable them. Counts, which include no personal data: `docs/admin-stats.md`. Account list, which includes emails and is owner-only: `docs/admin-users.md`. Per-person funnel: `docs/admin-funnel.md`.
+- `INTERNAL_EMAIL_DOMAINS`: Optional comma-separated domains treated as SnapPost's own addresses in the real-account count. Unset uses the built-in list in `docs/admin-stats.md`.
+- `ADMIN_STATS_SINCE`: Optional ISO-8601 start for admin dashboard and stats counts. Unset uses `2026-12-08T20:16:00+13:00`. See `docs/admin-stats.md`.
+- `FUNNEL_STUCK_HOURS`: Hours on a non-paid funnel stage before `GET /api/admin/funnel` marks a person stuck. Unset uses 24.
 
 Do not edit these directly in code or commit `.env` files.
 The envs above are system envs, when use env in website code, refer `server/_core/env.ts` for available list.

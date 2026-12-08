@@ -16,8 +16,9 @@ export const ENV = {
 };
 
 /**
- * Bearer token for the read-only GET /api/admin/stats route.
- * Read on each request. Blank or unset disables the route with HTTP 404.
+ * Bearer token for the read-only admin routes
+ * GET /api/admin/stats, GET /api/admin/users, and GET /api/admin/funnel.
+ * Read on each request. Blank or unset disables those routes with HTTP 404.
  */
 export function adminStatsToken() {
   return (process.env.ADMIN_STATS_TOKEN ?? "").trim();

@@ -48,6 +48,8 @@ import { registerAuthRoutes } from "../authRoutes";
 import { registerPreviewDownloadRoute } from "../previewDownloadRoute";
 import { registerIntegrationRoutes } from "../integrationRoutes";
 import { registerAdminStatsRoutes } from "../adminStatsRoutes";
+import { registerAdminUsersRoutes } from "../adminUsersRoutes";
+import { registerAdminFunnelRoutes } from "../adminFunnelRoutes";
 import { registerNewsletterRoutes } from "../newsletterRoutes";
 import { registerPreviewReminderRoutes } from "../previewReminderRoutes";
 import { appRouter } from "../routers";
@@ -100,6 +102,8 @@ async function startServer() {
   registerNewsletterRoutes(app);
   registerPreviewReminderRoutes(app);
   registerAdminStatsRoutes(app);
+  registerAdminUsersRoutes(app);
+  registerAdminFunnelRoutes(app);
   // tRPC API
   app.use(
     "/api/trpc",

@@ -36,6 +36,7 @@ import {
   sqlStringList,
 } from "./freePostsEmail";
 import { getStripe } from "./stripe";
+import { isInternalOrTestAccount, isInternalOrTestEmail } from "./adminStats";
 
 const ACCOUNT_EMAIL_LOCK = "snappost_account_email_dispatch_v1";
 const ACCOUNT_EMAIL_ROLLOUT_KEY = "account-email-v1";
@@ -142,6 +143,16 @@ async function ensureSchema(connection: PoolConnection | Pool) {
     ) ENGINE=InnoDB
   `);
   await connection.query(`
+    CREATE TABLE IF NOT EXISTS account_email_worker_run (
+      id INT NOT NULL,
+      lastRunAt DATETIME NOT NULL,
+      status VARCHAR(16) NOT NULL,
+      queued INT NOT NULL,
+      accepted INT NOT NULL,
+      PRIMARY KEY (id)
+    ) ENGINE=InnoDB
+  `);
+  await connection.query(`
     CREATE TABLE IF NOT EXISTS preview_reminder_opt_out (
       email VARCHAR(320) NOT NULL,
       createdAt DATETIME NOT NULL,
@@ -218,7 +229,7 @@ async function rolloutStartedAt(connection: PoolConnection, now: Date) {
 async function enqueueOnboarding(connection: PoolConnection, now: Date) {
   const rolloutAt = await rolloutStartedAt(connection, now);
   const [users] = await connection.execute<RowDataPacket[]>(
-    "SELECT id, createdAt FROM users WHERE email IS NOT NULL AND createdAt >= ? AND createdAt <= ?",
+    "SELECT id, createdAt, email, role, openId FROM users WHERE email IS NOT NULL AND createdAt >= ? AND createdAt <= ?",
     [rolloutAt, now],
   );
   const [suppressedRows] = await connection.execute<RowDataPacket[]>(
@@ -227,6 +238,15 @@ async function enqueueOnboarding(connection: PoolConnection, now: Date) {
   const suppressedUserIds = new Set(suppressedRows.map(row => Number(row.userId)));
   let queued = 0;
   for (const user of users) {
+    if (
+      isInternalOrTestAccount({
+        role: String(user.role ?? "user"),
+        email: typeof user.email === "string" ? user.email : null,
+        openId: String(user.openId ?? ""),
+      })
+    ) {
+      continue;
+    }
     if (suppressedUserIds.has(Number(user.id))) continue;
     const createdAt = toDate(user.createdAt);
     if (!createdAt) continue;
@@ -250,10 +270,19 @@ async function enqueueSubscriptionReminders(connection: PoolConnection, now: Dat
   const stripe = getStripe();
   if (!stripe) return 0;
   const [users] = await connection.execute<RowDataPacket[]>(
-    "SELECT id, stripeSubscriptionId, plan, subscriptionStatus FROM users WHERE email IS NOT NULL AND stripeSubscriptionId IS NOT NULL AND subscriptionStatus IN ('trialing', 'active')",
+    "SELECT id, email, role, openId, stripeSubscriptionId, plan, subscriptionStatus FROM users WHERE email IS NOT NULL AND stripeSubscriptionId IS NOT NULL AND subscriptionStatus IN ('trialing', 'active')",
   );
   let queued = 0;
   for (const user of users) {
+    if (
+      isInternalOrTestAccount({
+        role: String(user.role ?? "user"),
+        email: typeof user.email === "string" ? user.email : null,
+        openId: String(user.openId ?? ""),
+      })
+    ) {
+      continue;
+    }
     try {
       const subscription = await stripe.subscriptions.retrieve(String(user.stripeSubscriptionId));
       if (subscription.status === "trialing" && subscription.trial_end) {
@@ -322,7 +351,7 @@ async function enqueuePreviewReminders(connection: PoolConnection, now: Date) {
       for (const row of rows) {
         const email = normalizeReminderEmail(String(row.email ?? ""));
         const requestedAt = toDate(row.emailRequestedAt as Date | string | null);
-        if (!email || !requestedAt) continue;
+        if (!email || !requestedAt || isInternalOrTestEmail(email)) continue;
         const schedule = previewReminderSchedule(requestedAt);
         const availableAt = kind === "preview-day-1" ? schedule.day1At : schedule.day3At;
         const [insert] = await connection.execute<ResultSetHeader>(
@@ -649,9 +678,59 @@ async function deliverOne(connection: PoolConnection, delivery: AccountDeliveryR
   }
 }
 
+async function recordWorkerRun(
+  now: Date,
+  status: string,
+  queued: number,
+  accepted: number
+) {
+  await getPool().execute(
+    `INSERT INTO account_email_worker_run (id, lastRunAt, status, queued, accepted)
+     VALUES (1, ?, ?, ?, ?)
+     ON DUPLICATE KEY UPDATE lastRunAt = VALUES(lastRunAt), status = VALUES(status), queued = VALUES(queued), accepted = VALUES(accepted)`,
+    [now, status.slice(0, 16), queued, accepted]
+  );
+}
+
+async function cancelInternalRecipients(connection: PoolConnection) {
+  const [rows] = await connection.execute<RowDataPacket[]>(
+    `SELECT d.id, d.recipientEmail, u.email, u.role, u.openId
+     FROM account_email_delivery d
+     LEFT JOIN users u ON u.id = d.userId
+     WHERE d.status IN ('pending', 'retry')`
+  );
+  for (const row of rows) {
+    const email = String(row.recipientEmail ?? row.email ?? "");
+    const internal = row.role
+      ? isInternalOrTestAccount({
+          role: String(row.role),
+          email: email || null,
+          openId: String(row.openId ?? ""),
+        })
+      : isInternalOrTestEmail(email);
+    if (!internal) continue;
+    await connection.execute(
+      "UPDATE account_email_delivery SET status = 'cancelled', nextAttemptAt = NULL, lastErrorClass = 'internal_account' WHERE id = ? AND status IN ('pending', 'retry')",
+      [row.id]
+    );
+  }
+}
+
 export async function runAccountEmailAutomation(options: { now?: Date } = {}) {
-  if (!process.env.RESEND_API_KEY || !(await initializeAccountEmailAutomation())) return { ran: false, queued: 0, accepted: 0 };
   const now = options.now ?? new Date();
+  if (!(await initializeAccountEmailAutomation())) {
+    return { ran: false, queued: 0, accepted: 0 };
+  }
+  if (!process.env.RESEND_API_KEY) {
+    try {
+      await recordWorkerRun(now, "no_sender", 0, 0);
+    } catch (error) {
+      console.error("[Account email] could not record worker run", {
+        code: sanitizeErrorClass(error),
+      });
+    }
+    return { ran: false, queued: 0, accepted: 0 };
+  }
   try {
     const lock = await withLock(async connection => {
       const [recovered] = await connection.execute<ResultSetHeader>(
@@ -660,6 +739,7 @@ export async function runAccountEmailAutomation(options: { now?: Date } = {}) {
       );
       await suppressPendingOnboardingForFreePosts(connection);
       await suppressPreviewReminders(connection);
+      await cancelInternalRecipients(connection);
       const onboardingQueued = await enqueueOnboarding(connection, now);
       const subscriptionQueued = await enqueueSubscriptionReminders(connection, now);
       const previewQueued = await enqueuePreviewReminders(connection, now);
@@ -675,10 +755,22 @@ export async function runAccountEmailAutomation(options: { now?: Date } = {}) {
     }
     const value = lock.value ?? { queued: 0, accepted: 0 };
     lastRun = { at: now.toISOString(), status: "ok", ...value };
+    try {
+      await recordWorkerRun(now, "ok", value.queued, value.accepted);
+    } catch (error) {
+      console.error("[Account email] could not record worker run", {
+        code: sanitizeErrorClass(error),
+      });
+    }
     return { ran: true, ...value };
   } catch (error) {
     lastRun = { at: now.toISOString(), status: "failed", queued: 0, accepted: 0 };
     console.error("[Account email] automation run failed", { code: sanitizeErrorClass(error) });
+    try {
+      await recordWorkerRun(now, "failed", 0, 0);
+    } catch {
+      // The run is already logged above. A missing heartbeat table should not hide that.
+    }
     return { ran: false, queued: 0, accepted: 0 };
   }
 }

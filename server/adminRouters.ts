@@ -25,7 +25,9 @@ import {
   buildFreePreviewFunnel,
   buildSubscriberFunnel,
   emptyEmailReminderStats,
+  isInternalOrTestAccount,
   loadEmailReminderStats,
+  statsBaseline,
 } from "./adminStats";
 import { ensureReferralSchema } from "./referralSchema";
 
@@ -44,165 +46,205 @@ function adminOnlyMiddleware(ctx: any) {
 }
 
 export const adminRouter = router({
-  /** Owner-only account list for identifying real sign-ups and test accounts. */
-  accountList: protectedProcedure.query(async ({ ctx }) => {
-    adminOnlyMiddleware(ctx);
+  /**
+   * Owner-only account list. Test and internal accounts are hidden unless
+   * includeTest is set. Nothing is deleted or updated.
+   */
+  accountList: protectedProcedure
+    .input(z.object({ includeTest: z.boolean().optional() }).optional())
+    .query(async ({ ctx, input }) => {
+      adminOnlyMiddleware(ctx);
 
-    const db = await getDb();
-    if (!db) {
-      throw new TRPCError({
-        code: "INTERNAL_SERVER_ERROR",
-        message: "Database unavailable",
+      const db = await getDb();
+      if (!db) {
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: "Database unavailable",
+        });
+      }
+
+      const allUsers = await db
+        .select({
+          id: users.id,
+          email: users.email,
+          plan: users.plan,
+          role: users.role,
+          subscriptionStatus: users.subscriptionStatus,
+          createdAt: users.createdAt,
+          openId: users.openId,
+        })
+        .from(users)
+        .orderBy(desc(users.createdAt));
+
+      return allUsers
+        .filter(
+          account => input?.includeTest || !isInternalOrTestAccount(account)
+        )
+        .map(account => ({
+          id: account.id,
+          email: account.email,
+          plan: account.plan,
+          role: account.role,
+          subscriptionStatus: account.subscriptionStatus,
+          createdAt: account.createdAt,
+          internal: isInternalOrTestAccount(account),
+        }));
+    }),
+  /** Subscriber funnel. Defaults to the stats baseline. allTime drops that start. */
+  funnelOverview: protectedProcedure
+    .input(z.object({ allTime: z.boolean().optional() }).optional())
+    .query(async ({ ctx, input }) => {
+      adminOnlyMiddleware(ctx);
+
+      const db = await getDb();
+      if (!db) {
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: "Database unavailable",
+        });
+      }
+
+      await ensureReferralSchema();
+      const [allUsers, allPosts, allIntegrations, allEvents, allReferrals] =
+        await Promise.all([
+          db.select().from(users),
+          db.select().from(posts),
+          db.select().from(integrations),
+          db.select().from(conversionEvents),
+          db.select().from(referrals),
+        ]);
+
+      return buildSubscriberFunnel({
+        since: input?.allTime ? null : statsBaseline(),
+        users: allUsers,
+        posts: allPosts,
+        integrations: allIntegrations,
+        events: allEvents,
+        referrals: allReferrals,
       });
-    }
-
-    const allUsers = await db
-      .select({
-        id: users.id,
-        email: users.email,
-        plan: users.plan,
-        role: users.role,
-        subscriptionStatus: users.subscriptionStatus,
-        createdAt: users.createdAt,
-      })
-      .from(users)
-      .orderBy(desc(users.createdAt));
-
-    return allUsers;
-  }),
-  /** All-time subscriber funnel counts for the owner dashboard. */
-  funnelOverview: protectedProcedure.query(async ({ ctx }) => {
-    adminOnlyMiddleware(ctx);
-
-    const db = await getDb();
-    if (!db) {
-      throw new TRPCError({
-        code: "INTERNAL_SERVER_ERROR",
-        message: "Database unavailable",
-      });
-    }
-
-    await ensureReferralSchema();
-    const [allUsers, allPosts, allIntegrations, allEvents, allReferrals] =
-      await Promise.all([
-        db.select().from(users),
-        db.select().from(posts),
-        db.select().from(integrations),
-        db.select().from(conversionEvents),
-        db.select().from(referrals),
-      ]);
-
-    return buildSubscriberFunnel({
-      users: allUsers,
-      posts: allPosts,
-      integrations: allIntegrations,
-      events: allEvents,
-      referrals: allReferrals,
-    });
-  }),
+    }),
 
   /**
    * Owner-only aggregate free-access funnel. No visitor email addresses are
    * returned; this is used to locate the stage where paid landing traffic drops.
    */
-  signupFunnel: protectedProcedure.query(async ({ ctx }) => {
-    adminOnlyMiddleware(ctx);
+  signupFunnel: protectedProcedure
+    .input(z.object({ allTime: z.boolean().optional() }).optional())
+    .query(async ({ ctx, input }) => {
+      adminOnlyMiddleware(ctx);
 
-    const db = await getDb();
-    if (!db) {
-      throw new TRPCError({
-        code: "INTERNAL_SERVER_ERROR",
-        message: "Database unavailable",
+      const db = await getDb();
+      if (!db) {
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: "Database unavailable",
+        });
+      }
+
+      const now = new Date();
+      const [
+        allTokens,
+        allUsers,
+        allPosts,
+        allIntegrations,
+        allEvents,
+        allPreviewDrafts,
+      ] = await Promise.all([
+        db.select().from(authTokens),
+        db.select().from(users),
+        db.select().from(posts),
+        db.select().from(integrations),
+        db.select().from(conversionEvents),
+        db.select().from(previewDrafts),
+      ]);
+
+      return buildFreePreviewFunnel({
+        now,
+        since: input?.allTime ? null : statsBaseline(),
+        tokens: allTokens,
+        users: allUsers,
+        posts: allPosts,
+        integrations: allIntegrations,
+        events: allEvents,
+        previewDrafts: allPreviewDrafts,
       });
-    }
-
-    const now = new Date();
-    const [
-      allTokens,
-      allUsers,
-      allPosts,
-      allIntegrations,
-      allEvents,
-      allPreviewDrafts,
-    ] = await Promise.all([
-      db.select().from(authTokens),
-      db.select().from(users),
-      db.select().from(posts),
-      db.select().from(integrations),
-      db.select().from(conversionEvents),
-      db.select().from(previewDrafts),
-    ]);
-
-    return buildFreePreviewFunnel({
-      now,
-      tokens: allTokens,
-      users: allUsers,
-      posts: allPosts,
-      integrations: allIntegrations,
-      events: allEvents,
-      previewDrafts: allPreviewDrafts,
-    });
-  }),
+    }),
 
   /**
    * Get high-usage contractors (>70% of their plan limit).
    * Useful for identifying upsell opportunities.
    */
-  highUsageContractors: protectedProcedure.query(async ({ ctx }) => {
-    adminOnlyMiddleware(ctx);
+  highUsageContractors: protectedProcedure
+    .input(
+      z
+        .object({
+          includeTest: z.boolean().optional(),
+          allTime: z.boolean().optional(),
+        })
+        .optional()
+    )
+    .query(async ({ ctx, input }) => {
+      adminOnlyMiddleware(ctx);
 
-    const db = await getDb();
-    if (!db) {
-      throw new TRPCError({
-        code: "INTERNAL_SERVER_ERROR",
-        message: "Database unavailable",
-      });
-    }
-
-    // Get all users
-    const allUsers = await db.select().from(users);
-
-    const highUsageList = [];
-    const now = new Date();
-    const monthStart = new Date(
-      Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)
-    );
-
-    for (const user of allUsers) {
-      if (user.plan === "free") continue; // Skip free users
-
-      const plan = user.plan as "starter" | "pro";
-      const limit = PLAN_POST_LIMITS[plan];
-      if (limit === null) continue; // Skip unlimited plans
-
-      // Count posts this month
-      const monthPosts = await db
-        .select()
-        .from(posts)
-        .where(eq(posts.userId, user.id) && gte(posts.createdAt, monthStart));
-
-      const usage = monthPosts.length;
-      const usagePercent = Math.round((usage / limit) * 100);
-
-      // Include if >70% of limit
-      if (usagePercent >= 70) {
-        highUsageList.push({
-          id: user.id,
-          name: user.name,
-          email: user.email,
-          plan,
-          usage,
-          limit,
-          usagePercent,
-          subscriptionStatus: user.subscriptionStatus,
-          createdAt: user.createdAt,
+      const db = await getDb();
+      if (!db) {
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: "Database unavailable",
         });
       }
-    }
 
-    // Sort by usage percent descending
-    return highUsageList.sort((a, b) => b.usagePercent - a.usagePercent);
-  }),
+      // Get all users
+      const allUsers = await db.select().from(users);
+
+      const highUsageList = [];
+      const now = new Date();
+      const monthStart = new Date(
+        Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)
+      );
+
+      const activityStart =
+        input?.allTime === true
+          ? monthStart
+          : new Date(Math.max(monthStart.getTime(), statsBaseline().getTime()));
+
+      for (const user of allUsers) {
+        if (!input?.includeTest && isInternalOrTestAccount(user)) continue;
+        if (user.plan === "free") continue; // Skip free users
+
+        const plan = user.plan as "starter" | "pro";
+        const limit = PLAN_POST_LIMITS[plan];
+        if (limit === null) continue; // Skip unlimited plans
+
+        const monthPosts = await db
+          .select({ id: posts.id })
+          .from(posts)
+          .where(
+            and(eq(posts.userId, user.id), gte(posts.createdAt, activityStart))
+          );
+
+        const usage = monthPosts.length;
+        const usagePercent = Math.round((usage / limit) * 100);
+
+        // Include if >70% of limit
+        if (usagePercent >= 70) {
+          highUsageList.push({
+            id: user.id,
+            name: user.name,
+            email: user.email,
+            plan,
+            usage,
+            limit,
+            usagePercent,
+            subscriptionStatus: user.subscriptionStatus,
+            createdAt: user.createdAt,
+          });
+        }
+      }
+
+      // Sort by usage percent descending
+      return highUsageList.sort((a, b) => b.usagePercent - a.usagePercent);
+    }),
 
   /**
    * Get detailed analytics for a specific contractor.
@@ -282,18 +324,31 @@ export const adminRouter = router({
   /**
    * Get email delivery stats for scheduled jobs.
    */
-  emailDeliveryStats: protectedProcedure.query(async ({ ctx }) => {
-    adminOnlyMiddleware(ctx);
+  emailDeliveryStats: protectedProcedure
+    .input(z.object({ allTime: z.boolean().optional() }).optional())
+    .query(async ({ ctx, input }) => {
+      adminOnlyMiddleware(ctx);
 
-    try {
-      const db = await getDb();
-      if (!db) return emptyEmailReminderStats();
-      return await loadEmailReminderStats(db);
-    } catch {
-      console.error("[Admin] email reminder counts unavailable");
-      return emptyEmailReminderStats();
-    }
-  }),
+      try {
+        const db = await getDb();
+        if (!db) return emptyEmailReminderStats();
+        const accountRows = await db
+          .select({
+            id: users.id,
+            role: users.role,
+            email: users.email,
+            openId: users.openId,
+          })
+          .from(users);
+        return await loadEmailReminderStats(db, {
+          since: input?.allTime ? null : statsBaseline(),
+          users: accountRows,
+        });
+      } catch {
+        console.error("[Admin] email reminder counts unavailable");
+        return emptyEmailReminderStats();
+      }
+    }),
 
   /**
    * Get all contact form submissions.

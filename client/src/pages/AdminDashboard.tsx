@@ -10,10 +10,27 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { trpc } from "@/lib/trpc";
+import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
 import { Loader2, TrendingUp, AlertCircle, Mail, Users } from "lucide-react";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { getLoginUrl } from "@/const";
 import { useState } from "react";
+
+function formatCountStart(iso: string | null | undefined) {
+  if (!iso) return null;
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return null;
+  return new Intl.DateTimeFormat("en-NZ", {
+    timeZone: "Pacific/Auckland",
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+    timeZoneName: "short",
+  }).format(date);
+}
 
 export default function AdminDashboard() {
   const { isAuthenticated, loading, user } = useAuth({
@@ -21,22 +38,28 @@ export default function AdminDashboard() {
     redirectPath: getLoginUrl("/admin"),
   });
   const [selectedUserId, setSelectedUserId] = useState<number | null>(null);
+  const [showAllTime, setShowAllTime] = useState(false);
+  const [showTestAccounts, setShowTestAccounts] = useState(false);
+  const countQuery = { allTime: showAllTime };
+  const adminQuery = isAuthenticated && user?.role === "admin";
 
-  const highUsage = trpc.admin.highUsageContractors.useQuery(undefined, {
-    enabled: isAuthenticated && user?.role === "admin",
+  const highUsage = trpc.admin.highUsageContractors.useQuery(
+    { ...countQuery, includeTest: showTestAccounts },
+    { enabled: adminQuery }
+  );
+
+  const funnel = trpc.admin.funnelOverview.useQuery(countQuery, {
+    enabled: adminQuery,
   });
 
-  const funnel = trpc.admin.funnelOverview.useQuery(undefined, {
-    enabled: isAuthenticated && user?.role === "admin",
+  const signupFunnel = trpc.admin.signupFunnel.useQuery(countQuery, {
+    enabled: adminQuery,
   });
 
-  const signupFunnel = trpc.admin.signupFunnel.useQuery(undefined, {
-    enabled: isAuthenticated && user?.role === "admin",
-  });
-
-  const accountList = trpc.admin.accountList.useQuery(undefined, {
-    enabled: isAuthenticated && user?.role === "admin",
-  });
+  const accountList = trpc.admin.accountList.useQuery(
+    { includeTest: showTestAccounts },
+    { enabled: adminQuery }
+  );
 
   const contractorAnalytics = trpc.admin.contractorAnalytics.useQuery(
     { userId: selectedUserId! },
@@ -46,8 +69,8 @@ export default function AdminDashboard() {
     }
   );
 
-  const emailStats = trpc.admin.emailDeliveryStats.useQuery(undefined, {
-    enabled: isAuthenticated && user?.role === "admin",
+  const emailStats = trpc.admin.emailDeliveryStats.useQuery(countQuery, {
+    enabled: adminQuery,
   });
 
   if (loading || !isAuthenticated) {
@@ -89,8 +112,32 @@ export default function AdminDashboard() {
           <div className="mb-8">
             <h1 className="font-display text-3xl font-bold">Admin Dashboard</h1>
             <p className="mt-1 text-muted-foreground">
-              Monitor contractor usage and email delivery.
+              {showAllTime
+                ? "All-time counts. Test accounts and SnapPost addresses are left out."
+                : `Counts from ${
+                    formatCountStart(funnel.data?.since) ??
+                    formatCountStart(signupFunnel.data?.since) ??
+                    "8 Dec 2026, 8:16 pm NZ"
+                  }. Test accounts and SnapPost addresses are left out.`}
             </p>
+            <div className="mt-4 flex flex-wrap gap-6">
+              <div className="flex items-center gap-2">
+                <Switch
+                  id="all-time-counts"
+                  checked={showAllTime}
+                  onCheckedChange={setShowAllTime}
+                />
+                <Label htmlFor="all-time-counts">Show all-time numbers</Label>
+              </div>
+              <div className="flex items-center gap-2">
+                <Switch
+                  id="show-test-accounts"
+                  checked={showTestAccounts}
+                  onCheckedChange={setShowTestAccounts}
+                />
+                <Label htmlFor="show-test-accounts">Show test accounts</Label>
+              </div>
+            </div>
           </div>
 
           {/* Subscriber Funnel */}
@@ -99,7 +146,9 @@ export default function AdminDashboard() {
               Subscriber Funnel
             </h2>
             <p className="mt-1 text-sm text-muted-foreground">
-              All-time account and subscription progress.
+              {showAllTime
+                ? "All-time account and subscription progress."
+                : "Account and subscription progress since the count start."}
             </p>
             <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {[
@@ -122,10 +171,22 @@ export default function AdminDashboard() {
                 ["Upgrade panel shown", funnel.data?.paywallShown],
                 ["Promo code redemptions", funnel.data?.promoCodeRedemptions],
                 ["Referral signups", funnel.data?.referralSignups],
-                ["Referral bonuses granted", funnel.data?.referralBonusesGranted],
-                ["Referral paying customers", funnel.data?.referralPayingCustomers],
-                ["Referral credits applied", funnel.data?.referralCreditsApplied],
-                ["Referral credits waiting", funnel.data?.referralCreditsWaiting],
+                [
+                  "Referral bonuses granted",
+                  funnel.data?.referralBonusesGranted,
+                ],
+                [
+                  "Referral paying customers",
+                  funnel.data?.referralPayingCustomers,
+                ],
+                [
+                  "Referral credits applied",
+                  funnel.data?.referralCreditsApplied,
+                ],
+                [
+                  "Referral credits waiting",
+                  funnel.data?.referralCreditsWaiting,
+                ],
               ].map(([label, value]) => (
                 <Card key={label}>
                   <CardHeader className="pb-2">
@@ -145,7 +206,9 @@ export default function AdminDashboard() {
               <ul className="mt-4 space-y-1 text-sm text-muted-foreground">
                 {funnel.data?.promoCodeRedemptionsByCode.map(row => (
                   <li key={row.code}>
-                    <span className="font-medium text-foreground">{row.code}</span>
+                    <span className="font-medium text-foreground">
+                      {row.code}
+                    </span>
                     {" · "}
                     {row.count} {row.count === 1 ? "signup" : "signups"}
                   </li>
@@ -160,9 +223,14 @@ export default function AdminDashboard() {
               Free-preview Funnel
             </h2>
             <p className="mt-1 text-sm text-muted-foreground">
-              Last {signupFunnel.data?.periodDays ?? 30} days. Aggregate-only
-              stages from preview through email access. Preview emails requested
-              counts the email capture on the finished preview.
+              {showAllTime
+                ? "All time."
+                : signupFunnel.data?.periodDays
+                  ? `Last ${signupFunnel.data.periodDays} days.`
+                  : "Since the count start."}{" "}
+              Aggregate-only stages from preview through email access. A preview
+              counts as saved only after it is claimed into an account. Preview
+              emails requested counts the email capture on the finished preview.
             </p>
             <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {[
@@ -301,8 +369,9 @@ export default function AdminDashboard() {
             <CardHeader>
               <CardTitle>Account List</CardTitle>
               <CardDescription>
-                Owner-only list of every account, including test accounts.
-                Newest first.
+                {showTestAccounts
+                  ? "Every account, including test and SnapPost addresses. Newest first."
+                  : "Customer accounts only. Test and SnapPost addresses are hidden. Newest first."}
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -310,7 +379,9 @@ export default function AdminDashboard() {
                 <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
               ) : (accountList.data ?? []).length === 0 ? (
                 <p className="text-sm text-muted-foreground">
-                  No accounts yet.
+                  {showTestAccounts
+                    ? "No accounts yet."
+                    : "No customer accounts yet."}
                 </p>
               ) : (
                 <div className="divide-y rounded-lg border">
@@ -323,6 +394,11 @@ export default function AdminDashboard() {
                         <p className="truncate font-medium">
                           {account.email || "No email recorded"}
                         </p>
+                        {account.internal ? (
+                          <Badge variant="secondary" className="mt-1 w-fit">
+                            Test
+                          </Badge>
+                        ) : null}
                         <p className="mt-1 text-xs text-muted-foreground">
                           Created {new Date(account.createdAt).toLocaleString()}
                         </p>
@@ -351,7 +427,8 @@ export default function AdminDashboard() {
               </div>
               <CardDescription>
                 Contractors using &gt;70% of their monthly limit (upsell
-                opportunities)
+                opportunities). Test accounts stay hidden unless Show test
+                accounts is on.
               </CardDescription>
             </CardHeader>
             <CardContent>

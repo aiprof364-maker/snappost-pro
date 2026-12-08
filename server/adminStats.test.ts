@@ -2,11 +2,14 @@ import { afterEach, describe, expect, it } from "vitest";
 import { authorizeAdminStatsRequest, secretsMatch } from "./adminStatsAuth";
 import {
   assembleAdminStats,
+  companyEmailDomains,
+  DEFAULT_STATS_BASELINE,
   emptyEmailReminderStats,
   isInternalOrTestAccount,
   isMissingRelation,
   loadEmailReminderStats,
   readExecuteRows,
+  statsBaseline,
   summarizeEmailReminderRows,
   summarizeOffers,
   summarizeRealAccounts,
@@ -17,6 +20,8 @@ const originalEnv = {
   ADMIN_EMAIL: process.env.ADMIN_EMAIL,
   OWNER_EMAIL: process.env.OWNER_EMAIL,
   OWNER_OPEN_ID: process.env.OWNER_OPEN_ID,
+  INTERNAL_EMAIL_DOMAINS: process.env.INTERNAL_EMAIL_DOMAINS,
+  ADMIN_STATS_SINCE: process.env.ADMIN_STATS_SINCE,
 };
 
 afterEach(() => {
@@ -71,6 +76,7 @@ describe("admin stats bearer token", () => {
 
 describe("real customer accounts", () => {
   it("excludes admin, owner, and mail.grokbot.com accounts", () => {
+    delete process.env.INTERNAL_EMAIL_DOMAINS;
     process.env.ADMIN_EMAIL = "Owner@SnapPostPro.com";
     process.env.OWNER_EMAIL = "legacy-owner@snappostpro.com";
     process.env.OWNER_OPEN_ID = "owner-open-id";
@@ -150,12 +156,109 @@ describe("real customer accounts", () => {
         openId: "real-2",
         createdAt: "2026-11-10T12:00:00.000Z",
       },
+      {
+        role: "user",
+        email: "team@trysnappost.pro",
+        openId: "company-mail",
+        createdAt: "2026-11-22T00:00:00.000Z",
+      },
     ]);
 
     expect(summary).toEqual({
       count: 2,
       latestCreatedAt: "2026-11-10T12:00:00.000Z",
     });
+  });
+
+  it("excludes SnapPost company domains and honors INTERNAL_EMAIL_DOMAINS", () => {
+    delete process.env.ADMIN_EMAIL;
+    delete process.env.OWNER_EMAIL;
+    delete process.env.OWNER_OPEN_ID;
+    delete process.env.INTERNAL_EMAIL_DOMAINS;
+    process.env.ADMIN_EMAIL = "owner@example.net";
+
+    const companyDomains = [
+      "snappostpro.com",
+      "snappost.pro",
+      "getsnappost.pro",
+      "getsnappostpro.com",
+      "snappostpro.online",
+      "snappostpro.site",
+      "snappostpro.team",
+      "trysnappost.pro",
+    ];
+    expect(companyEmailDomains()).toEqual(companyDomains);
+    for (const domain of companyDomains) {
+      expect(
+        isInternalOrTestAccount({
+          role: "user",
+          email: `team@${domain}`,
+          openId: domain,
+        })
+      ).toBe(true);
+    }
+    expect(
+      isInternalOrTestAccount({
+        role: "user",
+        email: " Team+alerts@TrySnapPost.pro ",
+        openId: "plus",
+      })
+    ).toBe(true);
+    expect(
+      isInternalOrTestAccount({
+        role: "user",
+        email: "ops@mail.snappostpro.com",
+        openId: "subdomain",
+      })
+    ).toBe(true);
+    expect(
+      isInternalOrTestAccount({
+        role: "user",
+        email: "person@trysnappost.pro.example",
+        openId: "lookalike",
+      })
+    ).toBe(false);
+    expect(
+      isInternalOrTestAccount({
+        role: "user",
+        email: "person@notsnappostpro.com",
+        openId: "prefix-lookalike",
+      })
+    ).toBe(false);
+
+    process.env.INTERNAL_EMAIL_DOMAINS =
+      " Example.ORG, @extra.test. ;example.org ";
+    expect(companyEmailDomains()).toEqual(["example.org", "extra.test"]);
+    expect(
+      isInternalOrTestAccount({
+        role: "user",
+        email: "team@trysnappost.pro",
+        openId: "no-longer-default",
+      })
+    ).toBe(false);
+    expect(
+      isInternalOrTestAccount({
+        role: "user",
+        email: "person@example.org",
+        openId: "override",
+      })
+    ).toBe(true);
+    expect(
+      isInternalOrTestAccount({
+        role: "user",
+        email: "bot@mail.grokbot.com",
+        openId: "grok-still",
+      })
+    ).toBe(true);
+
+    process.env.INTERNAL_EMAIL_DOMAINS = "   ";
+    expect(
+      isInternalOrTestAccount({
+        role: "user",
+        email: "team@trysnappost.pro",
+        openId: "blank-uses-defaults",
+      })
+    ).toBe(true);
   });
 
   it("reports no latest timestamp when every account is internal", () => {
@@ -175,6 +278,7 @@ describe("real customer accounts", () => {
 
 describe("admin stats payload", () => {
   it("returns every dashboard funnel count, real accounts, and no personal data", () => {
+    delete process.env.INTERNAL_EMAIL_DOMAINS;
     process.env.ADMIN_EMAIL = "owner@snappostpro.com";
     process.env.OWNER_EMAIL = "legacy-owner@snappostpro.com";
     process.env.OWNER_OPEN_ID = "owner-open-id";
@@ -338,21 +442,43 @@ describe("admin stats payload", () => {
             createdAt: recent,
             emailRequestedAt: recent,
             claimedAt: recent,
+            userId: 1,
+            requestedEmail: "real-1@example.net",
           },
           {
             createdAt: stale,
             emailRequestedAt: recent,
             claimedAt: null,
+            userId: null,
+            requestedEmail: "visitor@example.net",
           },
           {
             createdAt: stale,
             emailRequestedAt: null,
             claimedAt: recent,
+            userId: 2,
+            requestedEmail: null,
           },
           {
             createdAt: stale,
             emailRequestedAt: stale,
             claimedAt: stale,
+            userId: null,
+            requestedEmail: null,
+          },
+          {
+            createdAt: recent,
+            emailRequestedAt: null,
+            claimedAt: recent,
+            userId: null,
+            requestedEmail: null,
+          },
+          {
+            createdAt: recent,
+            emailRequestedAt: recent,
+            claimedAt: recent,
+            userId: 8,
+            requestedEmail: "bot@mail.grokbot.com",
           },
         ],
         emailReminders: summarizeEmailReminderRows([
@@ -430,14 +556,15 @@ describe("admin stats payload", () => {
       latestCreatedAt: "2026-11-24T08:00:00.000Z",
     });
     expect(stats.subscriberFunnel).toMatchObject({
-      accounts: 9,
-      freeAccounts: 6,
+      since: null,
+      accounts: 5,
+      freeAccounts: 3,
       activatedAccounts: 3,
-      facebookConnectionClicked: 3,
+      facebookConnectionClicked: 2,
       connectedPages: 1,
       checkoutStarted: 1,
       subscriptionTrials: 1,
-      paidSubscribers: 2,
+      paidSubscribers: 1,
       freePostsExhausted: 2,
       exhaustedNotUpgraded: 1,
       paywallShown: 2,
@@ -451,14 +578,15 @@ describe("admin stats payload", () => {
       referralCreditsWaiting: 1,
     });
     expect(stats.freePreviewFunnel).toEqual({
+      since: "2026-10-27T00:00:00.000Z",
       periodDays: 30,
-      previewsCreated: 1,
+      previewsCreated: 2,
       previewsEmailRequested: 2,
       previewsClaimed: 2,
       freeAccessRequested: 2,
       freeAccessOpened: 2,
-      freeAccountsCreated: 6,
-      facebookConnectionClicked: 2,
+      freeAccountsCreated: 3,
+      facebookConnectionClicked: 1,
       connectedPages: 1,
       draftsCreated: 2,
       postsPublished: 1,
@@ -516,6 +644,122 @@ describe("admin stats payload", () => {
   });
 });
 
+describe("stats baseline", () => {
+  it("uses 8 Dec 2026 8:16pm New Zealand unless ADMIN_STATS_SINCE is set", () => {
+    delete process.env.ADMIN_STATS_SINCE;
+    expect(statsBaseline().toISOString()).toBe("2026-12-08T07:16:00.000Z");
+
+    process.env.ADMIN_STATS_SINCE = "2026-12-01T00:00:00.000Z";
+    expect(statsBaseline().toISOString()).toBe("2026-12-01T00:00:00.000Z");
+
+    process.env.ADMIN_STATS_SINCE = "not-a-date";
+    expect(statsBaseline().toISOString()).toBe("2026-12-08T07:16:00.000Z");
+  });
+
+  it("counts only real activity on or after the baseline", () => {
+    delete process.env.INTERNAL_EMAIL_DOMAINS;
+    delete process.env.ADMIN_EMAIL;
+    delete process.env.OWNER_EMAIL;
+    delete process.env.OWNER_OPEN_ID;
+    process.env.ADMIN_EMAIL = "owner@example.net";
+    const baseline = new Date(DEFAULT_STATS_BASELINE);
+    const before = new Date("2026-12-08T07:15:59.000Z");
+    const after = new Date("2026-12-08T07:16:00.000Z");
+    const now = new Date("2026-12-08T08:00:00.000Z");
+
+    const stats = assembleAdminStats(
+      {
+        users: [
+          user(1, "old@example.net", "old", before, "free", "none"),
+          user(2, "new@example.net", "new", after, "free", "none"),
+          user(3, "team@trysnappost.pro", "team", after, "free", "none"),
+          user(4, "bot@mail.grokbot.com", "bot", after, "starter", "active"),
+        ],
+        posts: [
+          { userId: 1, status: "draft", createdAt: before },
+          { userId: 1, status: "published", createdAt: after },
+          { userId: 3, status: "draft", createdAt: after },
+          { userId: 2, status: "draft", createdAt: after },
+        ],
+        integrations: [],
+        events: [
+          event(1, "checkout_started", before),
+          event(3, "checkout_started", after),
+          event(2, "checkout_started", after),
+          event(4, "free_posts_exhausted", after),
+        ],
+        referrals: [],
+        tokens: [
+          {
+            email: "team@trysnappost.pro",
+            createdAt: after,
+            usedAt: after,
+          },
+          { email: "new@example.net", createdAt: after, usedAt: null },
+        ],
+        previewDrafts: [
+          {
+            createdAt: after,
+            emailRequestedAt: null,
+            claimedAt: after,
+            userId: null,
+            requestedEmail: null,
+          },
+          {
+            createdAt: before,
+            emailRequestedAt: before,
+            claimedAt: before,
+            userId: 1,
+            requestedEmail: "old@example.net",
+          },
+          {
+            createdAt: after,
+            emailRequestedAt: after,
+            claimedAt: after,
+            userId: 3,
+            requestedEmail: "team@trysnappost.pro",
+          },
+          {
+            createdAt: after,
+            emailRequestedAt: after,
+            claimedAt: after,
+            userId: 2,
+            requestedEmail: "new@example.net",
+          },
+        ],
+        emailReminders: emptyEmailReminderStats(),
+      },
+      now,
+      { since: baseline }
+    );
+
+    expect(stats.realAccounts).toEqual({
+      count: 1,
+      latestCreatedAt: "2026-12-08T07:16:00.000Z",
+    });
+    expect(stats.subscriberFunnel).toMatchObject({
+      since: "2026-12-08T07:16:00.000Z",
+      accounts: 1,
+      freeAccounts: 1,
+      activatedAccounts: 2,
+      checkoutStarted: 1,
+      freePostsExhausted: 0,
+      paidSubscribers: 0,
+    });
+    expect(stats.freePreviewFunnel).toMatchObject({
+      since: "2026-12-08T07:16:00.000Z",
+      periodDays: null,
+      previewsCreated: 2,
+      previewsEmailRequested: 1,
+      previewsClaimed: 1,
+      freeAccessRequested: 1,
+      freeAccountsCreated: 1,
+      draftsCreated: 1,
+      postsPublished: 0,
+    });
+  });
+});
+
 describe("offer counts", () => {
   it("counts free-plan users and posts, and only founding spots that count", () => {
     const now = new Date("2026-12-06T00:00:00.000Z");
@@ -565,24 +809,52 @@ describe("email reminder counts", () => {
   it("reads grouped outbox rows and treats a missing table as zero", async () => {
     expect(emptyEmailReminderStats().trialExpirationWarnings.sent).toBe(0);
 
-    const loaded = await loadEmailReminderStats({
-      execute: async () => [
-        [
-          {
-            kind: "renewal",
-            status: "failed",
-            count: "2",
-            lastAccepted: null,
-            lastAttempt: "2026-11-02T00:00:00.000Z",
-          },
-        ],
-        [],
+    const reminderRows = [
+      [
+        {
+          kind: "renewal",
+          status: "failed",
+          userId: 1,
+          recipientEmail: "a@example.com",
+          acceptedAt: null,
+          lastAttemptAt: "2026-11-02T00:00:00.000Z",
+        },
+        {
+          kind: "renewal",
+          status: "failed",
+          userId: 2,
+          recipientEmail: "b@example.com",
+          acceptedAt: null,
+          lastAttemptAt: "2026-11-02T00:00:00.000Z",
+        },
+        {
+          kind: "renewal",
+          status: "failed",
+          userId: 3,
+          recipientEmail: "team@trysnappost.pro",
+          acceptedAt: null,
+          lastAttemptAt: "2026-11-03T00:00:00.000Z",
+        },
       ],
+      [],
+    ];
+    const loaded = await loadEmailReminderStats({
+      execute: async () => reminderRows,
     });
     expect(loaded.renewalReminders).toEqual({
       sent: 0,
       failed: 2,
       lastRun: "2026-11-02T00:00:00.000Z",
+    });
+
+    const sinceBaseline = await loadEmailReminderStats(
+      { execute: async () => reminderRows },
+      { since: new Date(DEFAULT_STATS_BASELINE) }
+    );
+    expect(sinceBaseline.renewalReminders).toEqual({
+      sent: 0,
+      failed: 0,
+      lastRun: null,
     });
 
     const missing = await loadEmailReminderStats({

@@ -169,13 +169,16 @@ describe("consent preference storage", () => {
     const meta = await import("./metaPixel");
     expect(ga.setGoogleAnalyticsConsent("denied")).toBe(true);
     expect(meta.setMetaPixelConsent("denied")).toBe(true);
+    expect(b.scripts).toHaveLength(1);
+    expect(b.scripts[0].src).toContain("googletagmanager.com");
     vi.resetModules();
-    expect((await import("./googleAnalytics")).hasGoogleAnalyticsChoice()).toBe(
-      true
-    );
+    const reloaded = await import("./googleAnalytics");
+    expect(reloaded.hasGoogleAnalyticsChoice()).toBe(true);
+    expect(reloaded.hasGoogleAnalyticsConsent()).toBe(false);
+    expect(reloaded.trackGooglePageView()).toBe(true);
     expect((await import("./metaPixel")).hasMetaPixelChoice()).toBe(true);
     expect((await import("./metaPixel")).hasMetaPixelConsent()).toBe(false);
-    expect(b.scripts).toHaveLength(0);
+    expect(b.scripts).toHaveLength(1);
   });
 
   it("uses the latest denial instead of stale read-only localStorage grants", async () => {
@@ -212,8 +215,8 @@ describe("consent preference storage", () => {
 });
 
 describe("optional tracking consent gates", () => {
-  it.each([undefined, "denied"])(
-    "makes no tag requests or tracking calls without a grant (%s)",
+  it.each([undefined, "denied"] as const)(
+    "measures every visit with Google Analytics and still withholds Meta (%s)",
     async choice => {
       const b = browser({ blockedSession: true });
       if (choice) {
@@ -222,17 +225,96 @@ describe("optional tracking consent gates", () => {
       }
       const ga = await import("./googleAnalytics");
       const meta = await import("./metaPixel");
-      expect(ga.initializeGoogleAnalytics()).toBe(false);
-      expect(ga.trackGooglePageView()).toBe(false);
-      expect(ga.trackGoogleAnalyticsEvent("test_event")).toBe(false);
+      expect(ga.initializeGoogleAnalytics()).toBe(true);
+      expect(ga.trackGooglePageView()).toBe(true);
+      expect(
+        ga.trackGoogleAnalyticsEvent("sign_up", { method: "magic_link" })
+      ).toBe(true);
+      expect(
+        ga.trackGoogleAnalyticsEvent("free_preview_created", {
+          source: "preview",
+        })
+      ).toBe(true);
       expect(meta.initializeMetaPixel()).toBe(false);
       expect(meta.trackMetaEvent("Lead")).toBe(false);
       expect(meta.trackMetaCustomEvent("test_event")).toBe(false);
-      expect(b.scripts).toHaveLength(0);
-      expect(window.gtag).toBeUndefined();
+      expect(b.scripts).toHaveLength(1);
+      expect(b.scripts[0].src).toContain(
+        "googletagmanager.com/gtag/js?id=G-TEST123"
+      );
+      expect(window.gtag).toEqual(expect.any(Function));
       expect(window.fbq).toBeUndefined();
+      const commands = queuedCommands();
+      expect(commands).toContainEqual([
+        "consent",
+        "default",
+        { analytics_storage: "granted" },
+      ]);
+      expect(commands).toContainEqual([
+        "config",
+        "G-TEST123",
+        { send_page_view: false },
+      ]);
+      expect(commands).toContainEqual([
+        "event",
+        "page_view",
+        expect.objectContaining({
+          page_path: "/",
+          page_location: "https://snappostpro.com/",
+        }),
+      ]);
+      expect(commands).toContainEqual([
+        "event",
+        "sign_up",
+        { method: "magic_link" },
+      ]);
+      expect(commands).toContainEqual([
+        "event",
+        "free_preview_created",
+        { source: "preview" },
+      ]);
+      expect(commands).not.toContainEqual([
+        "consent",
+        "default",
+        { analytics_storage: "denied" },
+      ]);
+      expect(commands).not.toContainEqual([
+        "consent",
+        "update",
+        { analytics_storage: "denied" },
+      ]);
     }
   );
+
+  it("sends another page view when the SPA path changes and skips a repeat of the same path", async () => {
+    const b = browser();
+    const ga = await import("./googleAnalytics");
+    expect(ga.trackGooglePageView()).toBe(true);
+    expect(ga.trackGooglePageView()).toBe(true);
+    const samePath = queuedCommands().filter(entry => entry[1] === "page_view");
+    expect(samePath).toHaveLength(1);
+    b.win.location.pathname = "/pricing";
+    expect(ga.trackGooglePageView()).toBe(true);
+    const views = queuedCommands().filter(entry => entry[1] === "page_view");
+    expect(views).toEqual([
+      [
+        "event",
+        "page_view",
+        expect.objectContaining({
+          page_path: "/",
+          page_location: "https://snappostpro.com/",
+        }),
+      ],
+      [
+        "event",
+        "page_view",
+        expect.objectContaining({
+          page_path: "/pricing",
+          page_location: "https://snappostpro.com/pricing",
+        }),
+      ],
+    ]);
+  });
 
   it("queues Meta revoke before init, revokes immediately on withdrawal, and guards delayed load", async () => {
     const b = browser();
@@ -296,32 +378,38 @@ describe("optional tracking consent gates", () => {
     expect(calls.mock.calls.filter(call => call[0] === "init")).toHaveLength(1);
   });
 
-  it("keeps GA independent, stops on withdrawal, and resumes without another script", async () => {
+  it("keeps GA independent of Meta and keeps measuring after a denial", async () => {
     const b = browser();
     const ga = await import("./googleAnalytics");
     const meta = await import("./metaPixel");
-    ga.setGoogleAnalyticsConsent("granted");
+    expect(ga.trackGooglePageView()).toBe(true);
     expect(b.scripts).toHaveLength(1);
     expect(b.scripts[0].src).toContain("googletagmanager.com");
     expect(meta.hasMetaPixelConsent()).toBe(false);
     expect(window.fbq).toBeUndefined();
-    expect(window.dataLayer).toContainEqual([
-      "consent",
-      "default",
-      { analytics_storage: "denied" },
-    ]);
-    ga.setGoogleAnalyticsConsent("denied");
-    expect(window.dataLayer?.at(-1)).toEqual([
+    expect(ga.setGoogleAnalyticsConsent("denied")).toBe(true);
+    b.win.location.pathname = "/preview";
+    expect(ga.trackGooglePageView()).toBe(true);
+    expect(
+      ga.trackGoogleAnalyticsEvent("sign_up", { method: "magic_link" })
+    ).toBe(true);
+    expect(b.scripts).toHaveLength(1);
+    const commands = queuedCommands();
+    expect(commands).not.toContainEqual([
       "consent",
       "update",
       { analytics_storage: "denied" },
     ]);
-    const count = window.dataLayer!.length;
-    expect(ga.trackGoogleAnalyticsEvent("not_allowed")).toBe(false);
-    expect(window.dataLayer).toHaveLength(count);
-    ga.setGoogleAnalyticsConsent("granted");
-    expect(ga.trackGoogleAnalyticsEvent("allowed")).toBe(true);
-    expect(b.scripts).toHaveLength(1);
+    expect(commands).toContainEqual([
+      "event",
+      "page_view",
+      expect.objectContaining({ page_path: "/preview" }),
+    ]);
+    expect(commands).toContainEqual([
+      "event",
+      "sign_up",
+      { method: "magic_link" },
+    ]);
   });
 
   it("notifies the banner after privacy-page setters", async () => {
@@ -362,6 +450,20 @@ async function notice() {
   render();
   return render;
 }
+function queuedCommands() {
+  return (window.dataLayer ?? []).flatMap(entry => {
+    if (
+      entry &&
+      typeof entry === "object" &&
+      "length" in entry &&
+      typeof (entry as { 0?: unknown })[0] === "string"
+    ) {
+      return [Array.from(entry as ArrayLike<unknown>)];
+    }
+    return [];
+  });
+}
+
 function button(tree: unknown, name: string) {
   const found = nodes(tree).find(
     node => node.type === "button" && text(node.props.children) === name
@@ -382,17 +484,17 @@ describe("compact cookie notice", () => {
     expect(String(tree?.props.className)).not.toContain("bottom-");
     expect(text(tree)).toContain("--cookie-offset");
     expect(text(tree)).toContain(
-      "Optional cookies help us measure site visits and ads. You can decline and still use SnapPost Pro."
+      "Google Analytics measures site visits for every visitor. Optional advertising cookies are separate. You can decline those and still use SnapPost Pro."
     );
-    expect(button(tree, "Decline optional").props.variant).toBe(
-      button(tree, "Allow all").props.variant
+    expect(button(tree, "Decline advertising").props.variant).toBe(
+      button(tree, "Allow advertising").props.variant
     );
     expect(button(tree, "Customize")).toBeDefined();
     expect(nodes(tree).filter(node => node.type === "input")).toHaveLength(0);
   });
 
-  it.each(["Decline optional", "Allow all", "close"])(
-    "saves both categories using %s and stays hidden after remount",
+  it.each(["Decline advertising", "Allow advertising", "close"])(
+    "saves advertising using %s, keeps Analytics measuring, and stays hidden after remount",
     async action => {
       const b = browser();
       const render = await notice();
@@ -401,16 +503,27 @@ describe("compact cookie notice", () => {
         nodes(tree)
           .find(
             node =>
-              node.props["aria-label"] === "Decline optional cookies and close"
+              node.props["aria-label"] ===
+              "Decline advertising cookies and close"
           )!
           .props.onClick();
       } else {
         button(tree, action).props.onClick();
       }
       expect(render()).toBeNull();
-      const choice = action === "Allow all" ? "granted" : "denied";
-      expect(b.local.get(GA_KEY)).toBe(choice);
+      const choice = action === "Allow advertising" ? "granted" : "denied";
       expect(b.local.get(META_KEY)).toBe(choice);
+      expect(b.local.get(GA_KEY)).toBeUndefined();
+      const ga = await import("./googleAnalytics");
+      b.win.location.pathname = "/features";
+      expect(ga.trackGooglePageView()).toBe(true);
+      expect(ga.trackGoogleAnalyticsEvent("generate_lead")).toBe(true);
+      expect(
+        b.scripts.some(script => script.src.includes("googletagmanager.com"))
+      ).toBe(true);
+      expect(
+        b.scripts.some(script => script.src.includes("facebook.net"))
+      ).toBe(choice === "granted");
       // Simulate a new mount/navigation; saved choices prevent a fresh prompt.
       hooks.states = [];
       hooks.mounted = false;
@@ -418,37 +531,40 @@ describe("compact cookie notice", () => {
     }
   );
 
-  it("customizes independently from off, saves analytics-only, and syncs reopening and external changes", async () => {
+  it("customizes advertising from off, saves that choice, and syncs reopening and external changes", async () => {
     const b = browser();
     const render = await notice();
     button(render(), "Customize").props.onClick();
     const inputs = nodes(render()).filter(node => node.type === "input");
-    expect(inputs.map(input => input.props.checked)).toEqual([false, false]);
+    expect(inputs.map(input => input.props.checked)).toEqual([false]);
     inputs[0].props.onChange({ target: { checked: true } });
     button(render(), "Save choices").props.onClick();
     expect(render()).toBeNull();
-    expect(b.local.get(GA_KEY)).toBe("granted");
-    expect(b.local.get(META_KEY)).toBe("denied");
+    expect(b.local.get(META_KEY)).toBe("granted");
+    expect(b.local.get(GA_KEY)).toBeUndefined();
     b.win.dispatchEvent(new Event("snappost-open-cookie-settings"));
     expect(
       nodes(render())
         .filter(node => node.type === "input")
         .map(input => input.props.checked)
-    ).toEqual([true, false]);
-    (await import("./googleAnalytics")).setGoogleAnalyticsConsent("denied");
+    ).toEqual([true]);
+    (await import("./metaPixel")).setMetaPixelConsent("denied");
     expect(render()).toBeNull();
     b.win.dispatchEvent(new Event("snappost-open-cookie-settings"));
     expect(
       nodes(render())
         .filter(node => node.type === "input")
         .map(input => input.props.checked)
-    ).toEqual([false, false]);
+    ).toEqual([false]);
+    expect(
+      (await import("./googleAnalytics")).trackGoogleAnalyticsEvent("sign_up")
+    ).toBe(true);
   });
 
   it("stays dismissed during the current page when all preference storage is blocked", async () => {
     browser({ blockedLocal: true, blockedCookies: true });
     const render = await notice();
-    button(render(), "Decline optional").props.onClick();
+    button(render(), "Decline advertising").props.onClick();
     expect(render()).toBeNull();
     hooks.states = [];
     hooks.mounted = false;

@@ -4,12 +4,7 @@ import {
   initializeMetaPixel,
   setMetaPixelConsent,
 } from "@/lib/metaPixel";
-import {
-  hasGoogleAnalyticsConsent,
-  hasGoogleAnalyticsChoice,
-  initializeGoogleAnalytics,
-  setGoogleAnalyticsConsent,
-} from "@/lib/googleAnalytics";
+import { initializeGoogleAnalytics } from "@/lib/googleAnalytics";
 import {
   CONSENT_UPDATED_EVENT,
   OPEN_COOKIE_SETTINGS_EVENT,
@@ -22,9 +17,6 @@ import { useEffect, useState } from "react";
 export default function CookieConsent() {
   const [visible, setVisible] = useState(false);
   const [customizing, setCustomizing] = useState(false);
-  const [analyticsChoice, setAnalyticsChoice] = useState<ConsentChoice>(() =>
-    hasGoogleAnalyticsConsent() ? "granted" : "denied"
-  );
   const [advertisingChoice, setAdvertisingChoice] = useState<ConsentChoice>(
     () => (hasMetaPixelConsent() ? "granted" : "denied")
   );
@@ -32,7 +24,6 @@ export default function CookieConsent() {
 
   useEffect(() => {
     const syncChoices = () => {
-      setAnalyticsChoice(hasGoogleAnalyticsConsent() ? "granted" : "denied");
       setAdvertisingChoice(hasMetaPixelConsent() ? "granted" : "denied");
     };
     const openSettings = () => {
@@ -42,12 +33,12 @@ export default function CookieConsent() {
     };
     const consentUpdated = () => {
       syncChoices();
-      if (hasGoogleAnalyticsChoice() && hasMetaPixelChoice()) setVisible(false);
+      if (hasMetaPixelChoice()) setVisible(false);
     };
 
     initializeGoogleAnalytics();
     initializeMetaPixel();
-    setVisible(!hasGoogleAnalyticsChoice() || !hasMetaPixelChoice());
+    setVisible(!hasMetaPixelChoice());
     window.addEventListener(OPEN_COOKIE_SETTINGS_EVENT, openSettings);
     window.addEventListener(CONSENT_UPDATED_EVENT, consentUpdated);
     return () => {
@@ -76,18 +67,13 @@ export default function CookieConsent() {
     };
   }, [bannerNode, customizing, visible]);
 
-  const applyChoices = (
-    analytics: ConsentChoice,
-    advertising: ConsentChoice
-  ) => {
-    setGoogleAnalyticsConsent(analytics);
+  const applyAdvertising = (advertising: ConsentChoice) => {
     setMetaPixelConsent(advertising);
-    setAnalyticsChoice(analytics);
     setAdvertisingChoice(advertising);
     setVisible(false);
     setCustomizing(false);
   };
-  const declineOptional = () => applyChoices("denied", "denied");
+  const declineOptional = () => applyAdvertising("denied");
 
   if (!visible) return null;
 
@@ -100,8 +86,8 @@ export default function CookieConsent() {
       <style>{`:root{--cookie-offset:196px}`}</style>
       <button
         type="button"
-        aria-label="Decline optional cookies and close"
-        title="Decline optional cookies and close"
+        aria-label="Decline advertising cookies and close"
+        title="Decline advertising cookies and close"
         onClick={declineOptional}
         className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
@@ -110,8 +96,9 @@ export default function CookieConsent() {
       <div className="container py-3 pr-10 sm:flex sm:items-center sm:justify-between sm:gap-6">
         <div className="min-w-0">
           <p className="text-sm leading-5 text-muted-foreground">
-            Optional cookies help us measure site visits and ads. You can
-            decline and still use SnapPost Pro.
+            Google Analytics measures site visits for every visitor. Optional
+            advertising cookies are separate. You can decline those and still
+            use SnapPost Pro.
           </p>
           <Link
             href="/privacy"
@@ -122,19 +109,6 @@ export default function CookieConsent() {
         </div>
         {customizing ? (
           <div className="mt-3 space-y-3 sm:mt-0 sm:w-72">
-            <label className="flex items-center gap-3 text-sm">
-              <input
-                type="checkbox"
-                checked={analyticsChoice === "granted"}
-                onChange={event =>
-                  setAnalyticsChoice(
-                    event.target.checked ? "granted" : "denied"
-                  )
-                }
-                className="h-4 w-4 accent-primary"
-              />
-              Google Analytics — site measurement
-            </label>
             <label className="flex items-center gap-3 text-sm">
               <input
                 type="checkbox"
@@ -152,7 +126,7 @@ export default function CookieConsent() {
               type="button"
               size="sm"
               className="w-full"
-              onClick={() => applyChoices(analyticsChoice, advertisingChoice)}
+              onClick={() => applyAdvertising(advertisingChoice)}
             >
               Save choices
             </Button>
@@ -165,15 +139,15 @@ export default function CookieConsent() {
               className="min-w-36 flex-1 sm:flex-none"
               onClick={declineOptional}
             >
-              Decline optional
+              Decline advertising
             </Button>
             <Button
               type="button"
               size="sm"
               className="min-w-36 flex-1 sm:flex-none"
-              onClick={() => applyChoices("granted", "granted")}
+              onClick={() => applyAdvertising("granted")}
             >
-              Allow all
+              Allow advertising
             </Button>
             <Button
               type="button"

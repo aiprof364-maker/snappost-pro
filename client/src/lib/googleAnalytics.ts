@@ -38,8 +38,10 @@ function installGoogleTag() {
   if (!canUseBrowserStorage() || window.gtag) return;
 
   window.dataLayer = window.dataLayer ?? [];
-  window.gtag = (...args: unknown[]) => {
-    window.dataLayer?.push(args);
+  // gtag.js only executes commands queued as an Arguments object. Pushing a
+  // plain array makes the script load and then drop every page view and event.
+  window.gtag = function gtag() {
+    window.dataLayer?.push(arguments);
   };
 
   const script = document.createElement("script");
@@ -53,7 +55,10 @@ function currentPagePath() {
   return window.location.pathname || "/";
 }
 
-/** Whether the visitor has explicitly allowed optional Google Analytics cookies. */
+/**
+ * Whether a stored Analytics preference is an explicit allow.
+ * Visits are measured without this choice.
+ */
 export function hasGoogleAnalyticsConsent() {
   return (
     canUseBrowserStorage() &&
@@ -68,36 +73,32 @@ export function hasGoogleAnalyticsChoice() {
   );
 }
 
-/** Save the visitor's Analytics preference and apply it to an already loaded tag. */
+/**
+ * Persist a legacy Analytics preference. Measurement does not wait for it,
+ * and a denial does not stop page views or events.
+ */
 export function setGoogleAnalyticsConsent(choice: ConsentChoice) {
   if (!canUseBrowserStorage() || !isConsentChoice(choice)) return false;
 
   const persisted = writeConsentPreference(GOOGLE_CONSENT_KEY, choice);
-  if (choice === "granted") {
-    initializeGoogleAnalytics();
-  } else if (window.gtag) {
-    lastTrackedPagePath = null;
-    gtag("consent", "update", { analytics_storage: "denied" });
-  }
+  initializeGoogleAnalytics();
   notifyConsentUpdated();
   return persisted;
 }
 
 /**
- * Loads Google Analytics only after consent. This is a basic consent setup:
- * Google receives no tag request before the visitor has opted in.
+ * Load Google Analytics on first use for every visitor.
+ * The US site does not require an opt-in, so the tag is not held behind
+ * consent mode. A stored denial is ignored and does not block hits.
  */
 export function initializeGoogleAnalytics() {
-  if (!hasGoogleAnalyticsConsent() || !hasMeasurementId()) return false;
-  if (initialized) {
-    gtag("consent", "update", { analytics_storage: "granted" });
-    return true;
-  }
+  if (!canUseBrowserStorage() || !hasMeasurementId()) return false;
+  if (initialized) return true;
 
   installGoogleTag();
-  gtag("consent", "default", { analytics_storage: "denied" });
+  // Grant measurement before config so hits are not held for a banner choice.
+  gtag("consent", "default", { analytics_storage: "granted" });
   gtag("js", new Date());
-  gtag("consent", "update", { analytics_storage: "granted" });
   gtag("config", MEASUREMENT_ID, { send_page_view: false });
   initialized = true;
   trackGooglePageView();
@@ -120,7 +121,7 @@ export function trackGooglePageView() {
   return true;
 }
 
-/** Track only non-identifying, consented product and marketing funnel events. */
+/** Track non-identifying product and marketing funnel events for every visitor. */
 export function trackGoogleAnalyticsEvent(
   eventName: string,
   parameters?: GoogleAnalyticsEventParameters

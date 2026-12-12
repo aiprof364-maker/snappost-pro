@@ -15,6 +15,7 @@ import {
 import { PREVIEW_TRADE_GROUPS, PREVIEW_TRADES } from "@shared/previewTrades";
 import { snapPostCaptionFooter } from "@shared/referrals";
 import { trackMetaCustomEvent, trackMetaEvent } from "@/lib/metaPixel";
+import { withCampaignParams } from "@/lib/campaignParams";
 import { trackGoogleAnalyticsEvent } from "@/lib/googleAnalytics";
 import { ACCESS_LINK_LIFETIME_LABEL } from "@shared/accessLink";
 import { watermarkedPreviewDownloadPath } from "@shared/previewDownload";
@@ -348,6 +349,11 @@ export default function FreePreview() {
         lead_type: "preview_saved",
         ...(landing ? { landing_page: landing } : {}),
       });
+      trackGoogleAnalyticsEvent("sign_up_start", {
+        method: "magic_link",
+        lead_type: "preview_saved",
+        ...(landing ? { landing_page: landing } : {}),
+      });
       setSent(true);
     },
     onError: error => setEmailError(error.message),
@@ -517,7 +523,7 @@ export default function FreePreview() {
       await requestLink.mutateAsync({
         email: address,
         origin: window.location.origin,
-        next: previewReturnPath(token, landing),
+        next: withCampaignParams(previewReturnPath(token, landing)),
         previewToken: token,
         referralCode: captureReferralCode(),
       });

@@ -24,6 +24,8 @@ describe("home landing proof copy", () => {
   it("keeps the free-post offer as the call to action", () => {
     expect(source).toContain("Create my free post preview");
     expect(source).toContain("5 free posts a month. No card required.");
+    expect(source).toContain("FREE_OFFER_LABEL");
+    expect(source).not.toMatch(/3 free/);
     expect(source).toContain("Founding 100");
     expect(source).toContain("spots left");
     expect(source).not.toMatch(/P\.?O\.?\s*Box|postal address/i);

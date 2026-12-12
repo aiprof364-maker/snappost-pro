@@ -216,11 +216,20 @@ export default function Dashboard() {
           .then(({ outcome }) => {
             if (!outcome) return;
             const tracking = getSubscriptionTrackingEvents(outcome);
-            trackMetaEvent(tracking.metaEvent, tracking.parameters);
-            trackGoogleAnalyticsEvent(
-              tracking.googleEvent,
-              tracking.parameters
-            );
+            trackMetaEvent(tracking.metaEvent, {
+              plan: tracking.parameters.plan,
+              subscription_status: tracking.parameters.subscription_status,
+            });
+            trackGoogleAnalyticsEvent(tracking.googleEvent, {
+              ...tracking.parameters,
+              transaction_id: checkoutSessionId,
+            });
+            if (tracking.purchaseEvent) {
+              trackGoogleAnalyticsEvent(tracking.purchaseEvent, {
+                ...tracking.parameters,
+                transaction_id: checkoutSessionId,
+              });
+            }
             window.sessionStorage.setItem(checkoutTrackingKey, "1");
             toast.success(
               outcome.conversion === "trial_started"

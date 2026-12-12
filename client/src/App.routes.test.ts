@@ -25,6 +25,8 @@ const routedPages = [
   "Cleaners",
   "AutoDetailers",
   "PetGroomers",
+  "Painters",
+  "Salons",
   "FreePreview",
   "NotFound",
 ] as const;

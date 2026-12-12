@@ -1,4 +1,5 @@
 import snapPostProLogo from "@/assets/brand/snappost-pro-logo.jpg";
+import { AUDIENCE_LANDING_NAV } from "@shared/audienceLandingPages";
 import { TRADE_LANDING_NAV } from "@shared/tradeLandingNav";
 import { Link } from "wouter";
 
@@ -50,7 +51,7 @@ export default function SiteFooter() {
             For your trade
           </p>
           <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground">
-            {TRADE_LANDING_NAV.map(trade => (
+            {[...TRADE_LANDING_NAV, ...AUDIENCE_LANDING_NAV].map(trade => (
               <li key={trade.path}>
                 <Link href={trade.path} className="hover:text-foreground">
                   {trade.label}

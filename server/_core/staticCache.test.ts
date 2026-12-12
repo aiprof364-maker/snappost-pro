@@ -240,6 +240,23 @@ describe("production static cache headers", () => {
     expect(response.body).toContain("data-trade-faq");
   });
 
+  it("injects painter and salon landing metadata into the html shell", async () => {
+    const painters = await cacheControl("/painters");
+    const salons = await cacheControl("/salons");
+    expect(painters.status).toBe(200);
+    expect(painters.body).toContain(
+      "Painting Contractor Facebook Posts | SnapPost Pro"
+    );
+    expect(painters.body).toContain(
+      'rel="canonical" href="https://snappostpro.com/painters"'
+    );
+    expect(salons.status).toBe(200);
+    expect(salons.body).toContain("Hair Salon Facebook Posts | SnapPost Pro");
+    expect(salons.body).toContain(
+      'rel="canonical" href="https://snappostpro.com/salons"'
+    );
+  });
+
   it("keeps the preview document revalidated", async () => {
     const response = await cacheControl("/preview");
     expect(response.status).toBe(200);

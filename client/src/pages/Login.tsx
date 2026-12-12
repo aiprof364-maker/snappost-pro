@@ -10,6 +10,7 @@ import {
 import { trpc } from "@/lib/trpc";
 import { trackMetaEvent } from "@/lib/metaPixel";
 import { trackGoogleAnalyticsEvent } from "@/lib/googleAnalytics";
+import { withCampaignParams } from "@/lib/campaignParams";
 import { captureReferralCode } from "@/lib/referralCode";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -46,6 +47,12 @@ export default function Login() {
         lead_type: "magic_link_requested",
         ...(landing ? { landing_page: landing } : {}),
       });
+      if (isFreeStart) {
+        trackGoogleAnalyticsEvent("sign_up_start", {
+          method: "magic_link",
+          ...(landing ? { landing_page: landing } : {}),
+        });
+      }
       setSent(true);
       setCooldown(60);
     },
@@ -73,7 +80,7 @@ export default function Login() {
     requestLink.mutate({
       email,
       origin: window.location.origin,
-      next,
+      next: withCampaignParams(next),
       referralCode: captureReferralCode(),
       claimFounding: claimFounding && foundingOpen,
     });

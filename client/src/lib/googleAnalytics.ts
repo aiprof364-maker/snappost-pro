@@ -1,3 +1,5 @@
+import { campaignEventParameters, campaignTagFields } from "@shared/campaignParams";
+import { captureCampaignParams } from "./campaignParams";
 import {
   GOOGLE_CONSENT_KEY,
   isConsentChoice,
@@ -53,6 +55,28 @@ function installGoogleTag() {
 
 function currentPagePath() {
   return window.location.pathname || "/";
+}
+
+/**
+ * Events worth starring as key events in GA4 Admin.
+ * The Google tag cannot mark a custom event as a key event. `purchase` is a
+ * key event by default, and `begin_checkout` is marked when the property is
+ * linked to Google Ads. The other names are the funnel events to star.
+ */
+export const GOOGLE_KEY_EVENT_NAMES = [
+  "sign_up_start",
+  "sign_up",
+  "free_preview_created",
+  "begin_checkout",
+  "subscribe",
+  "purchase",
+] as const;
+
+function campaignParameters() {
+  const params = captureCampaignParams();
+  const tagFields = campaignTagFields(params);
+  if (Object.keys(tagFields).length > 0) gtag("set", tagFields);
+  return campaignEventParameters(params);
 }
 
 /**
@@ -113,10 +137,12 @@ export function trackGooglePageView() {
   if (pagePath === lastTrackedPagePath) return true;
 
   lastTrackedPagePath = pagePath;
+  const campaign = campaignParameters();
   gtag("event", "page_view", {
     page_location: `${window.location.origin}${pagePath}`,
     page_path: pagePath,
     page_title: document.title,
+    ...campaign,
   });
   return true;
 }
@@ -127,6 +153,12 @@ export function trackGoogleAnalyticsEvent(
   parameters?: GoogleAnalyticsEventParameters
 ) {
   if (!initializeGoogleAnalytics()) return false;
-  gtag("event", eventName, parameters);
+  const campaign = campaignParameters();
+  const payload = { ...campaign, ...parameters };
+  gtag(
+    "event",
+    eventName,
+    Object.keys(payload).length > 0 ? payload : parameters
+  );
   return true;
 }

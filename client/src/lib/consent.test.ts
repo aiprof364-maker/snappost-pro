@@ -286,6 +286,43 @@ describe("optional tracking consent gates", () => {
     }
   );
 
+  it("keeps a campaign on later events without putting other query values in the page location", async () => {
+    const b = browser();
+    b.win.location.search =
+      "?utm_source=youtube&utm_medium=video&utm_campaign=comments&token=secret";
+    const ga = await import("./googleAnalytics");
+    expect(ga.trackGooglePageView()).toBe(true);
+    const views = queuedCommands().filter(entry => entry[1] === "page_view");
+    expect(views[0]?.[2]).toEqual(
+      expect.objectContaining({
+        page_location: "https://snappostpro.com/",
+        page_path: "/",
+        campaign_source: "youtube",
+        campaign_medium: "video",
+        campaign_name: "comments",
+        utm_source: "youtube",
+      })
+    );
+    expect(JSON.stringify(views[0]?.[2])).not.toContain("secret");
+
+    b.win.location.search = "";
+    b.win.location.pathname = "/preview";
+    expect(ga.trackGooglePageView()).toBe(true);
+    expect(ga.trackGoogleAnalyticsEvent("sign_up", { method: "magic_link" })).toBe(
+      true
+    );
+    expect(queuedCommands()).toContainEqual([
+      "event",
+      "sign_up",
+      expect.objectContaining({
+        method: "magic_link",
+        utm_source: "youtube",
+        utm_campaign: "comments",
+        campaign_name: "comments",
+      }),
+    ]);
+  });
+
   it("sends another page view when the SPA path changes and skips a repeat of the same path", async () => {
     const b = browser();
     const ga = await import("./googleAnalytics");

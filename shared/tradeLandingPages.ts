@@ -1,3 +1,4 @@
+import { audienceLandingByPath } from "./audienceLandingPages";
 import { PLAN_POST_LIMITS, PLANS } from "./const";
 import {
   TRADE_LANDING_NAV,
@@ -817,34 +818,39 @@ function upsertTag(html: string, pattern: RegExp, tag: string) {
   return insertInHead(html, tag);
 }
 
-export function applyTradeLandingMetadata(template: string, pathname: string) {
-  const landing = tradeLandingByPath(pathname);
-  if (!landing) return template;
-
-  const canonical = tradeCanonicalUrl(landing.path);
-  const json = JSON.stringify(tradeFaqJsonLd(landing.faqs)).replaceAll(
+function applyLandingHead(
+  template: string,
+  page: {
+    title: string;
+    description: string;
+    path: string;
+    faqs: readonly TradeFaq[];
+  }
+) {
+  const canonical = tradeCanonicalUrl(page.path);
+  const json = JSON.stringify(tradeFaqJsonLd(page.faqs)).replaceAll(
     "<",
     "\\u003c"
   );
   let html = upsertTag(
     template,
     /<title>[^<]*<\/title>/i,
-    `<title>${escapeHtml(landing.title)}</title>`
+    `<title>${escapeHtml(page.title)}</title>`
   );
   html = upsertTag(
     html,
     /<meta\s+name="description"\s+content="[^"]*"\s*\/?>/i,
-    `<meta name="description" content="${escapeHtml(landing.description)}" />`
+    `<meta name="description" content="${escapeHtml(page.description)}" />`
   );
   html = upsertTag(
     html,
     /<meta\s+property="og:title"\s+content="[^"]*"\s*\/?>/i,
-    `<meta property="og:title" content="${escapeHtml(landing.title)}" />`
+    `<meta property="og:title" content="${escapeHtml(page.title)}" />`
   );
   html = upsertTag(
     html,
     /<meta\s+property="og:description"\s+content="[^"]*"\s*\/?>/i,
-    `<meta property="og:description" content="${escapeHtml(landing.description)}" />`
+    `<meta property="og:description" content="${escapeHtml(page.description)}" />`
   );
   html = upsertTag(
     html,
@@ -861,5 +867,14 @@ export function applyTradeLandingMetadata(template: string, pathname: string) {
     /<script\s+type="application\/ld\+json"\s+data-trade-faq="true">[\s\S]*?<\/script>/i,
     `<script type="application/ld+json" data-trade-faq="true">${json}</script>`
   );
-  return injectTradeVideoMarkup(html, landing.id);
+  return html;
+}
+
+export function applyTradeLandingMetadata(template: string, pathname: string) {
+  const landing = tradeLandingByPath(pathname);
+  if (landing) return injectTradeVideoMarkup(applyLandingHead(template, landing), landing.id);
+
+  const audience = audienceLandingByPath(pathname);
+  if (!audience) return template;
+  return applyLandingHead(template, audience);
 }

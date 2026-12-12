@@ -54,3 +54,6 @@ export const PLAN_POST_LIMITS: Record<"free" | PlanId, number | null> = {
   starter: 30,
   pro: 300,
 };
+
+/** The free plan visitors actually get: 5 posts each calendar month, not a one-time stack. */
+export const FREE_OFFER_LABEL = `${PLAN_POST_LIMITS.free} free posts a month`;

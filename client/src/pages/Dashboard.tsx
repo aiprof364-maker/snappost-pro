@@ -1,5 +1,6 @@
 import { useAuth } from "@/_core/hooks/useAuth";
 import FacebookConnect from "@/components/FacebookConnect";
+import PostExportButtons from "@/components/PostExportButtons";
 import FreePostsUpgradePanel from "@/components/FreePostsUpgradePanel";
 import SiteFooter from "@/components/SiteFooter";
 import SiteHeader from "@/components/SiteHeader";
@@ -744,6 +745,9 @@ export default function Dashboard() {
                 {(posts.data ?? []).map(p => (
                   <div
                     key={p.id}
+                    className="overflow-hidden rounded-xl border border-border bg-card"
+                  >
+                  <div
                     role={p.status === "draft" ? "button" : undefined}
                     tabIndex={p.status === "draft" ? 0 : undefined}
                     onClick={() => {
@@ -762,11 +766,11 @@ export default function Dashboard() {
                         setSelectedCaption(p.caption ?? "");
                       }
                     }}
-                    className={`overflow-hidden rounded-xl border border-border bg-card ${
+                    className={
                       p.status === "draft"
                         ? "cursor-pointer transition-shadow hover:shadow-md focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none"
-                        : ""
-                    }`}
+                        : undefined
+                    }
                   >
                     {p.brandedImageUrl || p.originalImageUrl ? (
                       <img
@@ -804,6 +808,10 @@ export default function Dashboard() {
                           View on Facebook <ExternalLink className="h-3 w-3" />
                         </a>
                       )}
+                    </div>
+                  </div>
+                    <div className="border-t border-border p-4">
+                      <PostExportButtons postId={p.id} />
                     </div>
                   </div>
                 ))}
@@ -879,6 +887,7 @@ export default function Dashboard() {
                         compact
                         postReady
                         pendingPostId={selectedPost.id}
+                        offerDownload={false}
                         onPageConnected={() => {
                           window.sessionStorage.removeItem(
                             "snappost-pending-facebook-post"
@@ -888,6 +897,13 @@ export default function Dashboard() {
                       />
                     </div>
                   )}
+                  <div className="space-y-2">
+                    <PostExportButtons postId={selectedPost.id} />
+                    <p className="text-xs leading-5 text-muted-foreground">
+                      Google Business Profile files are 1200 by 900 pixels, with
+                      the text kept to 1,500 characters and the hashtags removed.
+                    </p>
+                  </div>
                   <DialogFooter>
                     <Button
                       variant="outline"

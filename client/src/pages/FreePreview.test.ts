@@ -17,7 +17,7 @@ describe("free job-photo preview page", () => {
     expect(source).toContain("5 free posts a month");
     expect(source).toContain("no card");
     expect(source).toContain("Nothing is posted to Facebook");
-    expect(source).toContain("snapPostCaptionFooter");
+    expect(source).toContain("Made with SnapPost");
     expect(source).not.toMatch(/tradies/i);
   });
 

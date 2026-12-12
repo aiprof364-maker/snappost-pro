@@ -13,7 +13,6 @@ import {
   PREVIEW_SUBURB_MAX,
 } from "@shared/previewCaption";
 import { PREVIEW_TRADE_GROUPS, PREVIEW_TRADES } from "@shared/previewTrades";
-import { snapPostCaptionFooter } from "@shared/referrals";
 import { trackMetaCustomEvent, trackMetaEvent } from "@/lib/metaPixel";
 import { withCampaignParams } from "@/lib/campaignParams";
 import { trackGoogleAnalyticsEvent } from "@/lib/googleAnalytics";
@@ -45,7 +44,7 @@ import { Link, useLocation } from "wouter";
 
 const MAX_PHOTO_BYTES = 8 * 1024 * 1024;
 const MAX_LOGO_BYTES = 2 * 1024 * 1024;
-const PREVIEW_MARK = snapPostCaptionFooter();
+const PREVIEW_MARK = "Made with SnapPost";
 
 type Landing = "contractors" | "hairdressers" | undefined;
 

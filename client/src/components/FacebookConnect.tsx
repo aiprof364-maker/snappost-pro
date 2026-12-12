@@ -1,3 +1,4 @@
+import PostExportButtons from "@/components/PostExportButtons";
 import { Button } from "@/components/ui/button";
 import {
   Select,
@@ -15,6 +16,7 @@ type FacebookConnectProps = {
   compact?: boolean;
   postReady?: boolean;
   pendingPostId?: number;
+  offerDownload?: boolean;
   onPageConnected?: () => void;
 };
 
@@ -43,6 +45,7 @@ export default function FacebookConnect({
   compact = false,
   postReady = false,
   pendingPostId,
+  offerDownload = true,
   onPageConnected,
 }: FacebookConnectProps) {
   const utils = trpc.useUtils();
@@ -254,19 +257,30 @@ export default function FacebookConnect({
               : "Connect the one Facebook Page where you want to publish your posts."}
           </p>
           <PageCreationHelp />
-          <Button
-            className="mt-4 gap-2 bg-[#1877F2] hover:bg-[#1877F2]/90"
-            onClick={startFacebookConnection}
-            disabled={getAuthUrl.isPending}
-          >
-            {getAuthUrl.isPending ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
-            ) : (
-              <>
-                <Facebook className="h-4 w-4" /> Connect Facebook Page
-              </>
-            )}
-          </Button>
+          <div className="mt-4 flex flex-wrap items-center gap-2">
+            <Button
+              className="gap-2 bg-[#1877F2] hover:bg-[#1877F2]/90"
+              onClick={startFacebookConnection}
+              disabled={getAuthUrl.isPending}
+            >
+              {getAuthUrl.isPending ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <>
+                  <Facebook className="h-4 w-4" /> Connect Facebook Page
+                </>
+              )}
+            </Button>
+            {offerDownload && pendingPostId ? (
+              <PostExportButtons postId={pendingPostId} gbp={false} />
+            ) : null}
+          </div>
+          {offerDownload && pendingPostId ? (
+            <p className="mt-2 text-sm text-muted-foreground">
+              Or download the image and caption and post them yourself. No
+              Facebook connection needed.
+            </p>
+          ) : null}
         </div>
       )}
     </div>

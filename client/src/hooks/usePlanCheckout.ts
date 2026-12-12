@@ -2,6 +2,7 @@ import { trackGoogleAnalyticsEvent } from "@/lib/googleAnalytics";
 import { capturePromotionCode } from "@/lib/promotionCode";
 import { trpc } from "@/lib/trpc";
 import { PLANS, type PlanId } from "@shared/const";
+import { NZD_PLAN_PRICES, type CheckoutCurrency } from "@shared/pricingCurrency";
 import { useEffect } from "react";
 import { toast } from "sonner";
 
@@ -17,12 +18,12 @@ export function usePlanCheckout() {
     capturePromotionCode();
   }, []);
 
-  const startCheckout = (plan: PlanId) => {
+  const startCheckout = (plan: PlanId, currency: CheckoutCurrency = "usd") => {
     const promotionCode = capturePromotionCode();
     trackGoogleAnalyticsEvent("begin_checkout", {
       plan,
-      currency: "USD",
-      value: PLANS[plan].price,
+      currency: currency === "nzd" ? "NZD" : "USD",
+      value: currency === "nzd" ? NZD_PLAN_PRICES[plan] : PLANS[plan].price,
     });
     checkout.mutate({
       plan,

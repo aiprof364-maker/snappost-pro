@@ -115,7 +115,8 @@ describe("expired access link page", () => {
     const html = await renderLogin("");
 
     expect(html).toContain("Start free. No card.");
-    expect(html).toContain("97 of 100 spots left");
+    expect(html).not.toContain("spots left");
+    expect(html).not.toContain("spots update live");
     expect(html).toContain("Claim a Founding 100 spot");
     expect(html).toContain("we&#x27;ll send a free access link");
     expect(html).not.toContain("we&#x27;re send");

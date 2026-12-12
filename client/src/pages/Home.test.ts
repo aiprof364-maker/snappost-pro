@@ -27,7 +27,8 @@ describe("home landing proof copy", () => {
     expect(source).toContain("FREE_OFFER_LABEL");
     expect(source).not.toMatch(/3 free/);
     expect(source).toContain("Founding 100");
-    expect(source).toContain("spots left");
+    expect(source).not.toContain("spots left");
+    expect(source).not.toContain("Checking spots");
     expect(source).not.toMatch(/P\.?O\.?\s*Box|postal address/i);
   });
 });

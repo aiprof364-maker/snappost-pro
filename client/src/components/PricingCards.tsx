@@ -4,6 +4,7 @@ import { usePlanCheckout } from "@/hooks/usePlanCheckout";
 import { getLoginUrl } from "@/const";
 import { trpc } from "@/lib/trpc";
 import { PLANS, type PlanId } from "@shared/const";
+import { NZD_PLAN_PRICES } from "@shared/pricingCurrency";
 import { Check, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -13,6 +14,10 @@ export default function PricingCards() {
     enabled: isAuthenticated,
   });
   const { startCheckout, isPending, pendingPlan } = usePlanCheckout();
+  const visitorPricing = trpc.billing.visitorPricing.useQuery(undefined, {
+    staleTime: 60_000,
+  });
+  const nzd = visitorPricing.data?.currency === "nzd";
   const portal = trpc.billing.portal.useMutation({
     onSuccess: data => data.url && (window.location.href = data.url),
     onError: err => toast.error(err.message),
@@ -30,7 +35,7 @@ export default function PricingCards() {
       portal.mutate({ origin: window.location.origin });
       return;
     }
-    startCheckout(plan);
+    startCheckout(plan, nzd ? "nzd" : "usd");
   };
 
   const order: PlanId[] = ["starter", "pro"];
@@ -41,7 +46,9 @@ export default function PricingCards() {
       <div className="relative flex flex-col rounded-2xl border border-border bg-card p-8">
         <h3 className="font-display text-xl font-bold">Free forever</h3>
         <div className="mt-4 flex items-baseline gap-1">
-          <span className="font-display text-4xl font-extrabold">$0</span>
+          <span className="font-display text-4xl font-extrabold">
+            {nzd ? "NZ$0" : "$0"}
+          </span>
           <span className="text-muted-foreground">/mo</span>
         </div>
         <p className="mt-2 text-sm text-muted-foreground">5 posts / month</p>
@@ -100,7 +107,7 @@ export default function PricingCards() {
             <h3 className="font-display text-xl font-bold">{plan.name}</h3>
             <div className="mt-4 flex items-baseline gap-1">
               <span className="font-display text-4xl font-extrabold">
-                ${plan.price}
+                {nzd ? `NZ$${NZD_PLAN_PRICES[id]}` : `$${plan.price}`}
               </span>
               <span className="text-muted-foreground">/mo</span>
             </div>

@@ -35,7 +35,6 @@ export default function Login() {
     staleTime: 15_000,
   });
   const spotsLeft = availability.data?.spotsLeft;
-  const spotsTotal = availability.data?.spotsTotal ?? 100;
   const foundingOpen = spotsLeft == null || spotsLeft > 0;
   const requestLink = trpc.auth.requestSignInLink.useMutation({
     onSuccess: () => {
@@ -193,12 +192,7 @@ export default function Login() {
           <form onSubmit={submit} className="mt-7 space-y-4">
             {!isAdminAccess && (
               <div className="rounded-2xl border border-primary/20 bg-primary/5 p-4 text-sm leading-6">
-                <p className="font-bold">
-                  {typeof spotsLeft === "number"
-                    ? `${spotsLeft} of ${spotsTotal} spots left`
-                    : "Founding 100 spots update live"}
-                </p>
-                <p className="mt-1 text-slate-600">
+                <p className="text-slate-600">
                   Pro free for 3 months, no card. Then the free plan, unless
                   you subscribe. We do not charge you unless you start a paid
                   plan.

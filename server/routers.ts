@@ -1,5 +1,10 @@
 import { COOKIE_NAME, PLANS } from "@shared/const";
 import {
+  checkoutCurrencyForCountry,
+  countryCodeFromHeaders,
+  type CheckoutCurrency,
+} from "@shared/pricingCurrency";
+import {
   normalizeReferralCode,
   presentPostForAccount,
   publishableCaption,
@@ -1302,6 +1307,13 @@ export const appRouter = router({
   billing: router({
     plans: publicProcedure.query(() => PLANS),
 
+    /** USD unless Cloudflare says the visitor is in New Zealand. */
+    visitorPricing: publicProcedure.query(({ ctx }) => {
+      const country = countryCodeFromHeaders(ctx.req.headers);
+      const currency: CheckoutCurrency = checkoutCurrencyForCountry(country);
+      return { currency };
+    }),
+
     /**
      * Confirm a completed Stripe Checkout belongs to the signed-in customer
      * before a browser records an analytics conversion event.
@@ -1425,9 +1437,13 @@ export const appRouter = router({
             );
           }
         }
+        const currency = checkoutCurrencyForCountry(
+          countryCodeFromHeaders(ctx.req.headers)
+        );
         const sessionParams = {
           mode: "subscription" as const,
           line_items: [{ price: priceId, quantity: 1 }],
+          ...(currency === "nzd" ? { currency: "nzd" as const } : {}),
           ...(checkoutCustomerId
             ? { customer: checkoutCustomerId }
             : { customer_email: user?.email ?? undefined }),
@@ -1435,6 +1451,7 @@ export const appRouter = router({
           metadata: {
             userId: String(ctx.user.id),
             plan: input.plan,
+            currency,
             trialEligible: String(trial.eligible),
             facebookPageId: integration?.pageId ?? "",
           },

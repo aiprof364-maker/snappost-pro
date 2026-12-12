@@ -26,11 +26,6 @@ export default function OfferBanner() {
   });
 
   const left = availability.data?.spotsLeft;
-  const total = availability.data?.spotsTotal ?? 100;
-  const spots =
-    typeof left === "number"
-      ? `${left} of ${total} spots left`
-      : "Checking spots";
   const full = left === 0;
   const freeHref = isAuthenticated ? "/dashboard" : "/login?next=/dashboard";
   const claimHref = "/login?next=/dashboard&offer=founding";
@@ -61,7 +56,6 @@ export default function OfferBanner() {
           <p className="text-xs font-bold uppercase tracking-[0.16em] text-primary">
             Founding 100
           </p>
-          <p className="mt-1 text-lg font-bold">{spots}</p>
           <p className="mt-1 text-sm leading-6 text-muted-foreground">
             The first 100 people get Pro, the full paid plan, free for 3
             months. No card. Then the free plan, unless you subscribe. We do

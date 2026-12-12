@@ -16,6 +16,8 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
+import { AUDIENCE_LANDING_NAV } from "@shared/audienceLandingPages";
+import { FREE_OFFER_LABEL } from "@shared/const";
 import { TRADE_LANDING_NAV } from "@shared/tradeLandingNav";
 import { Sparkles, ArrowRight, Check } from "lucide-react";
 import { Link } from "wouter";
@@ -310,7 +312,7 @@ export default function Home() {
           <nav aria-label="For your trade" className="mx-auto mt-8 max-w-3xl">
             <p className="text-center text-sm font-semibold">For your trade</p>
             <ul className="mt-3 flex flex-wrap justify-center gap-x-5 gap-y-2 text-sm font-semibold">
-              {TRADE_LANDING_NAV.map(trade => (
+              {[...TRADE_LANDING_NAV, ...AUDIENCE_LANDING_NAV].map(trade => (
                 <li key={trade.path}>
                   <Link
                     href={trade.path}
@@ -341,8 +343,8 @@ export default function Home() {
               Simple, honest pricing
             </h2>
             <p className="mt-3 text-muted-foreground">
-              Start with 3 free branded Facebook posts. Choose a paid plan only
-              when you need more.
+              Start with {FREE_OFFER_LABEL}. Choose a paid plan only when you
+              need more.
             </p>
           </div>
           <div className="mt-12">

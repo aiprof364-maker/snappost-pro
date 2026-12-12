@@ -26,7 +26,23 @@ describe("getSubscriptionTrackingEvents", () => {
     ).toMatchObject({
       metaEvent: "Subscribe",
       googleEvent: "subscribe",
-      parameters: { plan: "pro", subscription_status: "active" },
+      purchaseEvent: "purchase",
+      parameters: {
+        plan: "pro",
+        subscription_status: "active",
+        currency: "USD",
+        value: 29,
+      },
     });
+  });
+
+  it("does not send a purchase event for a trial", () => {
+    expect(
+      getSubscriptionTrackingEvents({
+        plan: "starter",
+        subscriptionStatus: "trialing",
+        conversion: "trial_started",
+      }).purchaseEvent
+    ).toBeNull();
   });
 });

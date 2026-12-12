@@ -1,9 +1,10 @@
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import CookieConsent from "@/components/CookieConsent";
+import { captureCampaignParams } from "@/lib/campaignParams";
 import { trackGooglePageView } from "@/lib/googleAnalytics";
 import { captureReferralCode } from "@/lib/referralCode";
-import { lazy, Suspense, useEffect } from "react";
+import { lazy, Suspense, useEffect, useLayoutEffect } from "react";
 import { Route, Switch, useLocation } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
@@ -31,6 +32,8 @@ const Realtors = lazy(() => import("./pages/Realtors"));
 const Cleaners = lazy(() => import("./pages/Cleaners"));
 const AutoDetailers = lazy(() => import("./pages/AutoDetailers"));
 const PetGroomers = lazy(() => import("./pages/PetGroomers"));
+const Painters = lazy(() => import("./pages/Painters"));
+const Salons = lazy(() => import("./pages/Salons"));
 const FreePreview = lazy(() => import("./pages/FreePreview"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
@@ -40,6 +43,10 @@ function PageFallback() {
 
 function Router() {
   const [location] = useLocation();
+
+  useLayoutEffect(() => {
+    captureCampaignParams();
+  }, [location]);
 
   useEffect(() => {
     trackGooglePageView();
@@ -59,6 +66,8 @@ function Router() {
         <Route path={"/cleaners"} component={Cleaners} />
         <Route path={"/auto-detailers"} component={AutoDetailers} />
         <Route path={"/pet-groomers"} component={PetGroomers} />
+        <Route path={"/painters"} component={Painters} />
+        <Route path={"/salons"} component={Salons} />
         <Route path={"/preview"} component={FreePreview} />
         <Route path={"/pricing"} component={Pricing} />
         <Route path={"/dashboard"} component={Dashboard} />

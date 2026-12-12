@@ -55,6 +55,10 @@ describe("trade landing videos", () => {
       section.videos.forEach((video, index) => {
         expect(video.title.length).toBeGreaterThan(8);
         expect(video.description.length).toBeGreaterThan(40);
+        expect(video.description).not.toMatch(/3 free posts/);
+        if (video.description.includes("free posts")) {
+          expect(video.description).toContain("5 free posts a month");
+        }
         expect(video.uploadDate).toMatch(
           /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}-\d{2}:\d{2}$/
         );

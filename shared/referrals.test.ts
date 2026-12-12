@@ -213,9 +213,10 @@ describe("SnapPost mark visibility", () => {
       false
     );
 
-    const plainFooter = "Made with SnapPost Pro · snappostpro.com";
+    const plainFooter =
+      "Made with SnapPost Pro · https://snappostpro.com/?utm_source=made_with_mark&utm_medium=referral";
     const referralFooter =
-      "Made with SnapPost Pro · snappostpro.com/?ref=AB12CD34";
+      "Made with SnapPost Pro · https://snappostpro.com/?ref=AB12CD34&utm_source=made_with_mark&utm_medium=referral";
     const freeCaption = withSnapPostCaptionFooter("Deck finished.", {
       include: true,
       referralUrl: "https://snappostpro.com/?ref=AB12CD34",
@@ -274,16 +275,18 @@ describe("SnapPost mark visibility", () => {
     expect(publishableCaption(post.caption, trial)).toBe("Job done.");
     expect(publishableCaption(post.caption, paid)).toBe("Job done.");
     expect(publishableCaption(post.caption, free)).toBe(
-      "Job done.\n\nMade with SnapPost Pro · snappostpro.com/?ref=AB12CD34"
+      "Job done.\n\nMade with SnapPost Pro · https://snappostpro.com/?ref=AB12CD34&utm_source=made_with_mark&utm_medium=referral"
     );
 
     const watermarked =
       "Job done.\n\nMade with SnapPost Pro · snappostpro.com";
     const withReferral =
-      "Job done.\n\nMade with SnapPost Pro · snappostpro.com/?ref=AB12CD34";
+      "Job done.\n\nMade with SnapPost Pro · https://snappostpro.com/?ref=AB12CD34&utm_source=made_with_mark&utm_medium=referral";
+    const trackedPlain =
+      "Job done.\n\nMade with SnapPost Pro · https://snappostpro.com/?utm_source=made_with_mark&utm_medium=referral";
     expect(publishableCaption(watermarked, trial)).toBe("Job done.");
     expect(publishableCaption(watermarked, paid)).toBe("Job done.");
-    expect(publishableCaption(watermarked, free)).toBe(watermarked);
+    expect(publishableCaption(watermarked, free)).toBe(trackedPlain);
     expect(publishableCaption(withReferral, trial)).toBe("Job done.");
     expect(publishableCaption(withReferral, paid)).toBe("Job done.");
     expect(publishableCaption(withReferral, free)).toBe(withReferral);

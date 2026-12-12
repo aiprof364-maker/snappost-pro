@@ -256,19 +256,38 @@ const CAPTION_MAX = 2200;
  */
 const FOOTER_PATTERN = /\n*Made with SnapPost(?: Pro)?(?:\s·\s(\S+))?\s*$/i;
 
-/** Free-plan caption line when the account has no referral code. Same words as the image watermark. */
-export const SNAPPOST_CAPTION_FOOTER = `Made with ${PRODUCT_NAME} · ${PRODUCT_DOMAIN}`;
-
-function compactReferralTarget(value?: string | null) {
-  const trimmed = value?.trim();
-  if (!trimmed) return null;
-  return trimmed.replace(/^https?:\/\//i, "");
+/**
+ * The JPEG cannot contain a hyperlink. Facebook turns a full https URL in the
+ * photo caption into a clickable link, so the free-plan line carries this URL.
+ * utm_source and utm_medium identify visits that came from that mark.
+ */
+export function madeWithMarkUrl(referralCode?: string | null) {
+  const url = new URL(`https://${PRODUCT_DOMAIN}/`);
+  const code = normalizeReferralCode(referralCode);
+  if (code) url.searchParams.set("ref", code);
+  url.searchParams.set("utm_source", "made_with_mark");
+  url.searchParams.set("utm_medium", "referral");
+  return url.toString();
 }
 
+export function referralCodeFromTarget(value?: string | null) {
+  const trimmed = value?.trim();
+  if (!trimmed) return null;
+  try {
+    const url = new URL(
+      /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`
+    );
+    return normalizeReferralCode(url.searchParams.get("ref"));
+  } catch {
+    return null;
+  }
+}
+
+/** Free-plan caption line. Same words as the image mark, plus a real link. */
+export const SNAPPOST_CAPTION_FOOTER = `Made with ${PRODUCT_NAME} · ${madeWithMarkUrl()}`;
+
 export function snapPostCaptionFooter(referralUrl?: string | null) {
-  const compact = compactReferralTarget(referralUrl);
-  if (!compact) return SNAPPOST_CAPTION_FOOTER;
-  return `Made with ${PRODUCT_NAME} · ${compact}`;
+  return `Made with ${PRODUCT_NAME} · ${madeWithMarkUrl(referralCodeFromTarget(referralUrl))}`;
 }
 
 export function stripSnapPostCaptionFooter(caption: string) {
@@ -288,7 +307,7 @@ export function withSnapPostCaptionFooter(
   const base = stripSnapPostCaptionFooter(caption).trim();
   if (!options.include) return base;
   const footer = snapPostCaptionFooter(
-    compactReferralTarget(options.referralUrl) ?? existingTarget
+    options.referralUrl ?? existingTarget
   );
   const next = base ? `${base}\n\n${footer}` : footer;
   return next.length <= CAPTION_MAX ? next : base;

@@ -45,6 +45,7 @@ import { createServer } from "http";
 import net from "net";
 import { createExpressMiddleware } from "@trpc/server/adapters/express";
 import { registerAuthRoutes } from "../authRoutes";
+import { registerPostExportRoutes } from "../postExportRoutes";
 import { registerPreviewDownloadRoute } from "../previewDownloadRoute";
 import { registerIntegrationRoutes } from "../integrationRoutes";
 import { registerAdminStatsRoutes } from "../adminStatsRoutes";
@@ -97,6 +98,7 @@ async function startServer() {
   app.use(express.urlencoded({ limit: "50mb", extended: true }));
   registerAuthRoutes(app);
   registerPreviewDownloadRoute(app);
+  registerPostExportRoutes(app);
   // Facebook OAuth callback + Stripe webhook (raw body handled inside)
   registerIntegrationRoutes(app);
   registerNewsletterRoutes(app);

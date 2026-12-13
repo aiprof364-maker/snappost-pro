@@ -1,5 +1,4 @@
 import TradeLandingPage from "@/components/TradeLandingPage";
-import { LANDING_PROMOS } from "@/lib/landingPromos";
 import salonPreview from "@/assets/landing-carousel/salon-preview.webp";
 import { hairdressersPage } from "@shared/tradeLandingPages";
 
@@ -9,7 +8,6 @@ export default function Hairdressers() {
   return (
     <TradeLandingPage
       page={hairdressersPage}
-      promo={LANDING_PROMOS.hairdressers}
       proof={{
         originalImageUrl: salonPreview,
         brandedImageUrl: salonPreview,

@@ -109,7 +109,7 @@ export const paintersPage: AudienceLandingPage = {
     {
       question: "Do I approve posts before they go on my Page?",
       answer:
-        "Yes. You see every finished post first and approve with one tap, ask for a wording change, or hold it. Nothing is published without your approval, and we only use client photos you have permission to share. Your photos stay yours, and we never invent testimonials or customer claims.",
+        "Yes. You see every finished post first and approve with one tap, ask for a wording change, or hold it. Nothing is published without your approval, and we only use client photos you have permission to share. Your photos stay yours, and we never invent reviews or customer claims.",
     },
     {
       question: "Does the free plan require a card?",
@@ -118,7 +118,7 @@ export const paintersPage: AudienceLandingPage = {
   ],
   closingHeading: "Post the paint job you finished today.",
   closingBody:
-    "Get my first post made free — no card, no account, send one photo. Then choose done-for-you posting from NZ$99/mo or US$59/mo, or do it yourself with 5 free posts a month.",
+    "Get my first post made free, no card, no account, send one photo. Then choose done-for-you posting from NZ$99/mo or US$59/mo, or do it yourself with 5 free posts a month.",
 };
 
 export const salonsPage: AudienceLandingPage = {
@@ -127,11 +127,11 @@ export const salonsPage: AudienceLandingPage = {
   label: "Hair salons",
   title: "Done-For-You Facebook Posts for Hair Salons | SnapPost Pro",
   description:
-    "Send us your best hair photos. We write the caption, add your branding, and publish to your Facebook. First post made free, no card. Done-for-you from NZ$99/mo or US$59/mo.",
+    "Send hair photos. We write, brand and publish them to your Facebook. First post free, then 5 free posts a month DIY, no card. Done-for-you from NZ$99/mo.",
   h1: "Your client photos can fill your chair. We post them for you.",
-  eyebrow: "Done-for-you posting for hair salons — first post free",
+  eyebrow: "Done-for-you posting for hair salons, first post free",
   intro:
-    "Send us your best hair photos. We write the caption, add your branding, and publish to your Facebook — you approve with one tap. Your page stays current while you are with clients, with fresh work every week and the colour, service, and town named.",
+    "Send us your best hair photos. We write the caption, add your branding, and publish to your Facebook, you approve with one tap. Your page stays current while you are with clients, with fresh work every week and the colour, service, and town named.",
   stepsHeading: "How it works",
   steps: [
     {
@@ -184,9 +184,9 @@ export const salonsPage: AudienceLandingPage = {
   proofHashtags: "#HairSalon #SalonOwner #BookYourAppointment",
   faqs: [
     {
-      question: "How much does done-for-you posting cost?",
+      question: "How many free posts, and what does done-for-you cost?",
       answer:
-        "Facebook only is NZ$99/mo (US$59/mo) for 8 finished posts a month. Facebook plus Instagram is NZ$149/mo (US$89/mo) for 12 posts a month; Instagram publishing is added when Meta approves it, and until then we publish to Facebook and prepare the Instagram version for you. Prices are shown in NZ dollars in New Zealand and US dollars in the USA, and you can choose your currency on the pricing page. Month to month, cancel any time before the next month starts. Prefer to do it yourself? The DIY plans start with 5 free posts a month, no card.",
+        "DIY gives 5 free posts each calendar month. Done-for-you: Facebook only is NZ$99/mo (US$59/mo) for 8 finished posts a month. Facebook plus Instagram is NZ$149/mo (US$89/mo) for 12 posts a month; Instagram publishing is added when Meta approves it, and until then we publish to Facebook and prepare the Instagram version for you. Prices are shown in NZ dollars in New Zealand and US dollars in the USA, and you can choose your currency on the pricing page. Month to month, cancel any time before the next month starts. Prefer to do it yourself? DIY starts with 5 free posts a month, no card, then Starter $19/mo (NZ$35/mo) and Pro $29/mo (NZ$54/mo).",
     },
     {
       question: "Do I need a Facebook Page before I can try it?",

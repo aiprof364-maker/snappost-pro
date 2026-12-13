@@ -65,7 +65,7 @@ function page(
 export const contractorsPage = page("contractors", {
   title: "Done-For-You Facebook Posts for Contractors | SnapPost Pro",
   description:
-    "Send us photos of finished jobs. We write the caption, add your branding, and publish to your Facebook. First post made free, no card. Done-for-you from NZ$99/mo or US$59/mo.",
+    "Send job photos. We write, brand and publish them to your Facebook. First post free, no card. Done-for-you from NZ$99/mo or US$59/mo.",
   h1: "Your job photos can win you work. We post them for you.",
   eyebrow: "Done-for-you posting for contractors — first post free",
   intro:
@@ -135,12 +135,12 @@ export const contractorsPage = page("contractors", {
     {
       question: "How much does done-for-you posting cost?",
       answer:
-        "Facebook only is NZ$99/mo (US$59/mo) for 8 finished posts a month. Facebook plus Instagram is NZ$149/mo (US$89/mo) for 12 posts a month; Instagram publishing is added when Meta approves it, and until then we publish to Facebook and prepare the Instagram version for you. Prices are shown in NZ dollars in New Zealand and US dollars in the USA, and you can choose your currency on the pricing page. Month to month, cancel any time before the next month starts. Prefer to do it yourself? The DIY plans start with 5 free posts a month, no card.",
+        "Facebook only is NZ$99/mo (US$59/mo) for 8 finished posts a month. Facebook plus Instagram is NZ$149/mo (US$89/mo) for 12 posts a month; Instagram publishing is added when Meta approves it, and until then we publish to Facebook and prepare the Instagram version for you. Prices are shown in NZ dollars in New Zealand and US dollars in the USA, and you can choose your currency on the pricing page. Month to month, cancel any time before the next month starts. Prefer to do it yourself? DIY starts with 5 free posts a month, no card, then Starter $19/mo (NZ$35/mo) and Pro $29/mo (NZ$54/mo).",
     },
     {
       question: "Do I approve posts before they go on my Page?",
       answer:
-        "Yes. You see every finished post first and approve with one tap, ask for a wording change, or hold it. Nothing is published without your approval. Your photos stay yours, and we never invent testimonials or customer claims.",
+        "Yes. You see every finished post first and approve with one tap, ask for a wording change, or hold it. Nothing is published without your approval. Your photos stay yours, and we never invent reviews or customer claims.",
     },
   ],
   closingHeading: "Want one made from your photo?",

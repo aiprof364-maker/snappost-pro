@@ -251,7 +251,7 @@ describe("production static cache headers", () => {
       'rel="canonical" href="https://snappostpro.com/painters"'
     );
     expect(salons.status).toBe(200);
-    expect(salons.body).toContain("Hair Salon Facebook Posts | SnapPost Pro");
+    expect(salons.body).toContain("Done-For-You Facebook Posts for Hair Salons | SnapPost Pro");
     expect(salons.body).toContain(
       'rel="canonical" href="https://snappostpro.com/salons"'
     );

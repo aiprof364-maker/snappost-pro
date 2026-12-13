@@ -47,10 +47,16 @@ export default function AudienceLandingPage({
   const { isAuthenticated } = useAuth();
   useTradePageMetadata(page);
   const previewHref = withCampaignParams("/preview");
-  const primaryHref = isAuthenticated ? "/dashboard" : previewHref;
+  const primaryHref = isAuthenticated
+    ? "/dashboard"
+    : page.id === "salons"
+      ? "/free-post"
+      : previewHref;
   const ctaLabel = isAuthenticated
     ? "Go to dashboard"
-    : "Create my free post preview";
+    : page.id === "salons"
+      ? "Get my first post made free"
+      : "Create my free post preview";
 
   const trackFreeStart = () => {
     if (isAuthenticated) return;

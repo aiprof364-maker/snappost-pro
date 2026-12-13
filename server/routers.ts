@@ -1519,6 +1519,67 @@ export const appRouter = router({
       }),
   }),
 
+  /* --------------------------- Agency sample -------------------------- */
+  agency: router({
+    freeSample: publicProcedure
+      .input(
+        z.object({
+          businessName: z.string().trim().min(1).max(120),
+          town: z.string().trim().min(1).max(120),
+          trade: z.string().trim().min(1).max(120),
+          contact: z.string().trim().min(3).max(320),
+          consent: z.literal(true),
+          photo: z.string().min(1).max(12_000_000),
+        })
+      )
+      .mutation(async ({ input }) => {
+        const decoded = decodePreviewImage(input.photo, 8 * 1024 * 1024);
+        const ext = decoded.mime.includes("png") ? "png" : "jpg";
+        const uploaded = await storagePut(
+          `agency-samples/${Date.now()}/original.${ext}`,
+          decoded.buffer,
+          decoded.mime
+        );
+        const photoUrl = await storageGetSignedUrl(uploaded.key);
+        const { createContact } = await import("./db");
+        const { queueAccountEmail } = await import(
+          "./accountEmailAutomation"
+        );
+        const ownerEmail = process.env.OWNER_EMAIL || "admin@snappostpro.com";
+        const email = input.contact.includes("@")
+          ? input.contact
+          : ownerEmail;
+        const contactId = await createContact({
+          name: input.businessName,
+          email,
+          message: [
+            "Agency free sample request",
+            `Business: ${input.businessName}`,
+            `Town: ${input.town}`,
+            `Trade: ${input.trade}`,
+            `Contact: ${input.contact}`,
+            `Photo: ${photoUrl}`,
+            "Consent: photo is their own work or they have permission; may use to make free post and contact them.",
+          ].join("\n"),
+          status: "new",
+        });
+        if (!contactId) {
+          throw new TRPCError({
+            code: "INTERNAL_SERVER_ERROR",
+            message: "Could not save your request. Please try again.",
+          });
+        }
+        await queueAccountEmail({
+          recipientEmail: ownerEmail,
+          entityKey: `contact:${contactId}`,
+          campaignKey: "contact-owner-alert:v1",
+          kind: "contact-owner-alert",
+          metadata: { contactId },
+        });
+        return { success: true } as const;
+      }),
+  }),
+
   /* ----------------------------- Contact ----------------------------- */
   contact: router({
     submit: publicProcedure

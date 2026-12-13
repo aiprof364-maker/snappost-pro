@@ -34,7 +34,7 @@ export default function Privacy() {
       <div className="container max-w-3xl py-12">
         <h1 className="mb-2 text-4xl font-bold">Privacy Policy</h1>
         <p className="mb-8 text-muted-foreground">
-          Last updated: 11 December 2026
+          Last updated: 13 December 2026
         </p>
 
         <div className="prose prose-invert max-w-none space-y-8">
@@ -246,6 +246,41 @@ export default function Privacy() {
               100% secure. While we strive to use commercially acceptable means
               to protect your personal information, we cannot guarantee its
               absolute security.
+            </p>
+          </section>
+
+          <section>
+            <h2 className="text-2xl font-semibold mb-4">
+              Facebook and Instagram data
+            </h2>
+            <p className="text-foreground/90 leading-relaxed">
+              SnapPost Pro is a done-for-you posting service. If you connect
+              a Facebook Page or Instagram professional account, we access
+              only the Page name and ID, the Instagram username and ID linked
+              to that Page, and the posts we publish for you. We use this data
+              only to identify the correct Page and Instagram account, show
+              you which account a post will go to, and publish branded posts
+              you supplied and approved. Nothing is published without your
+              approval. We do not read your messages, comments, followers, or
+              private media, and we do not sell Facebook or Instagram data.
+            </p>
+            <p className="mt-4 text-foreground/90 leading-relaxed">
+              Access tokens are stored so we can publish on your schedule.
+              Disconnecting your Page or Instagram account, removing SnapPost
+              Pro in Facebook Settings, or cancelling stops publishing and
+              revokes access. To request deletion of stored tokens, photos,
+              drafts, and account data, follow our{" "}
+              <a href="/data-deletion" className="text-primary underline underline-offset-4">
+                data deletion instructions
+              </a>
+              . Deletion is completed within 30 days of a verified request,
+              subject to minimal billing or legal records we must keep.
+            </p>
+            <p className="mt-4 text-foreground/90 leading-relaxed">
+              Free sample submissions through our free first post form include
+              your photo, business name, town, trade, and email or mobile. We
+              use them only to make your free post and contact you about it,
+              and delete them on request.
             </p>
           </section>
 

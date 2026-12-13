@@ -1,5 +1,4 @@
 import BeforeAfterCaptionProof from "@/components/BeforeAfterCaptionProof";
-import LandingPromoVideo from "@/components/LandingPromoVideo";
 import SiteFooter from "@/components/SiteFooter";
 import SiteHeader from "@/components/SiteHeader";
 import TradeVideoSection from "@/components/TradeVideoSection";
@@ -14,7 +13,6 @@ import { useAuth } from "@/_core/hooks/useAuth";
 import { trackGoogleAnalyticsEvent } from "@/lib/googleAnalytics";
 import { trackMetaCustomEvent } from "@/lib/metaPixel";
 import { useTradePageMetadata } from "@/lib/pageSeo";
-import { PLANS } from "@shared/const";
 import { TRADE_LANDING_NAV } from "@shared/tradeLandingNav";
 import {
   tradePreviewHref,
@@ -32,12 +30,13 @@ import {
 import type { ComponentType } from "react";
 import { Link } from "wouter";
 
-const FREE_FEATURES = [
-  "5 Facebook posts every month",
-  "No card required",
-  "SnapPost Pro-written captions to review",
-  "Logo optional",
-  "Connect or create one Facebook Page when you are ready to publish",
+const AGENCY_FEATURES = [
+  "First post made free from your photo, no card",
+  "Facebook done for you: NZ$99/mo (US$59/mo), 8 posts a month",
+  "Facebook plus Instagram: NZ$149/mo (US$89/mo), 12 posts a month",
+  "Instagram publishing added when Meta approves it",
+  "You approve every post before it goes out",
+  "Month to month, cancel any time",
 ] as const;
 
 const STEP_ICONS = [ImagePlus, Stamp, PenLine, Facebook] as const;
@@ -52,17 +51,9 @@ export type TradeProof = {
   showLogoOverlay?: boolean;
 };
 
-export type TradePromo = {
-  src: string;
-  poster: string;
-  captions: string;
-  label: string;
-};
-
 type TradeLandingPageProps = {
   page: TradePage;
   proof?: TradeProof;
-  promo?: TradePromo;
 };
 
 function StepIcon({
@@ -76,7 +67,6 @@ function StepIcon({
 export default function TradeLandingPage({
   page,
   proof,
-  promo,
 }: TradeLandingPageProps) {
   const { isAuthenticated } = useAuth();
   const primaryCta = isAuthenticated
@@ -129,7 +119,6 @@ export default function TradeLandingPage({
                 {page.intro}
               </p>
               <div className="mt-6 flex items-center gap-4 sm:gap-5">
-                {promo ? <LandingPromoVideo {...promo} /> : null}
                 <div className="flex min-w-0 flex-1 flex-col gap-3">
                   <a
                     href={primaryCta}
@@ -155,14 +144,14 @@ export default function TradeLandingPage({
                 </div>
               </div>
               <p className="mt-3 text-sm font-medium text-muted-foreground">
-                Sign up after the preview for 5 free posts a month. No card required.
-                Logo optional. Connect a Facebook Page when you are ready to
-                publish.
+                {page.id === "contractors"
+                  ? "Send one job photo. We make your first branded post free, no card and no account. Nothing is published without your approval."
+                  : "Sign up after the preview for 5 free posts a month. No card required. Logo optional. Connect a Facebook Page when you are ready to publish."}
               </p>
               <div className="mt-5 rounded-2xl border border-primary/20 bg-primary/5 p-5 sm:p-6">
-                <h2 className="text-lg font-bold">Your free start includes</h2>
+                <h2 className="text-lg font-bold">Done for you, or do it yourself</h2>
                 <ul className="mt-4 grid gap-3 sm:grid-cols-2">
-                  {FREE_FEATURES.map(feature => (
+                  {AGENCY_FEATURES.map(feature => (
                     <li
                       key={feature}
                       className="flex items-start gap-3 text-sm leading-6"
@@ -173,8 +162,9 @@ export default function TradeLandingPage({
                   ))}
                 </ul>
                 <p className="mt-4 text-sm leading-6 text-muted-foreground">
-                  After the free posts, Starter is {PLANS.starter.priceLabel} or
-                  Pro is {PLANS.pro.priceLabel}.
+                  Prefer to do it yourself? DIY starts with 5 free posts a
+                  month, no card, then Starter NZ$35/mo (US$19/mo) or Pro
+                  NZ$54/mo (US$29/mo).
                 </p>
                 <a
                   href={primaryCta}
@@ -185,7 +175,7 @@ export default function TradeLandingPage({
                     size="lg"
                     className="gap-2 px-7 py-6 text-base font-bold"
                   >
-                    {isAuthenticated ? "Go to dashboard" : "Start free"}{" "}
+                    {ctaLabel}{" "}
                     <ArrowRight className="h-5 w-5" />
                   </Button>
                 </a>
@@ -354,7 +344,7 @@ export default function TradeLandingPage({
                   variant="secondary"
                   className="gap-2 px-8 py-6 text-base font-bold"
                 >
-                  {isAuthenticated ? "Go to dashboard" : "Start free"}{" "}
+                  {ctaLabel}{" "}
                   <ArrowRight className="h-5 w-5" />
                 </Button>
               </a>

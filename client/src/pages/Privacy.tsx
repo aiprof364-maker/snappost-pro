@@ -119,50 +119,36 @@ export default function Privacy() {
             </p>
             <ul className="list-disc list-inside space-y-2 text-foreground/90">
               <li>
-                <strong>Personal Data:</strong> Personally identifiable
-                information, such as your name, shipping address, email address,
-                and telephone number, and demographic information, such as your
-                age, gender, hometown, and interests, that you voluntarily give
-                to us when you register with the Site or when you choose to
-                participate in various activities related to the Site.
+                <strong>Account and contact data:</strong> Your name, business
+                name, town, trade, email address, and mobile number if you
+                give them to us when you register, send a free sample photo,
+                or contact us.
               </li>
               <li>
                 <strong>Photos and logos:</strong> If you create a free branded
-                preview, we process the photo and logo you upload to create that
-                preview. An unclaimed preview is stored for up to 24 hours, then
-                deleted. If you open the secure access link, the preview is
-                saved to your account as a draft.
+                preview or send a free sample photo, we process the photo and
+                logo you upload to create that post. An unclaimed preview is
+                stored for up to 24 hours, then deleted. If you open the secure
+                access link, the preview is saved to your account as a draft.
               </li>
               <li>
-                <strong>Financial Data:</strong> Financial information, such as
-                data related to your payment method (e.g., valid credit card
-                number, card brand, expiration date) that we may collect when
-                you purchase, order, return, exchange, or request information
-                about our services from the Site.
+                <strong>Payment data:</strong> Payments are processed by
+                Stripe. We do not store your full card number. We keep billing
+                records such as plan, amount, and payment status.
               </li>
               <li>
-                <strong>Data From Social Networks:</strong> User information
-                from social networks, including your name, your social network
-                username, location, gender, birth date, email address, profile
-                picture, and public data for contacts, if you connect your
-                account to such social networks.
+                <strong>Facebook and Instagram data:</strong> Only the Page
+                name and ID, the Instagram username and ID linked to that
+                Page, and the posts we publish for you, as described in the
+                Facebook and Instagram data section below. We do not collect
+                your location, gender, birth date, contacts, messages,
+                comments, or followers from Facebook or Instagram.
               </li>
               <li>
-                <strong>Mobile Device Data:</strong> Device information, such as
-                your mobile device ID, model, and manufacturer, and information
-                about the location of your device, if you access the Site from a
-                mobile device.
-              </li>
-              <li>
-                <strong>Third-Party Data:</strong> Information from third
-                parties, such as personal information or network friends, if you
-                connect your account to the third party and grant the Site
-                permission to access this information.
-              </li>
-              <li>
-                <strong>Data From Contests, Giveaways, and Surveys:</strong>{" "}
-                Personal and preference information you may provide when
-                entering contests or giveaways and/or responding to surveys.
+                <strong>Technical and analytics data:</strong> Aggregate
+                visitor totals, page views, and on-site actions measured by
+                Google Analytics, and optional Meta Pixel data if you allow
+                advertising cookies, as described above.
               </li>
             </ul>
           </section>
@@ -183,26 +169,16 @@ export default function Privacy() {
                 opened secure access links, to improve the sign-up experience.
               </li>
               <li>
-                Email you regarding your account or order, including order
-                confirmations and updates.
+                Make, send for approval, and publish the posts you ask us to
+                prepare.
               </li>
-              <li>
-                Fulfill and send out your orders, and send you related
-                information.
-              </li>
-              <li>Generate a personal profile about you.</li>
+              <li>Email you about your account, posts, and billing.</li>
               <li>Increase the efficiency and operation of the Site.</li>
               <li>
                 Monitor and analyze usage and trends to improve your experience
                 with the Site.
               </li>
-              <li>
-                Notify you of updates to the Site or promotional information
-                relating to our services.
-              </li>
-              <li>
-                Offer new products, services, and/or recommendations to you.
-              </li>
+              <li>Notify you of updates to the service.</li>
             </ul>
           </section>
 

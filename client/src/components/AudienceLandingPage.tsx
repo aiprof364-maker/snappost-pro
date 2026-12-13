@@ -97,8 +97,9 @@ export default function AudienceLandingPage({
                 </a>
               </div>
               <p className="mt-3 text-sm font-medium text-muted-foreground">
-                {FREE_OFFER_LABEL}. No card required. See the post first, then
-                sign up to save it.
+                {page.id === "salons"
+                  ? "Send one client photo you have permission to use. We make your first branded post free, no card and no account. Nothing is published without your approval."
+                  : `${FREE_OFFER_LABEL}. No card required. See the post first, then sign up to save it.`}
               </p>
             </div>
             {proof ? (
@@ -198,18 +199,22 @@ export default function AudienceLandingPage({
           <div className="container max-w-3xl">
             <div className="rounded-3xl border border-primary/20 bg-primary/5 p-6 sm:p-8">
               <h2 className="font-display text-3xl font-bold">
-                {FREE_OFFER_LABEL}
+                Done for you, or do it yourself
               </h2>
               <p className="mt-3 text-base leading-7 text-muted-foreground">
-                No card required. Free images include a small Made with SnapPost
-                mark. Make the preview before you sign up.
+                Facebook done for you is NZ$99/mo (US$59/mo) for 8 posts a
+                month. Facebook plus Instagram is NZ$149/mo (US$89/mo) for 12
+                posts a month, with Instagram publishing added when Meta
+                approves it. Month to month, cancel any time. Prefer to do it
+                yourself? DIY starts with 5 free posts a month, no card, then
+                Starter NZ$35/mo (US$19/mo) or Pro NZ$54/mo (US$29/mo).
               </p>
               <ul className="mt-5 grid gap-3 sm:grid-cols-2">
                 {[
-                  FREE_OFFER_LABEL,
-                  "No card required",
-                  "Caption you can review and edit",
-                  "Logo optional",
+                  "First post made free, no card",
+                  "NZ$99/mo Facebook, 8 posts",
+                  "NZ$149/mo Facebook plus Instagram, 12 posts",
+                  "You approve every post",
                 ].map(item => (
                   <li key={item} className="flex items-start gap-3 text-sm">
                     <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" />

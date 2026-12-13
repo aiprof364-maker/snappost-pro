@@ -107,9 +107,9 @@ export const paintersPage: AudienceLandingPage = {
         "No. Make the preview from a photo first. Connect a Facebook Page, or follow the steps to create one, when you decide to publish.",
     },
     {
-      question: "Can I change the caption before it goes on my Page?",
+      question: "Do I approve posts before they go on my Page?",
       answer:
-        "Yes. Every caption is a draft. Nothing is published until you choose a Facebook Page and post it yourself.",
+        "Yes. You see every finished post first and approve with one tap, ask for a wording change, or hold it. Nothing is published without your approval, and we only use client photos you have permission to share. Your photos stay yours, and we never invent testimonials or customer claims.",
     },
     {
       question: "Does the free plan require a card?",
@@ -117,40 +117,42 @@ export const paintersPage: AudienceLandingPage = {
     },
   ],
   closingHeading: "Post the paint job you finished today.",
-  closingBody: `See the branded post before you enter an email. Then sign up for ${FREE_OFFER_LABEL}. No card required.`,
+  closingBody:
+    "Get my first post made free — no card, no account, send one photo. Then choose done-for-you posting from NZ$99/mo or US$59/mo, or do it yourself with 5 free posts a month.",
 };
 
 export const salonsPage: AudienceLandingPage = {
   id: "salons",
   path: "/salons",
   label: "Hair salons",
-  title: "Hair Salon Facebook Posts | SnapPost Pro",
-  description: `US hair salons can turn a color, cut, or shop photo into a branded Facebook post. Review the caption first. ${FREE_OFFER_LABEL}. No card required.`,
-  h1: "Turn salon photos into professional social posts",
-  eyebrow: "For hair salons in the United States",
+  title: "Done-For-You Facebook Posts for Hair Salons | SnapPost Pro",
+  description:
+    "Send us your best hair photos. We write the caption, add your branding, and publish to your Facebook. First post made free, no card. Done-for-you from NZ$99/mo or US$59/mo.",
+  h1: "Your client photos can fill your chair. We post them for you.",
+  eyebrow: "Done-for-you posting for hair salons — first post free",
   intro:
-    "A finished color, a fresh cut, or a photo of the shop is already the post. SnapPost Pro adds your logo if you have one, and writes a caption you can edit before it goes on your Facebook Page.",
+    "Send us your best hair photos. We write the caption, add your branding, and publish to your Facebook — you approve with one tap. Your page stays current while you are with clients, with fresh work every week and the colour, service, and town named.",
   stepsHeading: "How it works",
   steps: [
     {
-      title: "Upload the photo you can share",
+      title: "Send the photo you can share",
       description:
-        "Use a color, a cut, or the shop itself. Post only photos you have permission to share.",
+        "Use a colour, a cut, or the shop itself. Send only client photos you have permission to share.",
     },
     {
-      title: "Add your logo if you have one",
+      title: "We write and brand it",
       description:
-        "The logo is optional. The draft is ready with or without your name on the photo.",
+        "We write the caption and add your salon name and logo if you have one.",
     },
     {
-      title: "Review the caption, then sign up",
+      title: "Approve with one tap, we publish",
       description:
-        "Change the service, the city, or the booking line. Sign up to save the post on a free account.",
+        "You see every finished post first. Approve it and we publish to your Facebook, 8 or 12 posts a month depending on your plan.",
     },
   ],
   exampleHeading: "Example posts for a hair salon",
   exampleIntro:
-    "These captions are examples of what you would review and edit. They are not posts from clients, and they are not reviews. The photo is a sample of the logo spot SnapPost Pro adds. It is not a client's salon.",
+    "These captions are examples of what we would write for your approval. They are not posts from clients, and they are not reviews. The photo is a sample of the logo spot we add. It is not a client's salon.",
   examples: [
     {
       title: "Color",
@@ -182,8 +184,9 @@ export const salonsPage: AudienceLandingPage = {
   proofHashtags: "#HairSalon #SalonOwner #BookYourAppointment",
   faqs: [
     {
-      question: "How many free posts does a hair salon get?",
-      answer: PRICING_ANSWER,
+      question: "How much does done-for-you posting cost?",
+      answer:
+        "Facebook only is NZ$99/mo (US$59/mo) for 8 finished posts a month. Facebook plus Instagram is NZ$149/mo (US$89/mo) for 12 posts a month; Instagram publishing is added when Meta approves it, and until then we publish to Facebook and prepare the Instagram version for you. Prices are shown in NZ dollars in New Zealand and US dollars in the USA, and you can choose your currency on the pricing page. Month to month, cancel any time before the next month starts. Prefer to do it yourself? The DIY plans start with 5 free posts a month, no card.",
     },
     {
       question: "Do I need a Facebook Page before I can try it?",
@@ -200,7 +203,7 @@ export const salonsPage: AudienceLandingPage = {
       answer: `No. ${FREE_OFFER_LABEL}. No card required. Free images include a small Made with SnapPost mark.`,
     },
   ],
-  closingHeading: "Post the look you finished today.",
+  closingHeading: "Want one made from your photo?",
   closingBody: `See the branded post before you enter an email. Then sign up for ${FREE_OFFER_LABEL}. No card required.`,
 };
 

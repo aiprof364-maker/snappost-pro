@@ -1361,6 +1361,7 @@ export const appRouter = router({
       .input(
         z.object({
           plan: z.enum(["starter", "pro"]),
+          currency: z.enum(["usd", "nzd"]).optional(),
           origin: z.string().url(),
           promotionCode: z.string().trim().max(100).optional(),
         })
@@ -1439,9 +1440,9 @@ export const appRouter = router({
             );
           }
         }
-        const currency = checkoutCurrencyForCountry(
-          countryCodeFromHeaders(ctx.req.headers)
-        );
+        const currency =
+          input.currency ??
+          checkoutCurrencyForCountry(countryCodeFromHeaders(ctx.req.headers));
         const sessionParams = {
           mode: "subscription" as const,
           line_items: [{ price: priceId, quantity: 1 }],

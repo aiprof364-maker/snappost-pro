@@ -41,3 +41,23 @@ export function countryCodeFromHeaders(
   if (code === "XX" || code === "T1") return null;
   return code;
 }
+
+/** Done-for-you agency tiers. Instagram publishing is added when Meta approves it. */
+export const AGENCY_PRICES = {
+  facebook: { nzd: 99, usd: 59, postsPerMonth: 8 },
+  facebookInstagram: { nzd: 149, usd: 89, postsPerMonth: 12 },
+} as const;
+
+export type AgencyTier = keyof typeof AGENCY_PRICES;
+
+export function agencyPriceLabel(tier: AgencyTier, currency: CheckoutCurrency) {
+  const price = AGENCY_PRICES[tier][currency];
+  return currency === "nzd" ? `NZ$${price}/mo` : `US$${price}/mo`;
+}
+
+/** A visitor's saved currency choice wins over the geo default. */
+export function parseCheckoutCurrency(
+  value: string | null | undefined
+): CheckoutCurrency | null {
+  return value === "nzd" || value === "usd" ? value : null;
+}

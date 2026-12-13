@@ -18,7 +18,10 @@ import {
   onboardingChecklist,
   trialClaims,
 } from "../drizzle/schema";
-import { determineTrialEligibility } from "./trialEligibility";
+import {
+  determineTrialEligibility,
+  subscriptionConsumedIntroductoryTrial,
+} from "./trialEligibility";
 import {
   createNewsletterSubscription,
   type NewsletterSubscriptionResult,
@@ -170,12 +173,17 @@ export async function getTrialEligibility(input: {
   userId: number;
   email?: string | null;
   facebookPageId?: string | null;
+  /** Kept for callers. A customer id does not consume the introductory trial. */
   stripeCustomerId?: string | null;
+  subscriptionStatus?: string | null;
 }) {
+  const hasStripeBillingHistory = subscriptionConsumedIntroductoryTrial(
+    input.subscriptionStatus,
+  );
   const db = await getDb();
   if (!db || !input.email) {
     return determineTrialEligibility({
-      hasStripeBillingHistory: Boolean(input.stripeCustomerId),
+      hasStripeBillingHistory,
       hasEmailClaim: false,
       hasFacebookPageClaim: false,
     });
@@ -192,7 +200,7 @@ export async function getTrialEligibility(input: {
     .where(or(...conditions));
 
   return determineTrialEligibility({
-    hasStripeBillingHistory: Boolean(input.stripeCustomerId),
+    hasStripeBillingHistory,
     hasEmailClaim: claims.some(claim => claim.emailHash === emailHash),
     hasFacebookPageClaim: Boolean(
       input.facebookPageId &&

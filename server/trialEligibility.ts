@@ -10,10 +10,39 @@ export type TrialEligibility = {
   blocker?: TrialBlocker;
 };
 
+const TRIAL_CONSUMED_STATUSES = new Set([
+  "trialing",
+  "active",
+  "past_due",
+  "unpaid",
+  "canceled",
+  "paused",
+]);
+
 /**
- * A customer can receive one introductory trial only. A completed Stripe
- * checkout, prior email claim, or reused business Page ends eligibility.
- * A connected Facebook Page is not required to start that trial.
+ * A Stripe customer id alone is not a trial. Checkout creates that customer
+ * before payment, and a referral credit can create one with no subscription.
+ * Eligibility ends only after a subscription has actually started, or after
+ * that subscription is past due, unpaid, paused, or canceled.
+ */
+export function subscriptionConsumedIntroductoryTrial(
+  status: string | null | undefined,
+) {
+  return TRIAL_CONSUMED_STATUSES.has((status ?? "").trim().toLowerCase());
+}
+
+/** Persist the one trial only when Stripe reports a live trial or a paid plan. */
+export function checkoutStartedTrialOrPaidPlan(
+  status: string | null | undefined,
+) {
+  const normalized = (status ?? "").trim().toLowerCase();
+  return normalized === "trialing" || normalized === "active";
+}
+
+/**
+ * A customer can receive one introductory trial only. A started trial or paid
+ * subscription, a prior email claim, or a reused business Page ends eligibility.
+ * An abandoned, expired, or incomplete checkout does not.
  */
 export function determineTrialEligibility(input: {
   hasStripeBillingHistory: boolean;

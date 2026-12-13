@@ -749,6 +749,7 @@ export const appRouter = router({
         email: user?.email,
         facebookPageId: integration?.pageId,
         stripeCustomerId: user?.stripeCustomerId,
+        subscriptionStatus: user?.subscriptionStatus,
       });
       const used = access.used;
       const limit = access.limit;
@@ -1401,6 +1402,7 @@ export const appRouter = router({
           email: user?.email,
           facebookPageId: integration?.pageId,
           stripeCustomerId: user?.stripeCustomerId,
+          subscriptionStatus: user?.subscriptionStatus,
         });
         const trialBlock = getTrialCheckoutBlock({
           trialEligible: trial.eligible,

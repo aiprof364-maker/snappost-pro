@@ -78,14 +78,14 @@ export function freePostsEmailSchedule(exhaustedAt: Date) {
 
 /**
  * Stop the sequence once this account has started a trial or a paid plan,
- * including after that subscription is canceled.
+ * including after that subscription is canceled. A Stripe customer id from an
+ * abandoned checkout does not count.
  */
 export function shouldSkipFreePostsEmail(input: {
   plan: string | null;
   subscriptionStatus: string | null;
   stripeCustomerId?: string | null;
 }): boolean {
-  if (input.stripeCustomerId) return true;
   if (input.plan === "starter" || input.plan === "pro") return true;
   const status = (input.subscriptionStatus ?? "none").toLowerCase();
   return STARTED_SUBSCRIPTION_STATUSES.has(status);

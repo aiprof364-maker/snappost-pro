@@ -5,6 +5,7 @@ import { getLoginUrl } from "@/const";
 import { trpc } from "@/lib/trpc";
 import { PLANS, type PlanId } from "@shared/const";
 import { NZD_PLAN_PRICES } from "@shared/pricingCurrency";
+import { pricingTrialLine } from "@shared/upgradeOffer";
 import { Check, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -88,8 +89,11 @@ export default function PricingCards() {
           ["active", "trialing"].includes(
             account.data?.subscriptionStatus ?? ""
           );
-        const trialEligible =
-          !isAuthenticated || account.data?.trialEligible === true;
+        const trialLine = pricingTrialLine({
+          isAuthenticated,
+          accountLoaded: account.isFetched && !account.isLoading,
+          trialEligible: account.data?.trialEligible,
+        });
         return (
           <div
             key={id}
@@ -115,9 +119,7 @@ export default function PricingCards() {
               {plan.postsPerMonth}
             </p>
             <p className="mt-2 text-sm font-medium text-primary">
-              {trialEligible
-                ? "Includes one 7-day trial for first-time customers."
-                : "Your introductory trial has already been used."}
+              {trialLine}
             </p>
             <ul className="mt-6 flex-1 space-y-3">
               {plan.features.map(f => (

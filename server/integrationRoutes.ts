@@ -12,6 +12,7 @@ import {
   updateUserSubscription,
   upsertIntegration,
 } from "./db";
+import { checkoutStartedTrialOrPaidPlan } from "./trialEligibility";
 import { entitlementFromSubscription, getStripe } from "./stripe";
 import { getSessionUser } from "./auth";
 import { queueAccountEmail } from "./accountEmailAutomation";
@@ -141,7 +142,10 @@ export function registerIntegrationRoutes(app: Express) {
                   .where(eq(users.id, userId))
                   .limit(1);
                 const user = rows[0];
-                if (user && user.email && session.metadata?.trialEligible === "true") {
+                if (
+                  user?.email &&
+                  checkoutStartedTrialOrPaidPlan(stripeSubscription?.status)
+                ) {
                   const pageId =
                     typeof session.metadata?.facebookPageId === "string"
                       ? session.metadata.facebookPageId.trim()
@@ -237,6 +241,19 @@ export function registerIntegrationRoutes(app: Express) {
                 await updateUserSubscription(rows[0].id, {
                   ...entitlement,
                 });
+                if (rows[0].email && checkoutStartedTrialOrPaidPlan(sub.status)) {
+                  try {
+                    await recordTrialClaim({
+                      userId: rows[0].id,
+                      email: rows[0].email,
+                      stripeCustomerId: customerId,
+                      stripeSubscriptionId:
+                        typeof sub.id === "string" ? sub.id : null,
+                    });
+                  } catch {
+                    console.error("[Stripe] trial claim could not be recorded");
+                  }
+                }
               }
             }
             break;

@@ -27,6 +27,7 @@ export function usePlanCheckout() {
     });
     checkout.mutate({
       plan,
+      currency,
       origin: window.location.origin,
       ...(promotionCode ? { promotionCode } : {}),
     });

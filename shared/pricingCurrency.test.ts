@@ -5,8 +5,10 @@ import {
   NZD_PLAN_PRICES,
   checkoutCurrencyForCountry,
   countryCodeFromHeaders,
+  agencyPriceLabel,
   nzdPriceLabel,
   nzdUnitAmount,
+  parseCheckoutCurrency,
 } from "./pricingCurrency";
 
 describe("NZD pricing", () => {
@@ -30,5 +32,19 @@ describe("NZD pricing", () => {
     expect(countryCodeFromHeaders({ "cf-ipcountry": "NZ" })).toBe("NZ");
     expect(countryCodeFromHeaders({ "cf-ipcountry": "xx" })).toBeNull();
     expect(countryCodeFromHeaders({})).toBeNull();
+  });
+
+  it("prices the done-for-you agency tiers in NZD and USD", () => {
+    expect(agencyPriceLabel("facebook", "nzd")).toBe("NZ$99/mo");
+    expect(agencyPriceLabel("facebook", "usd")).toBe("US$59/mo");
+    expect(agencyPriceLabel("facebookInstagram", "nzd")).toBe("NZ$149/mo");
+    expect(agencyPriceLabel("facebookInstagram", "usd")).toBe("US$89/mo");
+  });
+
+  it("accepts only a saved nzd or usd currency choice", () => {
+    expect(parseCheckoutCurrency("nzd")).toBe("nzd");
+    expect(parseCheckoutCurrency("usd")).toBe("usd");
+    expect(parseCheckoutCurrency("eur")).toBeNull();
+    expect(parseCheckoutCurrency(null)).toBeNull();
   });
 });

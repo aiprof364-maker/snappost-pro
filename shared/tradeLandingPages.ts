@@ -63,16 +63,16 @@ function page(
 }
 
 export const contractorsPage = page("contractors", {
-  title: "Facebook Post Ideas for Contractors | SnapPost Pro",
+  title: "Done-For-You Facebook Posts for Contractors | SnapPost Pro",
   description:
-    "Facebook post ideas for contractors, made from finished-job photos. Add your logo, review the caption, and start with 5 free posts a month. No card required.",
-  h1: "Facebook post ideas for contractors",
-  eyebrow: "For contractors — no Page or logo needed to start",
+    "Send job photos. We write, brand and publish them to your Facebook. First post free, no card. Done-for-you from NZ$99/mo or US$59/mo.",
+  h1: "Your job photos can win you work. We post them for you.",
+  eyebrow: "Done-for-you posting for contractors — first post free",
   intro:
-    "You already take the photo when the job is done. SnapPost Pro turns a finished deck, kitchen, roof, or repair into a Facebook post with your logo, if you have one, and a caption you can edit before it goes on your Page.",
-  exampleHeading: "Posts you can make from the job you just finished",
+    "Send us photos of finished jobs. We write the caption, add your branding, and publish to your Facebook — you approve with one tap. No apps to learn, no hour on your phone after a day on the tools. Look active and trustworthy when a referral checks your page, with proof of real work and the town and job named.",
+  exampleHeading: "Posts we can make from the job you just finished",
   exampleIntro:
-    "Use a photo you took on the job. These captions are examples of what you would review and edit. They are not posts from real customers.",
+    "Send a photo you took on the job. These captions are examples of what we would write for your approval. They are not posts from real customers.",
   examples: [
     {
       title: "Finished deck or porch",
@@ -99,52 +99,53 @@ export const contractorsPage = page("contractors", {
       hashtags: "#RoofRepair #Siding #HomeRepair",
     },
   ],
-  stepsHeading: "From completed job to Facebook post",
+  stepsHeading: "Send the photo. We do the posting.",
   steps: [
     {
-      title: "Upload a finished-job photo",
+      title: "Send a finished-job photo",
       description:
-        "Use a real photo of work you want on your Facebook Page. One clear shot of the finished job is enough.",
+        "One clear shot of the finished job is enough. Tell us the job and the town, and we take it from there.",
     },
     {
-      title: "Add your logo if you have one",
+      title: "We write and brand it",
       description:
-        "Optional. The post draft is ready with or without a logo on the photo.",
+        "We write the caption and add your business name and logo if you have one.",
     },
     {
-      title: "Review the caption",
+      title: "Approve with one tap",
       description:
-        "SnapPost Pro writes a caption from the photo. Change the town, the scope, or the call to action before you publish.",
+        "You see every finished post first. Approve it, ask for a wording change, or hold it. Nothing is published without your approval.",
     },
     {
-      title: "Connect or create a Facebook Page",
+      title: "We publish for you",
       description:
-        "Choose the Page when the post is ready. No Page yet? We show you how to create one.",
+        "Approved posts go on your Facebook Page on a steady rhythm, 8 or 12 a month depending on your plan.",
     },
   ],
   faqs: [
     {
-      question: "What are good Facebook post ideas for contractors?",
+      question: "What do you post for contractors?",
       answer:
-        "Post the job you just finished: a deck, kitchen, roof, bathroom, paint job, or repair. One clear photo, your logo if you have it, and a short note about the work are enough. You do not need a separate photo shoot.",
+        "The job you just finished: a deck, kitchen, roof, bathroom, paint job, or repair. Send one clear photo plus the job and town. We write the caption, add your branding, and publish it after you approve. You do not need a separate photo shoot.",
     },
     {
       question: "Do contractors need a Facebook Page or logo to start?",
       answer: PAGE_LATER,
     },
     {
-      question: "How much does SnapPost Pro cost for a contractor?",
-      answer: PRICING_ANSWER,
+      question: "How much does done-for-you posting cost?",
+      answer:
+        "Facebook only is NZ$99/mo (US$59/mo) for 8 finished posts a month. Facebook plus Instagram is NZ$149/mo (US$89/mo) for 12 posts a month; Instagram publishing is added when Meta approves it, and until then we publish to Facebook and prepare the Instagram version for you. Prices are shown in NZ dollars in New Zealand and US dollars in the USA, and you can choose your currency on the pricing page. Month to month, cancel any time before the next month starts. Prefer to do it yourself? DIY starts with 5 free posts a month, no card, then Starter $19/mo (NZ$35/mo) and Pro $29/mo (NZ$54/mo).",
     },
     {
-      question: "Can I edit the caption before it goes on my Page?",
+      question: "Do I approve posts before they go on my Page?",
       answer:
-        "Yes. Every caption is a draft. Nothing is published until you choose a Facebook Page and post it yourself.",
+        "Yes. You see every finished post first and approve with one tap, ask for a wording change, or hold it. Nothing is published without your approval. Your photos stay yours, and we never invent reviews or customer claims.",
     },
   ],
-  closingHeading: "Post the job you finished today.",
+  closingHeading: "Want one made from your photo?",
   closingBody:
-    "See the branded post before you enter an email. Then sign up for 5 free posts a month. No card required.",
+    "Get my first post made free — no card, no account, send one photo. Then choose done-for-you posting from NZ$99/mo or US$59/mo, or do it yourself with 5 free posts a month.",
 });
 
 export const landscapersPage = page("landscapers", {

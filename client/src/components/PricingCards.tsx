@@ -4,7 +4,12 @@ import { usePlanCheckout } from "@/hooks/usePlanCheckout";
 import { getLoginUrl } from "@/const";
 import { trpc } from "@/lib/trpc";
 import { PLANS, type PlanId } from "@shared/const";
-import { NZD_PLAN_PRICES } from "@shared/pricingCurrency";
+import {
+  NZD_PLAN_PRICES,
+  parseCheckoutCurrency,
+  type CheckoutCurrency,
+} from "@shared/pricingCurrency";
+import { useState } from "react";
 import { pricingTrialLine } from "@shared/upgradeOffer";
 import { Check, Loader2 } from "lucide-react";
 import { toast } from "sonner";
@@ -18,7 +23,21 @@ export default function PricingCards() {
   const visitorPricing = trpc.billing.visitorPricing.useQuery(undefined, {
     staleTime: 60_000,
   });
-  const nzd = visitorPricing.data?.currency === "nzd";
+  const [chosenCurrency, setChosenCurrency] =
+    useState<CheckoutCurrency | null>(() =>
+      typeof window === "undefined"
+        ? null
+        : parseCheckoutCurrency(
+            window.localStorage.getItem("snappost-currency")
+          )
+    );
+  const currency: CheckoutCurrency =
+    chosenCurrency ?? visitorPricing.data?.currency ?? "usd";
+  const nzd = currency === "nzd";
+  const chooseCurrency = (next: CheckoutCurrency) => {
+    setChosenCurrency(next);
+    window.localStorage.setItem("snappost-currency", next);
+  };
   const portal = trpc.billing.portal.useMutation({
     onSuccess: data => data.url && (window.location.href = data.url),
     onError: err => toast.error(err.message),
@@ -36,14 +55,30 @@ export default function PricingCards() {
       portal.mutate({ origin: window.location.origin });
       return;
     }
-    startCheckout(plan, nzd ? "nzd" : "usd");
+    startCheckout(plan, currency);
   };
 
   const order: PlanId[] = ["starter", "pro"];
   const freeHref = isAuthenticated ? "/dashboard" : "/login?next=/dashboard";
 
   return (
-    <div className="mx-auto grid max-w-5xl gap-6 md:grid-cols-3">
+    <>
+      <div className="mx-auto mb-6 flex max-w-5xl items-center justify-end gap-2">
+        <span className="text-sm text-muted-foreground">Currency</span>
+        {(["nzd", "usd"] as const).map(option => (
+          <Button
+            key={option}
+            type="button"
+            size="sm"
+            variant={currency === option ? "default" : "outline"}
+            aria-pressed={currency === option}
+            onClick={() => chooseCurrency(option)}
+          >
+            {option === "nzd" ? "NZ$" : "US$"}
+          </Button>
+        ))}
+      </div>
+      <div className="mx-auto grid max-w-5xl gap-6 md:grid-cols-3">
       <div className="relative flex flex-col rounded-2xl border border-border bg-card p-8">
         <h3 className="font-display text-xl font-bold">Free forever</h3>
         <div className="mt-4 flex items-baseline gap-1">
@@ -150,6 +185,7 @@ export default function PricingCards() {
           </div>
         );
       })}
-    </div>
+      </div>
+    </>
   );
 }

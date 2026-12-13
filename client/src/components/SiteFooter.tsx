@@ -32,6 +32,15 @@ export default function SiteFooter() {
             <Link href="/privacy" className="hover:text-foreground">
               Privacy
             </Link>
+            <Link href="/terms" className="hover:text-foreground">
+              Terms
+            </Link>
+            <Link href="/data-deletion" className="hover:text-foreground">
+              Data deletion
+            </Link>
+            <Link href="/free-post" className="hover:text-foreground">
+              Free first post
+            </Link>
             <button
               type="button"
               className="hover:text-foreground"

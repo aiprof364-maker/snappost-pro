@@ -35,6 +35,9 @@ const PetGroomers = lazy(() => import("./pages/PetGroomers"));
 const Painters = lazy(() => import("./pages/Painters"));
 const Salons = lazy(() => import("./pages/Salons"));
 const FreePreview = lazy(() => import("./pages/FreePreview"));
+const FreePost = lazy(() => import("./pages/FreePost"));
+const Terms = lazy(() => import("./pages/Terms"));
+const DataDeletion = lazy(() => import("./pages/DataDeletion"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
 function PageFallback() {
@@ -76,7 +79,10 @@ function Router() {
         <Route path={"/admin/leads"} component={AdminLeads} />
         <Route path={"/contact"} component={Contact} />
         <Route path={"/changelog"} component={Changelog} />
+        <Route path={"/free-post"} component={FreePost} />
         <Route path={"/privacy"} component={Privacy} />
+        <Route path={"/terms"} component={Terms} />
+        <Route path={"/data-deletion"} component={DataDeletion} />
         <Route path={"/delete-account"} component={DeleteAccount} />
         <Route path={"/verify-email"} component={VerifyEmail} />
         <Route path={"/login"} component={Login} />

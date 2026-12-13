@@ -81,7 +81,9 @@ export default function TradeLandingPage({
   const { isAuthenticated } = useAuth();
   const primaryCta = isAuthenticated
     ? "/dashboard"
-    : tradePreviewHref(page.previewLanding);
+    : page.id === "contractors"
+      ? "/free-post"
+      : tradePreviewHref(page.previewLanding);
   useTradePageMetadata(page);
 
   const trackFreeStartClick = () => {
@@ -97,7 +99,9 @@ export default function TradeLandingPage({
 
   const ctaLabel = isAuthenticated
     ? "Go to dashboard"
-    : "Create my free post preview";
+    : page.id === "contractors"
+      ? "Get my first post made free"
+      : "Create my free post preview";
 
   return (
     <div className="flex min-h-screen flex-col bg-background text-foreground">

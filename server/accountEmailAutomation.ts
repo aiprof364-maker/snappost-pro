@@ -582,6 +582,7 @@ async function deliverOne(connection: PoolConnection, delivery: AccountDeliveryR
           email: delivery.email,
           facebookPageId: delivery.facebookPageId,
           stripeCustomerId: delivery.stripeCustomerId,
+          subscriptionStatus: delivery.subscriptionStatus,
         });
         trialEligible = trial.eligible;
       } catch {

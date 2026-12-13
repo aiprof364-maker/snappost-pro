@@ -50,7 +50,14 @@ describe("free-posts email sequence", () => {
         subscriptionStatus: "none",
         stripeCustomerId: "cus_123",
       }),
-    ).toBe(true);
+    ).toBe(false);
+    expect(
+      shouldSkipFreePostsEmail({
+        plan: "free",
+        subscriptionStatus: "incomplete_expired",
+        stripeCustomerId: "cus_abandoned",
+      }),
+    ).toBe(false);
     expect(shouldSkipFreePostsEmail({ plan: "starter", subscriptionStatus: "trialing" })).toBe(true);
     expect(shouldSkipFreePostsEmail({ plan: "pro", subscriptionStatus: "active" })).toBe(true);
     expect(shouldSkipFreePostsEmail({ plan: "free", subscriptionStatus: "canceled" })).toBe(true);

@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
   FIRST_TIME_TRIAL_DAYS,
+  checkoutStartedTrialOrPaidPlan,
   determineTrialEligibility,
   getCheckoutTrialData,
   getTrialCheckoutBlock,
+  subscriptionConsumedIntroductoryTrial,
 } from "./trialEligibility";
 
 describe("single-trial eligibility", () => {
@@ -18,6 +20,17 @@ describe("single-trial eligibility", () => {
     expect(getCheckoutTrialData(true)).toEqual({
       trial_period_days: FIRST_TIME_TRIAL_DAYS,
     });
+  });
+
+  it("does not treat an abandoned checkout or a bare Stripe customer as a used trial", () => {
+    for (const status of [null, undefined, "", "none", "incomplete", "incomplete_expired"]) {
+      expect(subscriptionConsumedIntroductoryTrial(status)).toBe(false);
+      expect(checkoutStartedTrialOrPaidPlan(status)).toBe(false);
+    }
+    expect(checkoutStartedTrialOrPaidPlan("trialing")).toBe(true);
+    expect(checkoutStartedTrialOrPaidPlan("active")).toBe(true);
+    expect(subscriptionConsumedIntroductoryTrial("canceled")).toBe(true);
+    expect(checkoutStartedTrialOrPaidPlan("canceled")).toBe(false);
   });
 
   it("withholds another trial after any prior completed billing relationship", () => {

@@ -693,9 +693,19 @@ async function recordWorkerRun(
   );
 }
 
+/**
+ * Owner alerts are addressed to the owner on purpose, so the internal-account
+ * suppression must never cancel them. Without this exemption every
+ * /free-post and contact-form lead alert was cancelled before sending,
+ * because the recipient is OWNER_EMAIL or a company-domain address.
+ */
+export function shouldCancelInternalDelivery(kind: string, internal: boolean) {
+  return internal && kind !== "contact-owner-alert";
+}
+
 async function cancelInternalRecipients(connection: PoolConnection) {
   const [rows] = await connection.execute<RowDataPacket[]>(
-    `SELECT d.id, d.recipientEmail, u.email, u.role, u.openId
+    `SELECT d.id, d.kind, d.recipientEmail, u.email, u.role, u.openId
      FROM account_email_delivery d
      LEFT JOIN users u ON u.id = d.userId
      WHERE d.status IN ('pending', 'retry')`
@@ -709,7 +719,7 @@ async function cancelInternalRecipients(connection: PoolConnection) {
           openId: String(row.openId ?? ""),
         })
       : isInternalOrTestEmail(email);
-    if (!internal) continue;
+    if (!shouldCancelInternalDelivery(String(row.kind ?? ""), internal)) continue;
     await connection.execute(
       "UPDATE account_email_delivery SET status = 'cancelled', nextAttemptAt = NULL, lastErrorClass = 'internal_account' WHERE id = ? AND status IN ('pending', 'retry')",
       [row.id]
@@ -741,6 +751,13 @@ export async function runAccountEmailAutomation(options: { now?: Date } = {}) {
       await suppressPendingOnboardingForFreePosts(connection);
       await suppressPreviewReminders(connection);
       await cancelInternalRecipients(connection);
+      // Recover owner alerts cancelled by the old internal-account rule so
+      // leads already submitted still reach the owner. Sent alerts move to
+      // 'accepted'/'failed', so this cannot loop.
+      await connection.execute(
+        "UPDATE account_email_delivery SET status = 'pending', nextAttemptAt = ?, lastErrorClass = NULL WHERE kind = 'contact-owner-alert' AND status = 'cancelled' AND lastErrorClass = 'internal_account'",
+        [now]
+      );
       const onboardingQueued = await enqueueOnboarding(connection, now);
       const subscriptionQueued = await enqueueSubscriptionReminders(connection, now);
       const previewQueued = await enqueuePreviewReminders(connection, now);

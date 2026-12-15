@@ -67,6 +67,7 @@ import {
   useLocalMediaStorage,
 } from "../storage";
 import { registerShareTargetRoutes } from "../shareTargetRoutes";
+import { registerPawtraitRoutes } from "../pawtraitRoutes";
 import { registerTrackingRedirects } from "../trackingRedirects";
 
 function isPortAvailable(port: number): Promise<boolean> {
@@ -93,6 +94,7 @@ async function startServer() {
   const server = createServer(app);
   // Before the body parsers so a multipart share keeps its raw body.
   registerShareTargetRoutes(app);
+  registerPawtraitRoutes(app);
   // Configure body parser with larger size limit for file uploads
   app.use(express.json({ limit: "50mb" }));
   app.use(express.urlencoded({ limit: "50mb", extended: true }));

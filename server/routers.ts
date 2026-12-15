@@ -28,6 +28,7 @@ import {
 } from "@shared/previewCaption";
 import { parseBusinessPhone, parseBusinessWebsite } from "@shared/brandContact";
 import { parseBorderColor, presentBorderSettings } from "@shared/postBorder";
+import { freeSampleAttributionLines } from "@shared/freeSampleLead";
 import { previewTradeLabel } from "@shared/previewTrades";
 import { brandImage, fetchStorageBytes } from "./branding";
 import { PreviewLogoError, readPreviewLogo } from "./previewLogo";
@@ -1528,6 +1529,16 @@ export const appRouter = router({
           town: z.string().trim().min(1).max(120),
           trade: z.string().trim().min(1).max(120),
           contact: z.string().trim().min(3).max(320),
+          heardAbout: z.string().trim().max(120).optional(),
+          campaign: z
+            .object({
+              utm_source: z.string().max(80).optional(),
+              utm_medium: z.string().max(80).optional(),
+              utm_campaign: z.string().max(80).optional(),
+              utm_content: z.string().max(80).optional(),
+              utm_term: z.string().max(80).optional(),
+            })
+            .optional(),
           consent: z.literal(true),
           photo: z.string().min(1).max(12_000_000),
         })
@@ -1558,6 +1569,7 @@ export const appRouter = router({
             `Town: ${input.town}`,
             `Trade: ${input.trade}`,
             `Contact: ${input.contact}`,
+            ...freeSampleAttributionLines(input),
             `Photo: ${photoUrl}`,
             "Consent: photo is their own work or they have permission; may use to make free post and contact them.",
           ].join("\n"),

@@ -248,12 +248,7 @@ footer{border-top:1px solid var(--line);padding:34px 0 calc(44px + max(env(safe-
       <p class="lead">Four quick choices, all pictures you can see before you tap. We&rsquo;ll email your real painted preview within 24 hours — no payment, no card, no catch.</p>
     </div>
 
-    <form class="request-card" id="request-form" action="https://formsubmit.co/aiprof364@gmail.com" method="POST" enctype="multipart/form-data" novalidate>
-      <input type="hidden" name="_subject" value="Pawtrait free preview request">
-      <input type="hidden" name="_template" value="table">
-      <input type="hidden" name="_captcha" value="false">
-      <input type="hidden" name="_next" id="next-field" value="">
-      <input type="hidden" name="_replyto" id="replyto-field" value="">
+    <form class="request-card" id="request-form" action="/api/pawtrait-request" method="POST" enctype="multipart/form-data" novalidate>
       <input type="hidden" name="style" id="style-field-value" value="Royal">
       <input type="hidden" name="background" id="scene-field-value" value="Palace Hall">
       <ol class="steps" id="steps" aria-label="Progress">
@@ -659,7 +654,7 @@ footer{border-top:1px solid var(--line);padding:34px 0 calc(44px + max(env(safe-
     });
   });
 
-  /* submit the free-preview request (real capture via FormSubmit).
+  /* submit the free-preview request (real capture via our own endpoint).
      Tapping Send — or pressing Enter/Go in the email field — runs this. */
   function showError(msg, fieldId){
     var err = $("form-error"), field = $(fieldId);
@@ -711,45 +706,53 @@ footer{border-top:1px solid var(--line);padding:34px 0 calc(44px + max(env(safe-
   conf.scrollIntoView({behavior:"instant", block:"start"});
   }
 
-  /* Real capture: POST the multipart form (photo attached) to the studio
-     inbox via FormSubmit. Fetch keeps the buyer on this page for the
-     confirmation; if the browser blocks that, fall back to a normal form
-     POST that returns here with ?sent=1. */
+  /* Real capture: POST the multipart form (photo attached) to our own
+     /api/pawtrait-request endpoint. Confirmation shows only when the
+     server confirms the request was saved and emailed; any failure
+     shows a clear error so the buyer can retry — never a silent revert. */
   function sendRequest(email, name){
     var form = $("request-form"), btn = $("submit-btn");
-    $("replyto-field").value = email;
-    $("next-field").value = window.location.href.split(/[?#]/)[0] + "?sent=1";
     btn.disabled = true;
     btn.innerHTML = "Sending your photo…";
-    function fallback(){
+    function resetBtn(){
       btn.disabled = false;
       btn.innerHTML = '<span class="send-icon" aria-hidden="true">➤</span> Send — paint my free preview';
-      /* sample-photo requests have no file in the input; a normal POST
-         would arrive without a photo, so only fall back with a real file */
-      if (input.files && input.files[0]) { form.submit(); return; }
-      showError("Sending didn’t go through — please check your connection and tap Send again.", "email-field");
     }
-    function buildAndSend(){
+    function buildData(){
       var data = new FormData(form);
-      return fetch(form.action, { method:"POST", body:data, headers:{ "Accept":"application/json" } });
+      data.set("email", email);
+      data.set("pet_name", name);
+      return data;
     }
     var sending;
     if (input.files && input.files[0]) {
-      sending = buildAndSend();
+      sending = Promise.resolve(buildData());
     } else {
-      /* Mini sample: attach the sample image file itself */
       sending = fetch(state.photoSrc).then(function(r){ return r.blob(); }).then(function(blob){
-        var data = new FormData(form);
+        var data = buildData();
         data.set("attachment", blob, "mini-sample.webp");
-        return fetch(form.action, { method:"POST", body:data, headers:{ "Accept":"application/json" } });
+        return data;
       });
     }
-    sending.then(function(res){
-      if (!res.ok && res.type !== "opaque") throw new Error("send failed");
-      btn.disabled = false;
-      btn.innerHTML = '<span class="send-icon" aria-hidden="true">➤</span> Send — paint my free preview';
+    sending.then(function(data){
+      var ctrl = ("AbortController" in window) ? new AbortController() : null;
+      var timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, 60000) : null;
+      return fetch(form.action, { method:"POST", body:data, headers:{ "Accept":"application/json" }, signal: ctrl ? ctrl.signal : undefined })
+        .then(function(res){
+          if (timer) clearTimeout(timer);
+          return res.json().catch(function(){ return null; }).then(function(payload){
+            if (!res.ok || !payload || payload.ok !== true) {
+              throw new Error(payload && payload.error ? payload.error : "Sending didn’t go through — please check your connection and tap Send again.");
+            }
+          });
+        });
+    }).then(function(){
+      resetBtn();
       showConfirmation(email, name);
-    }).catch(fallback);
+    }).catch(function(err){
+      resetBtn();
+      showError(err && err.message ? err.message : "Sending didn’t go through — please check your connection and tap Send again.", "email-field");
+    });
   }
   $("again-btn").addEventListener("click", function(){
     $("confirmation").classList.remove("on");
@@ -757,11 +760,6 @@ footer{border-top:1px solid var(--line);padding:34px 0 calc(44px + max(env(safe-
   });
 
   renderChoices(); renderMetrics();
-  if (/[?&]sent=1\b/.test(window.location.search)) {
-    showConfirmation("your inbox", "Your pet");
-    $("confirm-title").textContent = "Your preview is being painted.";
-    $("confirm-body").textContent = "Thanks — your photo reached our studio. We’ll email your real painted preview within 24 hours, watermarked and free. You only pay US$29 to unlock the full-size portrait if you love it.";
-  }
 })();
 </script>
 </body>

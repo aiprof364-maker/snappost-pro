@@ -514,6 +514,40 @@ export async function sendPawtraitRequestNotification(input: {
   return acceptedEmailId(result);
 }
 
+export async function sendStudioRequestNotification(input: {
+  ownerEmail: string;
+  nicheLabel: string;
+  label: string;
+  style?: string;
+  notes?: string;
+  customerEmail: string;
+  photoUrl?: string;
+  photoBuffer: Buffer | null;
+  photoFilename?: string;
+  contactId: number;
+  unlockNote: string;
+}) {
+  const safeLabel = escapeHtml(input.label);
+  const safeEmail = escapeHtml(input.customerEmail);
+  const result = await getResendClient().emails.send({
+    from: ALERT_FROM,
+    to: input.ownerEmail,
+    replyTo: input.customerEmail,
+    subject: `Studio free preview request [${input.nicheLabel}]: ${safeLabel}${input.style ? ` (${escapeHtml(input.style)})` : ""}`,
+    html: `<div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto"><h2>AIprof Studio free preview request — ${escapeHtml(input.nicheLabel)}</h2><div style="background:#f5f5f5;padding:20px;border-radius:8px;margin:20px 0"><p><strong>Label:</strong> ${safeLabel}</p>${input.style ? `<p><strong>Style/theme:</strong> ${escapeHtml(input.style)}</p>` : ""}${input.notes ? `<p><strong>Notes/idea:</strong> ${escapeHtml(input.notes)}</p>` : ""}<p><strong>Customer email:</strong> <a href="mailto:${safeEmail}">${safeEmail}</a></p><p><strong>Photo:</strong> ${input.photoUrl ? `attached, and stored at <a href="${escapeHtml(input.photoUrl)}">${escapeHtml(input.photoUrl)}</a>` : "none supplied"}</p><p><strong>Contact ID:</strong> ${input.contactId}</p></div><p>${escapeHtml(input.unlockNote)}</p></div>`,
+    attachments:
+      input.photoBuffer && input.photoFilename
+        ? [
+            {
+              filename: input.photoFilename,
+              content: input.photoBuffer.toString("base64"),
+            },
+          ]
+        : undefined,
+  });
+  return acceptedEmailId(result);
+}
+
 export class NewsletterSendError extends Error {
   constructor(
     message: string,

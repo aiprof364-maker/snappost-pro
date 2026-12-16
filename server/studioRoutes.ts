@@ -5,7 +5,7 @@ import { storagePut, storageGetSignedUrl } from "./storage";
 
 /**
  * AIprof Studio free-preview capture for the /studio niche funnels
- * (/staging, /storybook, /product-photos, /tattoo, /colouring).
+ * (/staging, /storybook, /product-photos, /tattoo, /colouring, /prints).
  *
  * Generalises the proven /api/pawtrait-request pattern: Cloudinary
  * storagePut for the photo, the contacts table for persistence, and Resend
@@ -65,6 +65,13 @@ const NICHES: Record<string, NicheConfig> = {
     photoHint: "your photo",
     unlockNote:
       "Make the sample colouring page, then reply within 24 hours with the US$19 20-page bundle link.",
+  },
+  prints: {
+    label: "Photo Prints & Gifts",
+    photoRequired: true,
+    photoHint: "your phone photo",
+    unlockNote:
+      "Make the free digital proof (crop/size mockup for the chosen product; style field = product, notes = size/details), then reply within 24 hours with the matching prints payment link. Printing and shipping by our print partner after payment; confirm timing in the proof email.",
   },
 };
 

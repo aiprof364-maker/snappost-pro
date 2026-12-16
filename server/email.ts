@@ -489,6 +489,7 @@ export async function sendPawtraitRequestNotification(input: {
   ownerEmail: string;
   petName: string;
   style: string;
+  customIdea?: string;
   background?: string;
   customerEmail: string;
   photoUrl: string;
@@ -503,7 +504,7 @@ export async function sendPawtraitRequestNotification(input: {
     to: input.ownerEmail,
     replyTo: input.customerEmail,
     subject: `Pawtrait free preview request: ${safePet} (${escapeHtml(input.style)})`,
-    html: `<div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto"><h2>Pawtrait Studio free preview request</h2><div style="background:#f5f5f5;padding:20px;border-radius:8px;margin:20px 0"><p><strong>Pet:</strong> ${safePet}</p><p><strong>Style:</strong> ${escapeHtml(input.style)}</p>${input.background ? `<p><strong>Background:</strong> ${escapeHtml(input.background)}</p>` : ""}<p><strong>Customer email:</strong> <a href="mailto:${safeEmail}">${safeEmail}</a></p><p><strong>Photo:</strong> attached, and stored at <a href="${escapeHtml(input.photoUrl)}">${escapeHtml(input.photoUrl)}</a></p><p><strong>Contact ID:</strong> ${input.contactId}</p></div><p>Paint the preview, watermark it, and reply to the customer within 24 hours. Only charge US$29 if they love it.</p></div>`,
+    html: `<div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto"><h2>Pawtrait Studio free preview request</h2><div style="background:#f5f5f5;padding:20px;border-radius:8px;margin:20px 0"><p><strong>Pet:</strong> ${safePet}</p><p><strong>Style:</strong> ${escapeHtml(input.style)}</p>${input.customIdea ? `<p><strong>Custom idea:</strong> ${escapeHtml(input.customIdea)}</p>` : ""}${input.background ? `<p><strong>Background:</strong> ${escapeHtml(input.background)}</p>` : ""}<p><strong>Customer email:</strong> <a href="mailto:${safeEmail}">${safeEmail}</a></p><p><strong>Photo:</strong> attached, and stored at <a href="${escapeHtml(input.photoUrl)}">${escapeHtml(input.photoUrl)}</a></p><p><strong>Contact ID:</strong> ${input.contactId}</p></div><p>Paint the preview, watermark it, and reply to the customer within 24 hours. Only charge US$29 if they love it.</p></div>`,
     attachments: [
       {
         filename: input.photoFilename,

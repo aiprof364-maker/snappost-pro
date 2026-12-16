@@ -69,6 +69,35 @@ export default function SiteFooter() {
             ))}
           </ul>
         </nav>
+        <nav aria-label="Guides">
+          <p className="text-sm font-semibold text-foreground">Guides</p>
+          <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground">
+            <li>
+              <Link
+                href="/guides/what-to-post-on-facebook-after-every-job"
+                className="hover:text-foreground"
+              >
+                What to post on Facebook after every job
+              </Link>
+            </li>
+            <li>
+              <Link
+                href="/guides/facebook-post-ideas-for-painters"
+                className="hover:text-foreground"
+              >
+                Facebook post ideas for painters
+              </Link>
+            </li>
+            <li>
+              <Link
+                href="/guides/ai-pet-portrait-from-photo"
+                className="hover:text-foreground"
+              >
+                AI pet portrait from a photo
+              </Link>
+            </li>
+          </ul>
+        </nav>
         <div className="flex flex-wrap items-center gap-3">
           <a
             href="https://dang.ai"

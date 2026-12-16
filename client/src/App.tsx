@@ -36,6 +36,9 @@ const Painters = lazy(() => import("./pages/Painters"));
 const Salons = lazy(() => import("./pages/Salons"));
 const FreePreview = lazy(() => import("./pages/FreePreview"));
 const FreePost = lazy(() => import("./pages/FreePost"));
+const GuideWhatToPost = lazy(() => import("./pages/GuideWhatToPost"));
+const GuidePaintersPosts = lazy(() => import("./pages/GuidePaintersPosts"));
+const GuidePetPortrait = lazy(() => import("./pages/GuidePetPortrait"));
 const Terms = lazy(() => import("./pages/Terms"));
 const DataDeletion = lazy(() => import("./pages/DataDeletion"));
 const NotFound = lazy(() => import("./pages/NotFound"));
@@ -80,6 +83,18 @@ function Router() {
         <Route path={"/contact"} component={Contact} />
         <Route path={"/changelog"} component={Changelog} />
         <Route path={"/free-post"} component={FreePost} />
+        <Route
+          path={"/guides/what-to-post-on-facebook-after-every-job"}
+          component={GuideWhatToPost}
+        />
+        <Route
+          path={"/guides/facebook-post-ideas-for-painters"}
+          component={GuidePaintersPosts}
+        />
+        <Route
+          path={"/guides/ai-pet-portrait-from-photo"}
+          component={GuidePetPortrait}
+        />
         <Route path={"/privacy"} component={Privacy} />
         <Route path={"/terms"} component={Terms} />
         <Route path={"/data-deletion"} component={DataDeletion} />

@@ -93,7 +93,20 @@ export function registerPawtraitRoutes(app: Express) {
       const form = await webRequest.formData();
 
       const petName = field(form, "pet_name", 60) || "Your pet";
-      const style = field(form, "style", 60) || "Royal";
+      const rawStyle = field(form, "style", 60) || "Royal";
+      const customIdea = field(form, "custom_idea", 500);
+      // "Your own idea" card: the customer describes the portrait they want.
+      // Recorded as style "Custom idea" with the description kept alongside.
+      const isCustom = /^(your own idea|custom idea)$/i.test(rawStyle);
+      if (isCustom && !customIdea) {
+        fail(
+          res,
+          400,
+          "Please describe your idea in the box provided, then tap Send again."
+        );
+        return;
+      }
+      const style = isCustom ? "Custom idea" : rawStyle;
       const background = field(form, "background", 60);
       const email = field(form, "email", 320).toLowerCase();
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
@@ -139,6 +152,7 @@ export function registerPawtraitRoutes(app: Express) {
           "Pawtrait Studio free preview request",
           `Pet: ${petName}`,
           `Style: ${style}`,
+          customIdea ? `Custom idea: ${customIdea}` : null,
           background ? `Background: ${background}` : null,
           `Customer email: ${email}`,
           `Photo: ${photoUrl}`,
@@ -162,6 +176,7 @@ export function registerPawtraitRoutes(app: Express) {
         ownerEmail,
         petName,
         style,
+        customIdea: customIdea || undefined,
         background,
         customerEmail: email,
         photoUrl,

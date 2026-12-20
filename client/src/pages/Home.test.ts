@@ -21,6 +21,26 @@ describe("home landing proof copy", () => {
     );
   });
 
+  it("leads with the done-for-you premium marketing offers", () => {
+    expect(text).toContain("Done-for-you marketing for small businesses");
+    expect(text).toContain("We do your marketing for you");
+    expect(text).toContain("Posting — Facebook");
+    expect(text).toContain("NZ$99/mo (US$59/mo)");
+    expect(text).toContain("8 Facebook posts a month, done for you");
+    expect(text).toContain("Posting — Facebook + Instagram");
+    expect(text).toContain("NZ$149/mo (US$89/mo)");
+    expect(text).toContain("12 posts a month across Facebook and Instagram");
+    expect(text).toContain("Posting + Video");
+    expect(text).toContain("US$249/mo");
+    expect(text).toContain("4 Reels + 4 posts a month, done for you");
+    expect(text).toContain("Get my first post made free");
+  });
+
+  it("points to the YouTube channel for weekly marketing tips", () => {
+    expect(text).toContain("Weekly marketing tips for small businesses");
+    expect(text).toContain("https://www.youtube.com/@snappostpro");
+  });
+
   it("keeps the free-post offer as the call to action", () => {
     expect(source).toContain("Create my free post preview");
     expect(source).toContain("5 free posts a month. No card required.");

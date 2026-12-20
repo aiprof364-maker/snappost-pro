@@ -19,8 +19,55 @@ import {
 import { AUDIENCE_LANDING_NAV } from "@shared/audienceLandingPages";
 import { FREE_OFFER_LABEL } from "@shared/const";
 import { TRADE_LANDING_NAV } from "@shared/tradeLandingNav";
-import { Sparkles, ArrowRight, Check } from "lucide-react";
+import { Sparkles, ArrowRight, Check, Youtube } from "lucide-react";
 import { Link } from "wouter";
+
+const YOUTUBE_CHANNEL_URL = "https://www.youtube.com/@snappostpro";
+
+const PREMIUM_OFFERS: ReadonlyArray<{
+  name: string;
+  price: string;
+  cadence: string;
+  badge?: string;
+  features: readonly string[];
+  note?: string;
+}> = [
+  {
+    name: "Posting — Facebook",
+    price: "NZ$99/mo (US$59/mo)",
+    cadence: "8 Facebook posts a month, done for you",
+    features: [
+      "We write, brand and publish your posts",
+      "You approve every post before it goes out",
+      "First post made free from your photo",
+      "Month to month, cancel any time",
+    ],
+  },
+  {
+    name: "Posting — Facebook + Instagram",
+    price: "NZ$149/mo (US$89/mo)",
+    cadence: "12 posts a month across Facebook and Instagram",
+    features: [
+      "Everything in Posting — Facebook",
+      "Posts written for both platforms",
+      "You approve every post before it goes out",
+      "Month to month, cancel any time",
+    ],
+    note: "Instagram publishing is added when Meta approves our Instagram publishing permission.",
+  },
+  {
+    name: "Posting + Video",
+    price: "US$249/mo",
+    cadence: "4 Reels + 4 posts a month, done for you",
+    badge: "Founding pilot",
+    features: [
+      "Short Reels made from your photos of finished work",
+      "Captions written for you",
+      "You approve everything before it posts",
+      "Founding pilot pricing",
+    ],
+  },
+];
 
 const FREE_START_FEATURES = [
   "5 Facebook posts every month",
@@ -103,13 +150,14 @@ const FAQS = [
   },
   {
     q: "Which plan should I choose?",
-    a: "The free plan is 5 posts every month, with a small Made with SnapPost mark and no card. Starter ($19/mo) suits solo operators posting a few times a week. Pro ($29/mo) provides 300 posts/month for higher-volume posting. Paid plans have no SnapPost mark. Founding 100 is Pro free for 3 months, then the free plan unless you subscribe.",
+    a: "If you want your marketing done for you, the done-for-you plans at the top of this page cover posting, posting across Facebook and Instagram, and posting plus video. If you prefer to do it yourself, the free plan is 5 posts every month, with a small Made with SnapPost mark and no card. Starter ($19/mo) suits solo operators posting a few times a week. Pro ($29/mo) provides 300 posts/month for higher-volume posting. Paid plans have no SnapPost mark. Founding 100 is Pro free for 3 months, then the free plan unless you subscribe.",
   },
 ];
 
 export default function Home() {
   const { isAuthenticated } = useAuth();
   const primaryCta = isAuthenticated ? "/dashboard" : "/preview";
+  const serviceCta = isAuthenticated ? "/dashboard" : "/free-post";
   const [newsletterEmail, setNewsletterEmail] = useState("");
   const subscribe = trpc.contact.subscribe.useMutation({
     onSuccess: () => {
@@ -144,15 +192,15 @@ export default function Home() {
 
             <div className="mx-auto w-full max-w-xl text-center xl:mx-0 xl:max-w-none xl:text-left">
               <span className="inline-flex items-center gap-2 rounded-full border border-border bg-muted/50 px-3 py-1 text-xs font-medium text-muted-foreground xl:w-fit">
-                <Sparkles className="h-3.5 w-3.5 text-primary" /> Photo-to-post
-                for local businesses
+                <Sparkles className="h-3.5 w-3.5 text-primary" /> Done-for-you
+                marketing for small businesses
               </span>
               <h1 className="font-display mt-3 space-y-0.5 text-left text-3xl font-extrabold leading-[1] sm:text-4xl md:text-5xl">
                 {[
-                  "Buy back your time",
-                  "Post your work faster",
-                  "Free forever",
-                  "5 posts a month",
+                  "Marketing done for you",
+                  "Posts and Reels, handled",
+                  "You approve every post",
+                  "First post free",
                   "No card required",
                 ].map(line => (
                   <span key={line} className="flex items-center gap-3">
@@ -162,24 +210,25 @@ export default function Home() {
                 ))}
               </h1>
               <p className="mx-auto mt-3 max-w-md text-base text-muted-foreground xl:mx-0">
-                Upload a real photo and see your post before email. Add a logo
-                if you have one. Connect a Facebook Page only when you are ready
-                to publish.
+                SnapPost Pro is a marketing service for small businesses. Send
+                us photos of your work and we write, brand and publish your
+                Facebook posts and Reels for you. Prefer to do it yourself? The
+                free app is below.
               </p>
               <p className="mt-3 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-sm font-semibold text-foreground xl:justify-start">
-                <span>Upload a photo</span>
+                <span>Send a photo</span>
                 <span className="text-primary" aria-hidden="true">
                   →
                 </span>
-                <span>Add a logo if you have one</span>
+                <span>We write and brand it</span>
                 <span className="text-primary" aria-hidden="true">
                   →
                 </span>
-                <span>Review caption</span>
+                <span>You approve</span>
                 <span className="text-primary" aria-hidden="true">
                   →
                 </span>
-                <span>Publish</span>
+                <span>We publish</span>
               </p>
               <div className="mt-4">
                 {isAuthenticated ? (
@@ -192,23 +241,108 @@ export default function Home() {
                     </Button>
                   </Link>
                 ) : (
-                  <a href={primaryCta}>
+                  <a href={serviceCta}>
                     <Button
                       size="lg"
                       className="gap-2 w-full sm:w-auto px-8 py-6 text-base font-semibold"
                     >
-                      Create my free post preview{" "}
+                      Get my first post made free{" "}
                       <ArrowRight className="h-5 w-5 text-emerald-300" />
                     </Button>
                   </a>
                 )}
               </div>
               <p className="mt-3 text-sm text-muted-foreground">
-                5 posts a month · No card required · Logo optional · Connect a
-                Facebook Page when you are ready to publish
+                First post free · No card required · Nothing is published
+                without your approval
               </p>
             </div>
           </div>
+        </div>
+      </section>
+
+      {/* Done-for-you premium offers */}
+      <section
+        aria-labelledby="done-for-you-heading"
+        className="border-t border-border/60 bg-muted/20 py-3"
+      >
+        <div className="container">
+          <div className="mx-auto max-w-2xl text-center">
+            <p className="text-sm font-bold uppercase tracking-[0.16em] text-primary">
+              Done-for-you marketing
+            </p>
+            <h2
+              id="done-for-you-heading"
+              className="font-display mt-3 text-3xl font-bold sm:text-4xl"
+            >
+              We do your marketing for you
+            </h2>
+            <p className="mt-3 text-muted-foreground">
+              Send us photos of your work. We write the captions, add your
+              branding, and publish to your pages. You approve every post
+              before it goes out.
+            </p>
+          </div>
+          <div className="mx-auto mt-12 grid max-w-5xl gap-6 md:grid-cols-3">
+            {PREMIUM_OFFERS.map(offer => (
+              <div
+                key={offer.name}
+                className={`relative flex flex-col rounded-2xl border p-8 ${
+                  offer.badge
+                    ? "border-primary bg-card shadow-lg shadow-primary/10 ring-1 ring-primary/20"
+                    : "border-border bg-card"
+                }`}
+              >
+                {offer.badge ? (
+                  <span className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-primary px-3 py-1 text-xs font-semibold text-primary-foreground">
+                    {offer.badge}
+                  </span>
+                ) : null}
+                <h3 className="font-display text-xl font-bold">{offer.name}</h3>
+                <div className="mt-4 flex items-baseline gap-1">
+                  <span className="font-display text-3xl font-extrabold">
+                    {offer.price}
+                  </span>
+                </div>
+                <p className="mt-2 text-sm text-muted-foreground">
+                  {offer.cadence}
+                </p>
+                <ul className="mt-6 flex-1 space-y-3">
+                  {offer.features.map(feature => (
+                    <li
+                      key={feature}
+                      className="flex items-start gap-2 text-sm"
+                    >
+                      <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                      <span>{feature}</span>
+                    </li>
+                  ))}
+                </ul>
+                {offer.note ? (
+                  <p className="mt-4 text-xs leading-5 text-muted-foreground">
+                    {offer.note}
+                  </p>
+                ) : null}
+                <a href={serviceCta} className="mt-8">
+                  <Button
+                    className="w-full"
+                    variant={offer.badge ? "default" : "outline"}
+                  >
+                    {isAuthenticated
+                      ? "Go to dashboard"
+                      : "Get my first post made free"}
+                  </Button>
+                </a>
+              </div>
+            ))}
+          </div>
+          <p className="mx-auto mt-8 max-w-2xl text-center text-sm text-muted-foreground">
+            Prefer to do it yourself?{" "}
+            <a href="#pricing" className="font-semibold text-primary hover:underline">
+              DIY plans are below
+            </a>{" "}
+            — start free with 5 posts a month, no card required.
+          </p>
         </div>
       </section>
 
@@ -288,12 +422,12 @@ export default function Home() {
         <div className="container">
           <div className="mx-auto max-w-2xl text-center">
             <h2 className="font-display text-3xl font-bold sm:text-4xl">
-              Built for local businesses
+              Built for small businesses
             </h2>
             <p className="mt-3 text-muted-foreground">
               If your business has real work, products, spaces or results worth
-              showing, SnapPost Pro can help turn a photo into a branded
-              Facebook post.
+              showing, SnapPost Pro can turn a photo into a branded Facebook
+              post — or we can do the whole thing for you.
             </p>
           </div>
           <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -332,6 +466,46 @@ export default function Home() {
         </div>
       </section>
 
+      {/* Marketing tips on YouTube */}
+      <section
+        aria-labelledby="marketing-tips-heading"
+        className="border-t border-border/60 py-3"
+      >
+        <div className="container">
+          <div className="mx-auto max-w-2xl text-center">
+            <p className="text-sm font-bold uppercase tracking-[0.16em] text-primary">
+              Free marketing tips
+            </p>
+            <h2
+              id="marketing-tips-heading"
+              className="font-display mt-3 text-3xl font-bold sm:text-4xl"
+            >
+              Weekly marketing tips for small businesses
+            </h2>
+            <p className="mt-3 text-muted-foreground">
+              Every week on the SnapPost Pro YouTube channel we share one
+              practical marketing tip for small businesses: getting found on
+              Google, winning reviews, what to post on Facebook, and simple
+              tools that save you time.
+            </p>
+            <div className="mt-8 flex justify-center">
+              <a
+                href={YOUTUBE_CHANNEL_URL}
+                target="_blank"
+                rel="noreferrer"
+              >
+                <Button size="lg" className="gap-2 px-8 py-6 text-base font-semibold">
+                  <Youtube className="h-5 w-5" /> Watch on YouTube
+                </Button>
+              </a>
+            </div>
+            <p className="mt-3 text-sm text-muted-foreground">
+              Free to watch. New video every week.
+            </p>
+          </div>
+        </div>
+      </section>
+
       {/* Pricing */}
       <section
         id="pricing"
@@ -340,11 +514,12 @@ export default function Home() {
         <div className="container">
           <div className="mx-auto max-w-2xl text-center">
             <h2 className="font-display text-3xl font-bold sm:text-4xl">
-              Simple, honest pricing
+              Prefer to do it yourself?
             </h2>
             <p className="mt-3 text-muted-foreground">
-              Start with {FREE_OFFER_LABEL}. Choose a paid plan only when you
-              need more.
+              The plans above are done for you. If you would rather post
+              yourself, start with {FREE_OFFER_LABEL}. Choose a paid plan only
+              when you need more.
             </p>
           </div>
           <div className="mt-12">
@@ -403,7 +578,7 @@ export default function Home() {
       <section className="py-3">
         <div className="container max-w-2xl text-center">
           <h2 className="font-display text-3xl font-bold sm:text-4xl">
-            Get weekly tips for local businesses
+            Get weekly tips for small businesses
           </h2>
           <p className="mt-3 text-muted-foreground">
             Practical tips to grow your business and save time on social media.

@@ -171,7 +171,6 @@ export default function Home() {
   return (
     <div className="flex min-h-screen flex-col">
       <SiteHeader />
-      <OfferBanner />
 
       {/* Hero */}
       <section className="relative overflow-hidden">
@@ -188,7 +187,7 @@ export default function Home() {
             job.
           </p>
           <div className="mx-auto grid max-w-[90rem] items-start gap-4 xl:grid-cols-[minmax(0,1.45fr)_minmax(22rem,0.8fr)] xl:gap-6">
-            <ResultsFirstHero freeStartFeatures={FREE_START_FEATURES} />
+            <ResultsFirstHero />
 
             <div className="mx-auto w-full max-w-xl text-center xl:mx-0 xl:max-w-none xl:text-left">
               <span className="inline-flex items-center gap-2 rounded-full border border-border bg-muted/50 px-3 py-1 text-xs font-medium text-muted-foreground xl:w-fit">
@@ -524,6 +523,27 @@ export default function Home() {
           </div>
           <div className="mt-12">
             <PricingCards />
+          </div>
+        </div>
+      </section>
+
+      {/* Free DIY start — the downsell, below the premium offers */}
+      <OfferBanner />
+      <section className="py-3">
+        <div className="container">
+          <div className="rounded-2xl border border-primary/20 bg-primary/5 p-5 text-left sm:p-6">
+            <h2 className="text-lg font-bold">Your free start includes</h2>
+            <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+              {FREE_START_FEATURES.map(feature => (
+                <li
+                  key={feature}
+                  className="flex items-start gap-3 text-sm leading-6"
+                >
+                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                  <span>{feature}</span>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
       </section>

@@ -34,13 +34,7 @@ const BUSINESS_EXAMPLES = LOCAL_BUSINESS_PREVIEWS.map((preview, index) => ({
   showLogoOverlay: index === 0 ? false : preview.showLogoOverlay,
 }));
 
-type ResultsFirstHeroProps = {
-  freeStartFeatures: readonly string[];
-};
-
-export default function ResultsFirstHero({
-  freeStartFeatures,
-}: ResultsFirstHeroProps) {
+export default function ResultsFirstHero() {
   const [selectedIndex, setSelectedIndex] = useState(0);
   const selected = BUSINESS_EXAMPLES[selectedIndex];
 
@@ -110,21 +104,6 @@ export default function ResultsFirstHero({
             })}
           </div>
         </aside>
-
-        <div className="rounded-2xl border border-primary/20 bg-primary/5 p-5 text-left sm:p-6">
-          <h2 className="text-lg font-bold">Your free start includes</h2>
-          <ul className="mt-4 grid gap-3 sm:grid-cols-2">
-            {freeStartFeatures.map(feature => (
-              <li
-                key={feature}
-                className="flex items-start gap-3 text-sm leading-6"
-              >
-                <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-                <span>{feature}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
       </div>
     </section>
   );

@@ -36,6 +36,21 @@ describe("home landing proof copy", () => {
     expect(text).toContain("Get my first post made free");
   });
 
+  it("renders the free DIY block below the premium offers, as the downsell", () => {
+    const homeSource = readFileSync(
+      new URL("./Home.tsx", import.meta.url),
+      "utf8"
+    );
+    const premiumIndex = homeSource.indexOf("We do your marketing for you");
+    const pricingIndex = homeSource.indexOf('id="pricing"');
+    const offerBannerIndex = homeSource.indexOf("<OfferBanner />");
+    const freeStartIndex = homeSource.indexOf("Your free start includes");
+    expect(premiumIndex).toBeGreaterThan(-1);
+    expect(pricingIndex).toBeGreaterThan(premiumIndex);
+    expect(offerBannerIndex).toBeGreaterThan(pricingIndex);
+    expect(freeStartIndex).toBeGreaterThan(offerBannerIndex);
+  });
+
   it("points to the YouTube channel for weekly marketing tips", () => {
     expect(text).toContain("Weekly marketing tips for small businesses");
     expect(text).toContain("https://www.youtube.com/@snappostpro");

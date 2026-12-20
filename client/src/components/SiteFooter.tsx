@@ -88,14 +88,6 @@ export default function SiteFooter() {
                 Facebook post ideas for painters
               </Link>
             </li>
-            <li>
-              <Link
-                href="/guides/ai-pet-portrait-from-photo"
-                className="hover:text-foreground"
-              >
-                AI pet portrait from a photo
-              </Link>
-            </li>
           </ul>
         </nav>
         <div className="flex flex-wrap items-center gap-3">

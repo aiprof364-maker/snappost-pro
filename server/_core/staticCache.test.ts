@@ -151,7 +151,7 @@ describe("production static cache headers", () => {
     await mkdir(path.join(distPath, "__manus__"), { recursive: true });
     await writeFile(
       path.join(distPath, "index.html"),
-      "<!doctype html><title>SnapPost Pro</title>"
+      '<!doctype html><html><head><title>SnapPost Pro</title></head><body><div id="root"></div></body></html>'
     );
     await writeFile(
       path.join(distPath, "assets", "index-B-HJbIML.js"),
@@ -307,6 +307,59 @@ describe("production static cache headers", () => {
     expect(worker.cacheControl).toBe("no-cache");
     expect(worker.contentType).toContain("application/javascript");
     expect(worker.body).toContain("fetch");
+  });
+
+  it("answers 410 for the pages removed in PR #57", async () => {
+    for (const urlPath of [
+      "/pawtrait",
+      "/studio",
+      "/staging",
+      "/storybook",
+      "/product-photos",
+      "/tattoo",
+      "/colouring",
+      "/prints",
+      "/guides/ai-pet-portrait-from-photo",
+    ]) {
+      const response = await cacheControl(urlPath);
+      expect(response.status, urlPath).toBe(410);
+      expect(response.body, urlPath).toContain("410 Gone");
+      expect(response.body, urlPath).not.toContain("<title>");
+    }
+  });
+
+  it("answers a real 404 for unknown paths", async () => {
+    const response = await cacheControl("/does-not-exist-xyz123");
+    expect(response.status).toBe(404);
+    expect(response.body).not.toContain("<title>");
+  });
+
+  it("serves known routes with a self-referencing canonical", async () => {
+    for (const [urlPath, canonical] of [
+      ["/", "https://snappostpro.com/"],
+      ["/free-post", "https://snappostpro.com/free-post"],
+      ["/dashboard", "https://snappostpro.com/dashboard"],
+      ["/login", "https://snappostpro.com/login"],
+      [
+        "/guides/facebook-post-ideas-for-painters",
+        "https://snappostpro.com/guides/facebook-post-ideas-for-painters",
+      ],
+    ] as const) {
+      const response = await cacheControl(urlPath);
+      expect(response.status, urlPath).toBe(200);
+      expect(response.body, urlPath).toContain(
+        `<link rel="canonical" href="${canonical}" />`
+      );
+      expect(response.body.match(/rel="canonical"/g), urlPath).toHaveLength(1);
+    }
+  });
+
+  it("adds the preview canonical", async () => {
+    const response = await cacheControl("/preview");
+    expect(response.status).toBe(200);
+    expect(response.body).toContain(
+      '<link rel="canonical" href="https://snappostpro.com/preview" />'
+    );
   });
 
   it("leaves unhashed non-media files on the short default", async () => {

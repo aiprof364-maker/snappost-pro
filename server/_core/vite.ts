@@ -1,4 +1,4 @@
-import type { Express } from "express";
+import type { Express, Response } from "express";
 import fs from "fs";
 import { type Server } from "http";
 import { nanoid } from "nanoid";
@@ -10,11 +10,34 @@ import {
   applyTradeLandingMetadata,
   tradeLandingByPath,
 } from "@shared/tradeLandingPages";
+import { applyHtmlDocumentCacheHeaders, cachedStatic } from "./staticCache";
 import {
-  applyHtmlDocumentCacheHeaders,
-  cachedStatic,
-  sendSpaShell,
-} from "./staticCache";
+  spaPathDisposition,
+  withSpaCanonical,
+  type SpaPathDisposition,
+} from "./spaRouting";
+
+/**
+ * Removed pages answer 410 and unknown paths a real 404 instead of the SPA
+ * shell, so crawlers stop treating them as soft-404 duplicates of the
+ * homepage. Returns true when a terminal response was sent.
+ */
+function sendSpaPathStatus(
+  res: Response,
+  disposition: SpaPathDisposition
+) {
+  if (disposition === "known") return false;
+  const status = disposition === "gone" ? 410 : 404;
+  const body =
+    disposition === "gone"
+      ? "410 Gone — this page has been removed."
+      : "404 Not Found";
+  res
+    .status(status)
+    .set({ "Content-Type": "text/plain; charset=utf-8" })
+    .end(body);
+  return true;
+}
 
 const PREVIEW_PAGE_TITLE =
   "Create a Branded Facebook Post From Your Photo | SnapPost Pro";
@@ -68,9 +91,13 @@ export async function setupVite(app: Express, server: Server) {
         "index.html"
       );
 
+      const pathname = new URL(url, "http://localhost").pathname;
+      if (sendSpaPathStatus(res, spaPathDisposition(pathname))) {
+        return;
+      }
+
       // always reload the index.html file from disk incase it changes
       let template = await fs.promises.readFile(clientTemplate, "utf-8");
-      const pathname = new URL(url, "http://localhost").pathname;
       if (pathname === "/preview") {
         template = withPreviewMetadata(template);
       } else {
@@ -81,7 +108,10 @@ export async function setupVite(app: Express, server: Server) {
         `src="/src/main.tsx?v=${nanoid()}"`
       );
       const page = await vite.transformIndexHtml(url, template);
-      res.status(200).set({ "Content-Type": "text/html" }).end(page);
+      res
+        .status(200)
+        .set({ "Content-Type": "text/html" })
+        .end(withSpaCanonical(page, pathname));
     } catch (e) {
       vite.ssrFixStacktrace(e as Error);
       next(e);
@@ -102,6 +132,22 @@ export function serveStatic(app: Express, distPath = staticDistPath()) {
     );
   }
 
+  // Registered before the static middleware: express.static would serve
+  // index.html for "/" itself, bypassing the canonical injection below.
+  app.get("/", async (_req, res, next) => {
+    try {
+      const template = await fs.promises.readFile(
+        path.resolve(distPath, "index.html"),
+        "utf-8"
+      );
+      res.status(200).set({ "Content-Type": "text/html" });
+      applyHtmlDocumentCacheHeaders(res);
+      res.end(withSpaCanonical(template, "/"));
+    } catch (error) {
+      next(error);
+    }
+  });
+
   app.use(cachedStatic(distPath));
 
   app.get("/preview", async (_req, res, next) => {
@@ -112,17 +158,29 @@ export function serveStatic(app: Express, distPath = staticDistPath()) {
       );
       res.status(200).set({ "Content-Type": "text/html" });
       applyHtmlDocumentCacheHeaders(res);
-      res.end(withPreviewMetadata(template));
+      res.end(withSpaCanonical(withPreviewMetadata(template), "/preview"));
     } catch (error) {
       next(error);
     }
   });
 
-  // fall through to index.html if the file doesn't exist
+  // Removed pages answer 410 and unknown paths a real 404; known client
+  // routes fall through to index.html with that route's metadata and a
+  // self-referencing canonical tag.
   app.use("*", (req, res, next) => {
     const pathname = new URL(req.originalUrl, "http://localhost").pathname;
+    if (sendSpaPathStatus(res, spaPathDisposition(pathname))) {
+      return;
+    }
     if (!tradeLandingByPath(pathname) && !audienceLandingByPath(pathname)) {
-      sendSpaShell(res, distPath);
+      fs.promises
+        .readFile(path.resolve(distPath, "index.html"), "utf-8")
+        .then(template => {
+          res.status(200).set({ "Content-Type": "text/html" });
+          applyHtmlDocumentCacheHeaders(res);
+          res.end(withSpaCanonical(template, pathname));
+        })
+        .catch(next);
       return;
     }
 
@@ -131,7 +189,12 @@ export function serveStatic(app: Express, distPath = staticDistPath()) {
       .then(template => {
         res.status(200).set({ "Content-Type": "text/html" });
         applyHtmlDocumentCacheHeaders(res);
-        res.end(applyTradeLandingMetadata(template, pathname));
+        res.end(
+          withSpaCanonical(
+            applyTradeLandingMetadata(template, pathname),
+            pathname
+          )
+        );
       })
       .catch(next);
   });

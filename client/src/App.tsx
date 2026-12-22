@@ -39,6 +39,7 @@ const FreePost = lazy(() => import("./pages/FreePost"));
 const GuideWhatToPost = lazy(() => import("./pages/GuideWhatToPost"));
 const GuidePaintersPosts = lazy(() => import("./pages/GuidePaintersPosts"));
 const GuideCompare = lazy(() => import("./pages/GuideCompare"));
+const GuidePostHelp = lazy(() => import("./pages/GuidePostHelp"));
 const Terms = lazy(() => import("./pages/Terms"));
 const DataDeletion = lazy(() => import("./pages/DataDeletion"));
 const NotFound = lazy(() => import("./pages/NotFound"));
@@ -94,6 +95,10 @@ function Router() {
         <Route
           path={"/guides/snap-post-pro-vs-buffer-canva-hootsuite"}
           component={GuideCompare}
+        />
+        <Route
+          path={"/guides/snap-post-pro-vs-posthelp"}
+          component={GuidePostHelp}
         />
         <Route path={"/privacy"} component={Privacy} />
         <Route path={"/terms"} component={Terms} />

@@ -527,6 +527,13 @@ export default function Home() {
                 className="font-semibold text-primary hover:underline"
               >
                 Compare SnapPost Pro with Buffer, Canva and Hootsuite
+              </Link>{" "}
+              or{" "}
+              <Link
+                href="/guides/snap-post-pro-vs-posthelp"
+                className="font-semibold text-primary hover:underline"
+              >
+                with PostHelp
               </Link>
             </p>
           </div>

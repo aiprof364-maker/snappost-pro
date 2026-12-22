@@ -356,6 +356,10 @@ export const comparisonGuide: GuidePage = {
     "Try the free preview at snappostpro.com/preview. Free plan: 5 posts a month, no card required. Founding 100: first 100 get Pro free for 3 months, no card.",
   ctaLabel: "Try the free preview",
   ctaHref: "https://snappostpro.com/preview",
+  extraCta: {
+    label: "Compare SnapPost Pro with PostHelp",
+    href: "/guides/snap-post-pro-vs-posthelp",
+  },
   faqs: [
     {
       question: "What is the best tool to turn a job photo into a Facebook post?",
@@ -375,8 +379,172 @@ export const comparisonGuide: GuidePage = {
   ],
 };
 
+export const posthelpGuide: GuidePage = {
+  title: "SnapPost Pro vs PostHelp | SnapPost Pro",
+  description:
+    "An honest comparison for local businesses. PostHelp splits caption writing and publishing across two products, Captions and Calendar; SnapPost Pro does photo, caption, branding and Facebook publishing in one. Prices, scheduling, and when each is the better choice.",
+  path: "/guides/snap-post-pro-vs-posthelp",
+  h1: "SnapPost Pro vs PostHelp: Which is right for a local business?",
+  intro: [
+    "PostHelp and SnapPost Pro start from the same place: a photo of work you have just finished. They split on what happens next, and on how many products you need to buy to get a post actually published.",
+    "PostHelp sells two separate products. Captions writes posts for five platforms for you to copy and post yourself. Calendar is a second, separately paid product that schedules and publishes approved posts. SnapPost Pro is one product: upload the photo, it writes the caption, adds your branding, and you review it and publish it to your Facebook Page — no second product, no copy-paste step.",
+    "If you post to Instagram, LinkedIn, X and Google Business Profile as well as Facebook, PostHelp covers more ground today, and this page says so plainly. If Facebook is where your customers are and you want the photo-to-published path in one place, that is the job SnapPost was built for.",
+  ],
+  heroCtaLabel: "Try the free preview",
+  sections: [
+    {
+      heading: "At a glance",
+      paragraphs: [
+        "PostHelp prices checked on PostHelp's own Captions and Calendar pages on 22 December 2026.",
+      ],
+      table: {
+        columns: ["", "SnapPost Pro", "PostHelp Captions", "PostHelp Calendar"],
+        rows: [
+          [
+            "Built for",
+            "Local businesses posting finished work to Facebook",
+            "Owners who want captions written for several platforms, to post themselves",
+            "Owners who want approved posts scheduled and published",
+          ],
+          [
+            "Starts from",
+            "A photo of finished work",
+            "A photo or a link",
+            "An idea, a web page, or your own photos",
+          ],
+          [
+            "Caption written for you",
+            "Yes — from your photo, you review/edit it",
+            "Yes — tuned per platform, in your saved voice",
+            "Yes — drafts in your saved voice",
+          ],
+          [
+            "Your branding on the post",
+            "Yes — optional logo overlay on the photo",
+            "Not its core job — captions are text",
+            "Makes an image, or uses your photo",
+          ],
+          [
+            "Publishes to",
+            "1 Facebook Page, in the same product",
+            "Nothing — you copy and post it yourself",
+            "Facebook, Instagram, LinkedIn, Google Business Profile, YouTube, X (opt-in, pay-per-use)",
+          ],
+          [
+            "Scheduling",
+            "No — posts go out when you hit publish",
+            "No",
+            "Yes — core feature, on paid plans",
+          ],
+          [
+            "Products you need to go photo → published",
+            "1",
+            "2 (Captions + Calendar)",
+            "Calendar alone drafts and publishes",
+          ],
+          [
+            "Free option",
+            "$0, 5 posts/mo, ongoing, no card. Free preview with no email before you see it",
+            "$0, 20 generations in total, no card",
+            "$0, reminder mode only (1 brand, 1 platform) — you post it yourself",
+          ],
+          [
+            "Paid from",
+            "Starter US$19/mo (30 posts), Pro US$29/mo (300 posts), 7-day trial",
+            "Starter US$12/mo (30 generations, 1 platform), Basic US$19/mo (60, all platforms), Pro US$29/mo (100), Elite US$39/mo (unlimited)",
+            "Publish US$14/mo (1 brand, 3 platforms, unlimited posts), Pro US$29/mo (6 platforms, unlimited users/posts)",
+          ],
+          [
+            "Money-back / trial note",
+            "7-day trial on paid DIY plans",
+            "14-day money-back guarantee on paid Captions plans",
+            "Cancel anytime",
+          ],
+          [
+            "Done-for-you option",
+            "Yes — we write, brand and publish for you, you approve first (from US$59/mo)",
+            "No",
+            "No",
+          ],
+        ],
+      },
+    },
+    {
+      heading: "When PostHelp is the better choice",
+      items: [
+        {
+          text: "You post to several platforms, not just Facebook. Captions Basic (US$19/mo) writes for Facebook, Instagram, LinkedIn, X and Google Business Profile in one go. SnapPost DIY publishes to Facebook only.",
+        },
+        {
+          text: "You want scheduling. Calendar Publish (US$14/mo) and Pro (US$29/mo) schedule and publish approved posts. SnapPost has no scheduling — posts go out when you hit publish.",
+        },
+        {
+          text: "You post a lot of text-led content from links as well as photos. Captions also turns a pasted link into posts.",
+        },
+        {
+          text: "You want a team on one brand. Calendar Pro includes unlimited users.",
+        },
+      ],
+    },
+    {
+      heading: "When SnapPost Pro is the better choice",
+      items: [
+        {
+          text: "Facebook is the platform that brings you work, and one Facebook Page is what you actually run.",
+        },
+        {
+          text: "You want photo → caption → your logo on it → published, in one product and one price, without buying a captions tool and a separate calendar tool.",
+        },
+        {
+          text: "Writing is not the only step that stops you — copying, formatting and posting it yourself afterwards is also a step you skip here.",
+        },
+        {
+          text: "You want to try the actual output first: the free preview at snappostpro.com/preview shows you the post before any email, and the free plan is 5 posts every month, not a one-off bundle of generations.",
+        },
+        {
+          text: "Or you do not want to do it at all: the done-for-you service (from US$59/mo) writes, brands and publishes for you, with your approval first. PostHelp has no done-for-you service.",
+        },
+      ],
+    },
+    {
+      heading: "What SnapPost Pro does NOT do",
+      paragraphs: [
+        "No scheduling, no Instagram publishing in the DIY app, no LinkedIn, X or Google Business Profile publishing, no multi-page posting, no analytics suite, no team seats. If you need any of those today, PostHelp Calendar or another scheduler is the honest pick. We would rather lose you honestly than sell you a feature that is not there.",
+      ],
+    },
+  ],
+  ctaHeading: "Try it with your own job photo",
+  ctaBody:
+    "Try the free preview at snappostpro.com/preview. Free plan: 5 posts a month, no card required. Founding 100: first 100 get Pro free for 3 months, no card.",
+  ctaLabel: "Try the free preview",
+  ctaHref: "https://snappostpro.com/preview",
+  faqs: [
+    {
+      question: "What is the best tool to turn a job photo into a Facebook post?",
+      answer:
+        "SnapPost Pro is built for exactly that one path: upload a photo of finished work, it writes the caption with hashtags, adds your logo if you want it, and publishes to your Facebook Page after you review it, all in one product. PostHelp Captions writes captions for five platforms from a photo, which you then post yourself; publishing and scheduling need its separate Calendar product.",
+    },
+    {
+      question: "What is the difference between SnapPost Pro and PostHelp?",
+      answer:
+        "Both start from your photo. PostHelp splits the job across two products — Captions (from US$12/mo) writes the words, Calendar (from US$14/mo) schedules and publishes. SnapPost Pro does caption, branding and Facebook publishing in one product (free for 5 posts a month; Starter US$19/mo for 30 posts; Pro US$29/mo for 300 posts), with no scheduling.",
+    },
+    {
+      question: "Is there a PostHelp alternative that publishes to Facebook for you?",
+      answer:
+        "Yes. SnapPost Pro publishes the finished post to your connected Facebook Page when you hit publish, instead of giving you a caption to copy across. Its done-for-you plans go further: a person-run service writes, brands and publishes for you from US$59/mo.",
+    },
+    {
+      question: "Do I need a scheduler if I post when a job finishes?",
+      answer:
+        "Not necessarily. Scheduling helps if you plan content ahead. If your posts are \"we just finished this\", publishing at the moment you take the photo can be simpler — that is how SnapPost Pro works.",
+    },
+  ],
+};
+
 export const GUIDE_PAGES: readonly GuidePage[] = [
   whatToPostGuide,
   paintersPostsGuide,
   comparisonGuide,
+  posthelpGuide,
 ];

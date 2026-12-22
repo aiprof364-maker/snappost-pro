@@ -5,11 +5,17 @@ export type GuideListItem = {
   text: string;
 };
 
+export type GuideTable = {
+  columns: string[];
+  rows: string[][];
+};
+
 export type GuideSection = {
   heading?: string;
   paragraphs?: string[];
   items?: GuideListItem[];
   ordered?: boolean;
+  table?: GuideTable;
 };
 
 export type GuidePage = {
@@ -83,6 +89,10 @@ export const whatToPostGuide: GuidePage = {
   ctaLabel: "Get your free sample",
   ctaHref:
     "https://snappostpro.com/free-post?utm_source=seo&utm_medium=organic&utm_campaign=what-to-post-after-every-job",
+  extraCta: {
+    label: "Compare SnapPost Pro with Buffer, Canva and Hootsuite",
+    href: "/guides/snap-post-pro-vs-buffer-canva-hootsuite",
+  },
   faqs: [
     {
       question: "How soon after a job should I post?",
@@ -204,7 +214,169 @@ export const paintersPostsGuide: GuidePage = {
   ],
 };
 
+export const comparisonGuide: GuidePage = {
+  title: "SnapPost Pro vs Buffer, Canva and Hootsuite | SnapPost Pro",
+  description:
+    "An honest comparison for local businesses. SnapPost Pro starts from a photo of finished work; Buffer, Canva and Hootsuite start from a blank post, design or dashboard. Prices, scheduling, and when each tool is the better choice.",
+  path: "/guides/snap-post-pro-vs-buffer-canva-hootsuite",
+  h1: "SnapPost Pro vs Buffer, Canva and Hootsuite: Which is right for a local business?",
+  intro: [
+    "Buffer, Canva and Hootsuite are good tools. They were built for people whose job is social media. SnapPost Pro was built for people whose job is the work in the photo.",
+    "If you finish a job, take a photo of it, and then stare at a blank caption box at night, that blank box is the problem SnapPost solves. Upload the photo, it writes the caption, adds your branding, and you review it and publish to your Facebook Page. No calendar to plan, no template to design from, no dashboard to learn first.",
+    "If you already plan content weeks ahead, run several accounts, or need reports and team approvals, one of the tools below is probably the better fit — and this page says which, honestly.",
+  ],
+  heroCtaLabel: "Try the free preview",
+  sections: [
+    {
+      heading: "At a glance",
+      paragraphs: [
+        "Competitor prices checked on each vendor's own pricing page on 22 December 2026.",
+      ],
+      table: {
+        columns: ["", "SnapPost Pro", "Buffer", "Canva Pro", "Hootsuite"],
+        rows: [
+          [
+            "Built for",
+            "Local businesses posting their own finished work",
+            "Solo creators and small teams scheduling ahead",
+            "Designing graphics, with scheduling added on paid plans",
+            "Teams managing social as a department",
+          ],
+          [
+            "Starts from",
+            "A photo of finished work",
+            "A blank post / queue",
+            "A blank design / template",
+            "A blank post in a dashboard",
+          ],
+          [
+            "Caption written for you",
+            "Yes — AI caption from your photo, you review/edit it",
+            "AI Assistant helps draft; you start the post",
+            "AI tools inside a design workflow",
+            "AI included; you start the post",
+          ],
+          [
+            "Your branding on the post",
+            "Yes — optional logo overlay",
+            "Not its core job",
+            "Yes — Brand Kits (5 on Pro)",
+            "Templates via Canva integration",
+          ],
+          [
+            "Publishes to",
+            "1 Facebook Page (DIY)",
+            "12 networks incl. Facebook, Instagram, LinkedIn, TikTok",
+            "Facebook Pages, Instagram Business and others, one destination per design at a time",
+            "Multiple networks",
+          ],
+          [
+            "Scheduling",
+            "No — posts go out when you hit publish",
+            "Yes — core feature",
+            "Yes — Content Planner, paid plans only",
+            "Yes — core feature",
+          ],
+          [
+            "Analytics / team approvals",
+            "No",
+            "Analytics on paid plans; approvals on Team",
+            "Limited; no inbox or deep analytics",
+            "Yes — reports, inbox, approvals on higher plans",
+          ],
+          [
+            "Free plan",
+            "$0, 5 posts/mo, no card",
+            "$0, up to 3 channels, 10 queued posts per channel",
+            "$0, no scheduling",
+            "No free plan, 14-day trial",
+          ],
+          [
+            "Paid from",
+            "Starter US$19/mo (30 posts), Pro US$29/mo (300 posts), 7-day trial",
+            "Essentials US$6 per channel/mo",
+            "US$18/mo, or US$12/mo billed yearly",
+            "Essentials US$69/mo billed yearly (1 user, 5 accounts)",
+          ],
+          [
+            "Done-for-you option",
+            "Yes — we write, brand and publish for you, you approve first (from US$59/mo)",
+            "No",
+            "No",
+            "No",
+          ],
+        ],
+      },
+    },
+    {
+      heading: "When Buffer is the better choice",
+      paragraphs: [
+        "You post to several networks, you like planning a queue ahead of time, and $6 per channel is cheap for that. Buffer is the simplest scheduler here. It does not start from your job photo or write the finished post for you — you still bring the words and the picture.",
+      ],
+    },
+    {
+      heading: "When Canva is the better choice",
+      paragraphs: [
+        "You enjoy designing, or you need flyers, menus and graphics as well as posts. Canva Pro (US$18/mo, US$12/mo yearly) is a design tool first; scheduling is included on paid plans, one destination per design at a time, and Instagram scheduling needs a desktop browser. If designing is the part you dread, Canva gives you a bigger version of that job, not a smaller one.",
+      ],
+    },
+    {
+      heading: "When Hootsuite is the better choice",
+      paragraphs: [
+        "You have a team, several locations, or you need a shared inbox, listening and reports. Hootsuite Essentials starts at US$69/mo billed yearly for one user and 5 accounts, and it goes up per user from there. For a one-person local business that only needs its work seen on Facebook, that is a lot of tool and a lot of money for features you will not open.",
+      ],
+    },
+    {
+      heading: "When SnapPost Pro is the better choice",
+      items: [
+        {
+          text: "Your best marketing material is photos of work you have already done",
+        },
+        { text: "You post to Facebook, and mainly Facebook" },
+        {
+          text: "Writing the caption is the part that stops you posting at all",
+        },
+        {
+          text: "You want to start free: 5 posts a month, no card, at snappostpro.com/preview — no email before you see the preview",
+        },
+        {
+          text: "Or you do not want to do it at all: the done-for-you service writes, brands and publishes for you, and you approve every post first",
+        },
+      ],
+    },
+    {
+      heading: "What SnapPost Pro does NOT do",
+      paragraphs: [
+        "No scheduling, no Instagram publishing in the DIY app, no multi-page posting, no analytics suite, no team seats. If you need any of those today, use one of the tools above. We would rather lose you honestly than sell you a feature that is not there.",
+      ],
+    },
+  ],
+  ctaHeading: "Try it with your own job photo",
+  ctaBody:
+    "Try the free preview at snappostpro.com/preview. Free plan: 5 posts a month, no card required. Founding 100: first 100 get Pro free for 3 months, no card.",
+  ctaLabel: "Try the free preview",
+  ctaHref: "https://snappostpro.com/preview",
+  faqs: [
+    {
+      question: "What is the best tool to turn a job photo into a Facebook post?",
+      answer:
+        "SnapPost Pro is built for exactly that: upload a photo of finished work, it writes the caption with hashtags, adds your logo if you want it, and publishes to your Facebook Page after you review it. Buffer and Hootsuite are schedulers — you write the post yourself first. Canva is a design tool — you build the graphic yourself first.",
+    },
+    {
+      question: "Is there a cheaper alternative to Hootsuite for a small business?",
+      answer:
+        "Yes, depending on the job. Buffer Essentials is US$6 per channel a month. SnapPost Pro Starter is US$19 a month for 30 posts and Pro is US$29 a month for 300 posts, with a free plan of 5 posts a month. Hootsuite Essentials is US$69 a month billed yearly.",
+    },
+    {
+      question: "Do I need a scheduler if I post when a job finishes?",
+      answer:
+        "Not necessarily. Scheduling helps if you plan content ahead. If your posts are \"we just finished this\", publishing at the moment you take the photo can be simpler — that is how SnapPost Pro works.",
+    },
+  ],
+};
+
 export const GUIDE_PAGES: readonly GuidePage[] = [
   whatToPostGuide,
   paintersPostsGuide,
+  comparisonGuide,
 ];

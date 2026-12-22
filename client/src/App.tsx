@@ -38,6 +38,7 @@ const FreePreview = lazy(() => import("./pages/FreePreview"));
 const FreePost = lazy(() => import("./pages/FreePost"));
 const GuideWhatToPost = lazy(() => import("./pages/GuideWhatToPost"));
 const GuidePaintersPosts = lazy(() => import("./pages/GuidePaintersPosts"));
+const GuideCompare = lazy(() => import("./pages/GuideCompare"));
 const Terms = lazy(() => import("./pages/Terms"));
 const DataDeletion = lazy(() => import("./pages/DataDeletion"));
 const NotFound = lazy(() => import("./pages/NotFound"));
@@ -89,6 +90,10 @@ function Router() {
         <Route
           path={"/guides/facebook-post-ideas-for-painters"}
           component={GuidePaintersPosts}
+        />
+        <Route
+          path={"/guides/snap-post-pro-vs-buffer-canva-hootsuite"}
+          component={GuideCompare}
         />
         <Route path={"/privacy"} component={Privacy} />
         <Route path={"/terms"} component={Terms} />

@@ -520,6 +520,15 @@ export default function Home() {
               yourself, start with {FREE_OFFER_LABEL}. Choose a paid plan only
               when you need more.
             </p>
+            <p className="mt-3 text-sm text-muted-foreground">
+              Comparing tools first?{" "}
+              <Link
+                href="/guides/snap-post-pro-vs-buffer-canva-hootsuite"
+                className="font-semibold text-primary hover:underline"
+              >
+                Compare SnapPost Pro with Buffer, Canva and Hootsuite
+              </Link>
+            </p>
           </div>
           <div className="mt-12">
             <PricingCards />

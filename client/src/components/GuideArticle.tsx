@@ -93,6 +93,49 @@ export default function GuideArticle({ guide }: { guide: GuidePage }) {
                     </ul>
                   )
                 ) : null}
+                {section.table ? (
+                  <div className="mt-6 overflow-x-auto">
+                    <table className="w-full border-collapse text-left text-sm leading-6">
+                      <thead>
+                        <tr>
+                          {section.table.columns.map((column, columnIndex) => (
+                            <th
+                              key={columnIndex}
+                              scope="col"
+                              className="border border-border bg-muted/40 px-3 py-2 align-top font-semibold"
+                            >
+                              {column}
+                            </th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {section.table.rows.map(row => (
+                          <tr key={row[0]}>
+                            {row.map((cell, cellIndex) =>
+                              cellIndex === 0 ? (
+                                <th
+                                  key={cellIndex}
+                                  scope="row"
+                                  className="border border-border bg-muted/20 px-3 py-2 align-top font-semibold"
+                                >
+                                  {cell}
+                                </th>
+                              ) : (
+                                <td
+                                  key={cellIndex}
+                                  className="border border-border px-3 py-2 align-top text-foreground/90"
+                                >
+                                  {cell}
+                                </td>
+                              )
+                            )}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                ) : null}
               </div>
             ))}
           </div>

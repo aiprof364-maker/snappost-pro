@@ -40,6 +40,7 @@ const GuideWhatToPost = lazy(() => import("./pages/GuideWhatToPost"));
 const GuidePaintersPosts = lazy(() => import("./pages/GuidePaintersPosts"));
 const GuideCompare = lazy(() => import("./pages/GuideCompare"));
 const GuidePostHelp = lazy(() => import("./pages/GuidePostHelp"));
+const FreeCaptionGenerator = lazy(() => import("./pages/FreeCaptionGenerator"));
 const GuideMetaSuite = lazy(() => import("./pages/GuideMetaSuite"));
 const Terms = lazy(() => import("./pages/Terms"));
 const DataDeletion = lazy(() => import("./pages/DataDeletion"));
@@ -100,6 +101,10 @@ function Router() {
         <Route
           path={"/guides/snap-post-pro-vs-posthelp"}
           component={GuidePostHelp}
+        />
+        <Route
+          path={"/free-caption-generator"}
+          component={FreeCaptionGenerator}
         />
         <Route
           path={"/guides/snap-post-pro-vs-meta-business-suite"}

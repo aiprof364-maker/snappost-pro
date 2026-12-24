@@ -217,6 +217,18 @@ export default function FreeCaptionGenerator() {
                 </div>
               ) : null}
             </div>
+
+            <p className="mt-6 text-sm text-muted-foreground">
+              More free tools: write the description for the Google listing
+              customers find first with the{" "}
+              <a
+                href="/free-google-business-description-generator"
+                className="underline"
+              >
+                free Google Business Profile description generator
+              </a>
+              .
+            </p>
           </div>
         </section>
 

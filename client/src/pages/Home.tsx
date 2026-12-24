@@ -534,6 +534,13 @@ export default function Home() {
                 className="font-semibold text-primary hover:underline"
               >
                 with PostHelp
+              </Link>{" "}
+              or{" "}
+              <Link
+                href="/guides/snap-post-pro-vs-meta-business-suite"
+                className="font-semibold text-primary hover:underline"
+              >
+                with Meta Business Suite
               </Link>
             </p>
           </div>

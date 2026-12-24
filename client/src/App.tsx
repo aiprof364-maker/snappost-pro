@@ -44,6 +44,9 @@ const FreeCaptionGenerator = lazy(() => import("./pages/FreeCaptionGenerator"));
 const FreeGbpDescriptionGenerator = lazy(
   () => import("./pages/FreeGbpDescriptionGenerator")
 );
+const FreeReviewLinkGenerator = lazy(
+  () => import("./pages/FreeReviewLinkGenerator")
+);
 const GuideMetaSuite = lazy(() => import("./pages/GuideMetaSuite"));
 const FreeSamplesHub = lazy(() => import("./pages/FreeSamplesHub"));
 const FreeSampleTradieTracker = lazy(
@@ -128,6 +131,10 @@ function Router() {
         <Route
           path={"/free-google-business-description-generator"}
           component={FreeGbpDescriptionGenerator}
+        />
+        <Route
+          path={"/free-google-review-link-generator"}
+          component={FreeReviewLinkGenerator}
         />
         <Route
           path={"/guides/snap-post-pro-vs-meta-business-suite"}

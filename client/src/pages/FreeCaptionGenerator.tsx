@@ -227,6 +227,14 @@ export default function FreeCaptionGenerator() {
               >
                 free Google Business Profile description generator
               </a>
+              , and get the link that turns happy customers into reviews with
+              the{" "}
+              <a
+                href="/free-google-review-link-generator"
+                className="underline"
+              >
+                free Google review link generator
+              </a>
               .
             </p>
           </div>

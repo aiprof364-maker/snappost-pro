@@ -48,6 +48,7 @@ export const KNOWN_CLIENT_PATHS: readonly string[] = [
   "/free-post",
   "/free-caption-generator",
   "/free-google-business-description-generator",
+  "/free-google-review-link-generator",
   "/guides/what-to-post-on-facebook-after-every-job",
   "/guides/facebook-post-ideas-for-painters",
   "/guides/snap-post-pro-vs-buffer-canva-hootsuite",

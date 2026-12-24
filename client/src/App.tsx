@@ -41,6 +41,9 @@ const GuidePaintersPosts = lazy(() => import("./pages/GuidePaintersPosts"));
 const GuideCompare = lazy(() => import("./pages/GuideCompare"));
 const GuidePostHelp = lazy(() => import("./pages/GuidePostHelp"));
 const FreeCaptionGenerator = lazy(() => import("./pages/FreeCaptionGenerator"));
+const FreeGbpDescriptionGenerator = lazy(
+  () => import("./pages/FreeGbpDescriptionGenerator")
+);
 const GuideMetaSuite = lazy(() => import("./pages/GuideMetaSuite"));
 const FreeSamplesHub = lazy(() => import("./pages/FreeSamplesHub"));
 const FreeSampleTradieTracker = lazy(
@@ -121,6 +124,10 @@ function Router() {
         <Route
           path={"/free-caption-generator"}
           component={FreeCaptionGenerator}
+        />
+        <Route
+          path={"/free-google-business-description-generator"}
+          component={FreeGbpDescriptionGenerator}
         />
         <Route
           path={"/guides/snap-post-pro-vs-meta-business-suite"}

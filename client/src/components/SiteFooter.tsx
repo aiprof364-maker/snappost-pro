@@ -88,6 +88,14 @@ export default function SiteFooter() {
                 Facebook post ideas for painters
               </Link>
             </li>
+            <li>
+              <Link
+                href="/free-caption-generator"
+                className="hover:text-foreground"
+              >
+                Free Facebook caption generator
+              </Link>
+            </li>
           </ul>
         </nav>
         <div className="flex flex-wrap items-center gap-3">

@@ -543,6 +543,15 @@ export default function Home() {
                 with Meta Business Suite
               </Link>
             </p>
+            <p className="mt-3 text-sm text-muted-foreground">
+              Stuck for words on your own posts?{" "}
+              <Link
+                href="/free-caption-generator"
+                className="font-semibold text-primary hover:underline"
+              >
+                Try the free Facebook caption generator
+              </Link>
+            </p>
           </div>
           <div className="mt-12">
             <PricingCards />

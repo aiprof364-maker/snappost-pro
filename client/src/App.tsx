@@ -42,6 +42,22 @@ const GuideCompare = lazy(() => import("./pages/GuideCompare"));
 const GuidePostHelp = lazy(() => import("./pages/GuidePostHelp"));
 const FreeCaptionGenerator = lazy(() => import("./pages/FreeCaptionGenerator"));
 const GuideMetaSuite = lazy(() => import("./pages/GuideMetaSuite"));
+const FreeSamplesHub = lazy(() => import("./pages/FreeSamplesHub"));
+const FreeSampleTradieTracker = lazy(
+  () => import("./pages/FreeSampleTradieTracker")
+);
+const FreeSampleAirbnbWelcomeBook = lazy(
+  () => import("./pages/FreeSampleAirbnbWelcomeBook")
+);
+const FreeSampleAdhdPlanner = lazy(
+  () => import("./pages/FreeSampleAdhdPlanner")
+);
+const FreeSampleChickenEggTracker = lazy(
+  () => import("./pages/FreeSampleChickenEggTracker")
+);
+const FreeSampleCleaningKit = lazy(
+  () => import("./pages/FreeSampleCleaningKit")
+);
 const Terms = lazy(() => import("./pages/Terms"));
 const DataDeletion = lazy(() => import("./pages/DataDeletion"));
 const NotFound = lazy(() => import("./pages/NotFound"));
@@ -109,6 +125,27 @@ function Router() {
         <Route
           path={"/guides/snap-post-pro-vs-meta-business-suite"}
           component={GuideMetaSuite}
+        />
+        <Route path={"/free-samples"} component={FreeSamplesHub} />
+        <Route
+          path={"/free-samples/tradie-quote-tracker"}
+          component={FreeSampleTradieTracker}
+        />
+        <Route
+          path={"/free-samples/airbnb-welcome-book"}
+          component={FreeSampleAirbnbWelcomeBook}
+        />
+        <Route
+          path={"/free-samples/adhd-planner"}
+          component={FreeSampleAdhdPlanner}
+        />
+        <Route
+          path={"/free-samples/chicken-egg-tracker"}
+          component={FreeSampleChickenEggTracker}
+        />
+        <Route
+          path={"/free-samples/cleaning-business-kit"}
+          component={FreeSampleCleaningKit}
         />
         <Route path={"/privacy"} component={Privacy} />
         <Route path={"/terms"} component={Terms} />

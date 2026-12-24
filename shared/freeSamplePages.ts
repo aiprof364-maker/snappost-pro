@@ -1,0 +1,478 @@
+import type { GuideSection } from "./guidePages";
+import type { TradeFaq } from "./tradeLandingPages";
+
+export type FreeSampleOfferLink = {
+  label: string;
+  href: string;
+};
+
+/**
+ * A free pre-sell page for one of the Copy Plan kits. The page gives the
+ * reason before the price: the problem in the owner's own words, one
+ * complete piece of the kit free on the page, then the offer for the full
+ * kit. No email gate, no signup wall.
+ */
+export type FreeSamplePage = {
+  title: string;
+  description: string;
+  path: string;
+  h1: string;
+  /** One-line hook shown on the /free-samples hub. */
+  hook: string;
+  /** The problem, in the owner's own words. */
+  problem: string[];
+  sampleHeading: string;
+  sampleIntro: string[];
+  /** The free sample itself, rendered as guide-style sections. */
+  sample: GuideSection[];
+  sampleNote?: string;
+  kitName: string;
+  kitInside: string[];
+  priceLine: string;
+  offerLinks: FreeSampleOfferLink[];
+  closing?: string;
+  faqs: readonly TradeFaq[];
+};
+
+const SALE_LINE = "30% launch sale on now until 23 January 2027";
+
+export const tradieTrackerSample: FreeSamplePage = {
+  title: "Free Sample: The Quote Log From the Tradie Quote & Job Cost Tracker | SnapPost Pro",
+  description:
+    "One complete piece of the Tradie Quote & Job Cost Tracker, free: the quote log that shows every quote you sent, what happened to it, and your real win rate. No email, no signup.",
+  path: "/free-samples/tradie-quote-tracker",
+  h1: "You know what you charged. Do you know what you made?",
+  hook: "The quote log that shows your real win rate, free from the Tradie Quote & Job Cost Tracker.",
+  problem: [
+    "Ask a tradie what a job paid and he can tell you to the dollar. Ask what he actually made on it, after materials, the subbie and his own hours, and the answer is a shrug. The quotes live in a sent folder, the costs live in a shoebox, and the next job gets priced on hope.",
+    "It starts with something smaller: knowing what happened to every quote you sent. Most owners cannot say how many quotes they sent last month, how many they won, or which ones they never followed up. That is the piece below. It is the Quotes page from the Tradie Quote & Job Cost Tracker, complete, with its example rows left in so you can see exactly how it works.",
+  ],
+  sampleHeading: "Free sample: the quote log",
+  sampleIntro: [
+    "One row for every quote you send, and what happened to it. Log the quote the day you send it, set a follow-up date, and mark it Won or Lost when you hear back. The two example rows below are the ones that ship inside the tracker.",
+  ],
+  sample: [
+    {
+      table: {
+        columns: ["Date", "Client", "Job", "Quote amount ($)", "Status", "Follow-up date", "Notes"],
+        rows: [
+          ["2 Dec 2026", "EXAMPLE - J. Smith", "Deck repair and re-stain", "2,400", "Won", "5 Dec 2026", "Deposit paid"],
+          ["9 Dec 2026", "EXAMPLE - K. Lee", "Bathroom retile", "5,100", "Lost", "12 Dec 2026", "Went with a cheaper quote"],
+        ],
+      },
+    },
+    {
+      heading: "How to run it",
+      ordered: true,
+      items: [
+        { text: "Log every quote the day you send it. If it is not in the log, it did not happen." },
+        { text: "Set the follow-up date when you send it, two to four days out, and actually make that call. Quotes rarely die on price. They die in the gap where nobody followed up." },
+        { text: "Mark it Won or Lost the moment you hear. A lost quote with a note on why is worth more than a won one with nothing, because the notes are how you fix your pricing." },
+        { text: "Once a month, count them: quotes sent, quotes won. That percentage is your win rate, and it tells you whether your problem is pricing or follow-up." },
+      ],
+    },
+  ],
+  sampleNote:
+    "In the full tracker this page feeds the Dashboard on its own: quotes sent, quotes won, win rate, total quoted and total won, with no extra typing from you.",
+  kitName: "Tradie Quote & Job Cost Tracker",
+  kitInside: [
+    "Dashboard: quotes sent, quotes won, win rate, total quoted, total won, job costs, job profit, average margin, and who still owes you, all on one screen",
+    "Quotes log: every quote with its status (Sent, Won, Lost, Follow up) and follow-up date",
+    "Job cost tracker: materials, labour hours costed at your own hourly rate, subcontractors and other costs, with profit and margin worked out for every job",
+    "Invoice tracker: what you billed, what has been paid, what is still owing, and how many days overdue it is",
+    "Settings page: set your hourly labour rate once and the whole workbook uses it",
+    "One XLSX file that works in Google Sheets (free) and Microsoft Excel. Type only in the yellow cells; every grey cell calculates itself",
+  ],
+  priceLine: `NZ$29 on Etsy. ${SALE_LINE}.`,
+  offerLinks: [
+    {
+      label: "Get the full tracker on Etsy",
+      href: "https://www.etsy.com/listing/4647578035/tradie-quote-and-job-cost-tracker",
+    },
+  ],
+  faqs: [
+    {
+      question: "Is this sample the real thing?",
+      answer:
+        "Yes. The table above is the Quotes page of the tracker exactly as it ships, example rows included. The full tracker adds the Dashboard, Job Costs and Invoices pages that turn the log into profit figures.",
+    },
+    {
+      question: "Do I need Excel to use the tracker?",
+      answer:
+        "No. The file works in Google Sheets, which is free, and in Microsoft Excel. There is no app, no subscription and no account to sign up for.",
+    },
+    {
+      question: "How many quotes can I log?",
+      answer:
+        "Each log page in the tracker has 30 rows ready, and you can add more rows as you go. The formulas carry down.",
+    },
+  ],
+};
+
+export const airbnbWelcomeBookSample: FreeSamplePage = {
+  title: "Free Sample: House Rules Page From the Airbnb Welcome Book Template | SnapPost Pro",
+  description:
+    "One complete page of the Airbnb Welcome Book Template, free: the house rules page, written firm but welcoming, with simple placeholders for your property. No email, no signup.",
+  path: "/free-samples/airbnb-welcome-book",
+  h1: "Your guests keep asking the same questions. Your rules sound harsher than you mean them.",
+  hook: "The complete house rules page from the Airbnb Welcome Book Template, free to copy.",
+  problem: [
+    "Every host knows the loop. The Wi-Fi password message at 9pm. The checkout question on the last morning. The party you only hear about from the neighbour. So the rules end up in a long message that reads like a warning, and guests skim it or miss it entirely.",
+    "A welcome book fixes the loop when it is written the way a good host talks: warm first, clear second. Below is one complete page of the Airbnb Welcome Book Template, the house rules page, exactly as it ships. Swap the bracketed words for your own details and it is ready to use today.",
+  ],
+  sampleHeading: "Free sample: the house rules page",
+  sampleIntro: [
+    "Nothing scary, just the few things that keep the house lovely for the next guests, and keep our neighbours happy too. That is the tone of the page, and here it is in full.",
+  ],
+  sample: [
+    {
+      items: [
+        {
+          lead: "Quiet hours:",
+          text: "Please keep noise down between [10:00 pm] and [7:00 am].",
+        },
+        {
+          lead: "Smoking:",
+          text: "No smoking or vaping inside. You are welcome to smoke outside, using the ashtray on the [deck].",
+        },
+        {
+          lead: "Parties:",
+          text: "No parties or events unless we have agreed them with you in advance.",
+        },
+        {
+          lead: "Shoes:",
+          text: "Please leave wet or muddy shoes at the door. Beach towels are in the [hall cupboard], please keep bath towels inside.",
+        },
+        {
+          lead: "Kitchen:",
+          text: "Help yourself to the basics in the pantry. Please wash up or load the dishwasher as you go.",
+        },
+        {
+          lead: "Water and power:",
+          text: "We are on [tank water / town supply], so short showers help a lot. Please turn heaters and lights off when you head out.",
+        },
+        {
+          lead: "Pets:",
+          text: "[Sorry, no pets inside / Pets are welcome outside only]. Please let us know before you bring one.",
+        },
+        {
+          lead: "Breakages:",
+          text: "Accidents happen. Just let us know so we can fix or replace things before the next guests arrive.",
+        },
+      ],
+    },
+    {
+      paragraphs: [
+        "The page closes with one line: \"Thank you for treating our place with care. It really does make a difference.\" Firm rules, said like a host. That is the whole trick.",
+      ],
+    },
+  ],
+  sampleNote:
+    "Every bracketed word is a placeholder. In the full template the same pattern runs through all 12 pages, so the whole book takes an afternoon, most of it choosing photos.",
+  kitName: "Airbnb Welcome Book Template",
+  kitInside: [
+    "Cover page and a short, warm welcome letter, already written",
+    "The essentials page: address, check-in and check-out times, keys and lockbox code, parking, all in one tidy table",
+    "Wi-Fi and house tech page: network name and password, plus simple how-tos for the TV, heating, hot water and bins",
+    "House rules page (the free sample above), kitchen and laundry page",
+    "Local eats, things to do nearby and day trips pages, with ready-made recommendation slots",
+    "Emergency and useful numbers page, a tick-box checkout checklist, and a thank you page with a gentle review prompt",
+    "Editable PowerPoint (PPTX) file that also edits in Canva and Google Slides, plus a print-ready PDF. 12 pages, A4",
+  ],
+  priceLine: `NZ$29 on Etsy. ${SALE_LINE}.`,
+  offerLinks: [
+    {
+      label: "Get the full welcome book on Etsy",
+      href: "https://www.etsy.com/nz/listing/4647577452/airbnb-welcome-book-template-editable",
+    },
+  ],
+  faqs: [
+    {
+      question: "Can I use the house rules page on its own?",
+      answer:
+        "Yes. It is complete as it stands. Copy it, swap the bracketed placeholders for your details, and print it or send it to guests as it is.",
+    },
+    {
+      question: "How do I edit the full template?",
+      answer:
+        "It is a PowerPoint file, so it opens in PowerPoint, uploads to Canva with every word editable, or opens in Google Slides. Every heading and placeholder is real text. Nothing is locked or flattened into a picture.",
+    },
+    {
+      question: "Does it work for Vrbo or Booking.com places?",
+      answer:
+        "Yes. The template never names a platform inside the guest pages. It suits beach houses, city apartments, farm stays, cabins and holiday homes on any platform, or booked direct.",
+    },
+  ],
+};
+
+export const adhdPlannerSample: FreeSamplePage = {
+  title: "Free Sample: The Daily Top 3 Page From the ADHD Planner | SnapPost Pro",
+  description:
+    "One complete page of the ADHD Planner, free: the daily page with Top 3 priorities only, a visual time strip, a Now and Next box, and estimate vs actual timing. No email, no signup.",
+  path: "/free-samples/adhd-planner",
+  h1: "Long to-do lists do not survive contact with an ADHD brain.",
+  hook: "The complete daily page from the ADHD Planner, free: Top 3 only, time you can see.",
+  problem: [
+    "Most planners fail in the same place: a long to-do list, tiny boxes, and a fresh wave of guilt every time a day gets missed. So the planner gets abandoned, and the list lives in your head instead, where it interrupts everything.",
+    "This planner is built the other way around. Three priorities a day. Time you can see. A place to park every interrupting thought. Below is the complete daily page, exactly as it ships in the ADHD Planner. Print it, copy it into a notebook, or lay it out in your notes app. It works on its own.",
+  ],
+  sampleHeading: "Free sample: the daily page",
+  sampleIntro: [
+    "One day. Three things. Every daily page in the planner carries the same layout, and here is every part of it.",
+  ],
+  sample: [
+    {
+      heading: "My Top 3 today",
+      paragraphs: [
+        "Three is enough. Write the three things that would make today a good day if they were the only things that happened. Everything else you do is a bonus, never a debt.",
+      ],
+      items: [{ text: "1." }, { text: "2." }, { text: "3." }],
+    },
+    {
+      heading: "Now / Next",
+      paragraphs: [
+        "The box holds two things only: what you are doing now, and the one thing after it. When Next becomes Now, choose a new Next.",
+      ],
+      items: [
+        { lead: "Now:", text: "the one thing in front of you" },
+        { lead: "Next:", text: "the one thing after it, and nothing else" },
+      ],
+    },
+    {
+      heading: "The time strip",
+      paragraphs: [
+        "Down the side of the page runs a strip of hours, 6am to 10pm. Shade it as the day goes, or block out where things sit. Seeing time is easier than feeling it, and a shaded strip shows you where the day actually went.",
+      ],
+    },
+    {
+      heading: "How long will it really take?",
+      paragraphs: [
+        "Before a task, write how long you think it will take. After, write how long it really took. No judgement. Just data. Your guesses get better.",
+      ],
+      table: {
+        columns: ["Task", "I think", "It took"],
+        rows: [
+          ["", "", ""],
+          ["", "", ""],
+          ["", "", ""],
+        ],
+      },
+    },
+    {
+      heading: "Brain dump",
+      paragraphs: [
+        "A thought pops up mid-task? Write it in the brain dump box at the bottom of the page, then go back to what you were doing. It is saved. You do not have to hold it.",
+      ],
+    },
+    {
+      heading: "Body basics",
+      paragraphs: [
+        "One check row across the day: water, food, meds, movement, outside. Tick them off as you go. A lot of stuck days are an empty tank, and the row tells you before the day does.",
+      ],
+    },
+  ],
+  sampleNote:
+    "Missed a day? Turn the page. A fresh day page is the restart, and nothing in the planner keeps score of the gap.",
+  kitName: "ADHD Planner",
+  kitInside: [
+    "The daily page (7 included): Top 3 priorities, visual time strip from 6am to 10pm, Now / Next box, estimate vs actual boxes, brain dump box, body basics check row",
+    "The weekly page (4 included): sorts the week into Must, Could and Skip, so skipping is a decision you make on purpose",
+    "Brain Dump page and two Park It pages for mid-task thoughts",
+    "Dopamine Menu: your own ready list of quick sparks, proper breaks and big rewards",
+    "Never Miss Twice habit page: track up to three small habits over two weeks, with the rule printed on the page",
+    "Two Project Breaker pages that turn one big, stuck task into tiny steps, plus a Monthly Reset page",
+    "A 24 page printable PDF in A4. Print the pages you need as often as you need them, or use it in GoodNotes or Notability. Undated, so it never expires",
+  ],
+  priceLine: `NZ$24 on Etsy. ${SALE_LINE}.`,
+  offerLinks: [
+    {
+      label: "Get the full planner on Etsy",
+      href: "https://www.etsy.com/nz/listing/4647577194/adhd-planner-printable-pdf-daily-weekly",
+    },
+  ],
+  faqs: [
+    {
+      question: "Can I just use this one page?",
+      answer:
+        "Yes. The daily page is the whole system in miniature: Top 3, Now and Next, visible time, estimate vs actual, and a place to park thoughts. The full planner adds the weekly sort, habit tracking and project pages around it.",
+    },
+    {
+      question: "What if I miss days?",
+      answer:
+        "Then you turn the page and start the next one. The planner is undated, every page works on its own, and the habit rule printed in it is never miss twice: one miss is life, you just tick the next box.",
+    },
+    {
+      question: "Is it printable and digital?",
+      answer:
+        "Both. It is an A4 PDF you can print as often as you like, and it imports into tablet notes apps such as GoodNotes and Notability.",
+    },
+  ],
+};
+
+export const chickenEggTrackerSample: FreeSamplePage = {
+  title: "Free Sample: The Egg Log From the Chicken Flock & Egg Tracker | SnapPost Pro",
+  description:
+    "One complete piece of the Chicken Flock & Egg Tracker, free: the daily egg log that turns a day's collection into income, with its example rows. No email, no signup.",
+  path: "/free-samples/chicken-egg-tracker",
+  h1: "Feed keeps going up. Nobody can tell you what an egg costs.",
+  hook: "The daily egg log from the Chicken Flock & Egg Tracker, free, example rows included.",
+  problem: [
+    "A bag of feed here, a bale of straw there, eggs out the gate to neighbours, and at the end of the season the same question: did the flock pay for itself, or did it quietly cost a fortune? Most keepers guess, because the numbers live in three different places, or nowhere.",
+    "It starts with one honest page: a log of every day's eggs. Below is the Egg Log from the Chicken Flock & Egg Tracker, complete, with the example rows that ship inside the file so you can see exactly how a filled-in week reads.",
+  ],
+  sampleHeading: "Free sample: the egg log",
+  sampleIntro: [
+    "One row for each day you collect. Type in the eggs collected, any broken or cracked, how many you kept for home, and how many dozen you sold. The income works itself out from your price per dozen.",
+  ],
+  sample: [
+    {
+      table: {
+        columns: ["Date", "Eggs collected", "Broken / cracked", "Kept for home", "Sold (dozens)", "Income ($)", "Notes"],
+        rows: [
+          ["8 Dec 2026", "14", "1", "6", "0", "0", "EXAMPLE - quiet day, none sold"],
+          ["15 Dec 2026", "16", "0", "4", "1", "8", "EXAMPLE - one dozen to a neighbour"],
+          ["20 Dec 2026", "18", "2", "6", "1", "8", "EXAMPLE - two cracked in the nest box"],
+          ["23 Dec 2026", "15", "1", "3", "1", "8", "EXAMPLE - one dozen sold at the gate"],
+        ],
+      },
+    },
+    {
+      heading: "How to run it",
+      ordered: true,
+      items: [
+        { text: "One row a day, filled in when you collect. Thirty seconds at the coop door beats an hour of guessing at the end of the month." },
+        { text: "Count the broken ones. They are part of the real cost of an egg, and a rising broken count is often the first sign something in the coop needs fixing." },
+        { text: "Set your price per dozen once, on the Settings page. Every income figure in the log reads from that one cell." },
+        { text: "Write the notes. Quiet day, gate sale, broody hen. The notes are what turn a column of numbers into the story of your season." },
+      ],
+    },
+  ],
+  sampleNote:
+    "The example income figures use the file's example price of $8 a dozen, the price set on its Settings page. In the full tracker this page feeds the Dashboard on its own: eggs this month, eggs in the last 7 days, egg income, and eggs per bird per week.",
+  kitName: "Chicken Flock & Egg Tracker",
+  kitInside: [
+    "Dashboard: eggs this month, eggs in the last 7 days, total eggs, dozens sold, egg income, total costs, cost per egg, profit, flock size and eggs per bird per week, all on one screen",
+    "Egg Log: one row per day for eggs collected, broken or cracked, kept for home and dozens sold, with income worked out from your price per dozen",
+    "Flock page: every bird with its name or tag, breed, hatch date and status (Laying, Young, Broody, Retired, Gone)",
+    "Costs log: every feed, bedding and supply purchase, so the cost per egg figure stays honest",
+    "Settings page: set your price per dozen once and the whole workbook uses it",
+    "One XLSX file that works in Google Sheets (free) and Microsoft Excel. Type only in the yellow cells; every grey cell calculates itself",
+  ],
+  priceLine: `NZ$19 on Etsy. ${SALE_LINE}.`,
+  offerLinks: [
+    {
+      label: "Get the full tracker on Etsy",
+      href: "https://www.etsy.com/nz/listing/4647576426/chicken-flock-and-egg-tracker",
+    },
+  ],
+  faqs: [
+    {
+      question: "Is this sample the real thing?",
+      answer:
+        "Yes. The table above is the Egg Log page of the tracker exactly as it ships, example rows included. In the file, the Income column is a formula that multiplies your dozens sold by the price per dozen you set once.",
+    },
+    {
+      question: "Do I need Excel to use the tracker?",
+      answer:
+        "No. The file works in Google Sheets, which is free, and in Microsoft Excel. There is no app, no subscription and no account to sign up for.",
+    },
+    {
+      question: "How does the tracker work out cost per egg?",
+      answer:
+        "The Costs page logs every feed and supply purchase. The Dashboard divides your total costs by the eggs collected, so the cost per egg stays honest instead of hopeful.",
+    },
+  ],
+};
+
+export const cleaningKitSample: FreeSamplePage = {
+  title: "Free Sample: Before and After Post From the Cleaning Business Template Kit | SnapPost Pro",
+  description:
+    "One complete template from the Cleaning Business Template Kit, free: the Before and After social post with its ready to copy caption. No email, no signup.",
+  path: "/free-samples/cleaning-business-kit",
+  h1: "Your before and after photos are sitting in your phone, unposted.",
+  hook: "The complete Before and After post template from the Cleaning Business Template Kit, free.",
+  problem: [
+    "Every cleaner has the photos. The kitchen that came up sparkling, the oven you would not believe. They sit in the camera roll because posting them means designing something, writing something, and finding ten spare minutes that a cleaning day never has. So the best proof of your work never leaves your phone.",
+    "Below is one complete template from the Cleaning Business Template Kit, the Before and After post, exactly as it ships: the layout, the caption written for you, and the tip that comes with it. Fill in three brackets and post it today.",
+  ],
+  sampleHeading: "Free sample: the Before and After post",
+  sampleIntro: [
+    "Social post template 1 of 6 in the kit. Two photo boxes side by side, labelled BEFORE and AFTER, your own photos dropped in, and this caption underneath, ready to copy.",
+  ],
+  sample: [
+    {
+      heading: "The caption, ready to copy",
+      paragraphs: [
+        "\"Another [Suburb] kitchen sparkling again. Yours could look like this too. Book your clean on [Phone] or at [Website].\"",
+        "The page footer carries your details on every post: [Your Business Name] | [Phone] | [Instagram Handle].",
+      ],
+    },
+    {
+      heading: "The tip that ships with it",
+      paragraphs: [
+        "Use a real photo of your own work. Real photos book more cleans than stock photos ever will.",
+      ],
+    },
+    {
+      heading: "How the kit pages work",
+      ordered: true,
+      items: [
+        { text: "Open the file in Canva, PowerPoint or Google Slides. Every word and colour stays editable." },
+        { text: "Fill in the brackets: anything in [square brackets] is waiting for your details. Find and Replace does them all at once." },
+        { text: "Drop your own before and after photos into the marked boxes and add your logo." },
+        { text: "Export the page as an image for Facebook and Instagram, or print the paperwork pages for clients." },
+      ],
+    },
+  ],
+  sampleNote:
+    "Change the teal to your brand colour in a couple of clicks, swap the fonts, and delete any page you do not need. The design is a starting point, never a rule book.",
+  kitName: "Cleaning Business Template Kit",
+  kitInside: [
+    "Six social media post templates: Before and After, Client Testimonial, Price Special, Booking Reminder, Meet the Team and Seasonal Offer, each with its caption written",
+    "A one page price list: regular cleans, deep cleans, end of lease and move in cleans, plus oven, window and fridge add-ons",
+    "A booking confirmation page with service, date, arrival window and a short how to get ready list for the client",
+    "A thank you card that asks for a review and invites the client to book their next clean",
+    "Cover and how to use pages that walk you through editing, including filling every placeholder at once with Find and Replace",
+    "Editable PowerPoint (PPTX) file that also edits in Canva and Google Slides, plus a print-ready PDF. 11 pages, A4",
+  ],
+  priceLine: `NZ$29 on Etsy, or US$17 on Gumroad. ${SALE_LINE} on Etsy.`,
+  offerLinks: [
+    {
+      label: "Get the full kit on Etsy",
+      href: "https://www.etsy.com/nz/listing/4647605011/cleaning-business-template-kit-editable",
+    },
+    {
+      label: "Get the full kit on Gumroad",
+      href: "https://creativeassetslab.gumroad.com/l/nvjhxl",
+    },
+  ],
+  closing:
+    "And when the posting itself is the part you never get to: SnapPost Pro turns one photo of a finished clean into a branded Facebook post with the caption written for you. That is the same before and after photo, posted the same day, at snappostpro.com/preview.",
+  faqs: [
+    {
+      question: "Is this sample the real template?",
+      answer:
+        "Yes. The layout, the caption and the tip above are template 1 of 6 exactly as it ships in the kit. The kit file itself adds the designed page, ready to drop your photos into.",
+    },
+    {
+      question: "What do I need to edit the kit?",
+      answer:
+        "Any one of Canva (free), PowerPoint or Google Slides. The kit is a PowerPoint file, and every heading, paragraph and placeholder is real editable text. Nothing is locked or flattened into a picture.",
+    },
+    {
+      question: "Can I change the colours to match my business?",
+      answer:
+        "Yes. The kit uses one design system across every page, deep teal and aqua on warm cream, and you can change it to your brand colour in a couple of clicks.",
+    },
+  ],
+};
+
+export const FREE_SAMPLE_PAGES: readonly FreeSamplePage[] = [
+  tradieTrackerSample,
+  airbnbWelcomeBookSample,
+  adhdPlannerSample,
+  chickenEggTrackerSample,
+  cleaningKitSample,
+];
+
+export const FREE_SAMPLES_HUB_PATH = "/free-samples";

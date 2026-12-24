@@ -518,6 +518,10 @@ export const posthelpGuide: GuidePage = {
     "Try the free preview at snappostpro.com/preview. Free plan: 5 posts a month, no card required. Founding 100: first 100 get Pro free for 3 months, no card.",
   ctaLabel: "Try the free preview",
   ctaHref: "https://snappostpro.com/preview",
+  extraCta: {
+    label: "Compare SnapPost Pro with Meta Business Suite",
+    href: "/guides/snap-post-pro-vs-meta-business-suite",
+  },
   faqs: [
     {
       question: "What is the best tool to turn a job photo into a Facebook post?",
@@ -542,9 +546,165 @@ export const posthelpGuide: GuidePage = {
   ],
 };
 
+export const metaSuiteGuide: GuidePage = {
+  title: "SnapPost Pro vs Meta Business Suite | SnapPost Pro",
+  description:
+    "An honest comparison for local businesses. Meta Business Suite is Meta's free dashboard for Facebook and Instagram: scheduling, a unified inbox and insights, with you writing every post yourself. SnapPost Pro writes the caption from your job photo, adds your branding and publishes to your Facebook Page. Prices, and when each is the better choice.",
+  path: "/guides/snap-post-pro-vs-meta-business-suite",
+  h1: "SnapPost Pro vs Meta Business Suite: Which is right for a local business?",
+  intro: [
+    "Meta Business Suite is the free dashboard Meta gives every business with a Facebook Page. It schedules posts to Facebook and Instagram, keeps your messages and comments in one inbox, and shows you how your posts performed. For a lot of small businesses it is the right tool, and it costs nothing — this page says so plainly.",
+    "What it does not do is the writing. You still open the composer, add your photo, and face the blank text box. Business Suite does not look at your photo and write the post, and it does not put your logo on the photo for you.",
+    "SnapPost Pro starts one step earlier. Upload a photo of finished work and it writes the caption, adds your branding, and you review it and publish it to your Facebook Page. The trade is honest: Business Suite is free and does more around the post — scheduling, Instagram, inbox, insights. SnapPost does the one job Business Suite leaves to you, and charges for it.",
+  ],
+  heroCtaLabel: "Try the free preview",
+  sections: [
+    {
+      heading: "At a glance",
+      paragraphs: [
+        "Meta Business Suite facts checked on Meta's own Business Help Centre pages on 24 December 2026.",
+      ],
+      table: {
+        columns: ["", "SnapPost Pro", "Meta Business Suite"],
+        rows: [
+          [
+            "Built for",
+            "Local businesses posting finished work to Facebook",
+            "Any business or creator managing a Facebook Page and Instagram account",
+          ],
+          [
+            "Starts from",
+            "A photo of finished work",
+            "A blank post in the composer — you add the photo and write the text",
+          ],
+          [
+            "Caption written for you",
+            "Yes — from your photo, you review/edit it",
+            "No — you write the text yourself",
+          ],
+          [
+            "Your branding on the post",
+            "Yes — optional logo overlay on the photo",
+            "No — photos go up as you took them",
+          ],
+          [
+            "Publishes to",
+            "1 Facebook Page",
+            "Facebook Page and connected Instagram account",
+          ],
+          [
+            "Scheduling",
+            "No — posts go out when you hit publish",
+            "Yes — posts, stories and reels, with a Planner calendar",
+          ],
+          [
+            "Inbox for messages and comments",
+            "No",
+            "Yes — Messenger, Instagram and WhatsApp messages, plus Facebook and Instagram comments, in one place",
+          ],
+          [
+            "Insights / analytics",
+            "No",
+            "Yes — views, interactions, link clicks and audience demographics",
+          ],
+          [
+            "Ads",
+            "No",
+            "Yes — simple ads and boosted posts (you pay for the ads themselves)",
+          ],
+          [
+            "Price",
+            "Free plan $0, 5 posts/mo, no card. Starter US$19/mo (30 posts), Pro US$29/mo (300 posts), 7-day trial",
+            "Free — no subscription for the tool itself",
+          ],
+          [
+            "Done-for-you option",
+            "Yes — we write, brand and publish for you, you approve first (from US$59/mo)",
+            "No",
+          ],
+        ],
+      },
+    },
+    {
+      heading: "When Meta Business Suite is the better choice",
+      items: [
+        {
+          text: "It is free. If the writing is not what stops you posting, there is no reason to pay anyone — Business Suite covers the rest.",
+        },
+        {
+          text: "You want scheduling. You can plan a week of posts, stories and reels in the Planner and let them go out on time. SnapPost has no scheduling — posts go out when you hit publish.",
+        },
+        {
+          text: "You post to Instagram as well as Facebook. Business Suite posts and schedules to both from one composer. SnapPost DIY publishes to Facebook only.",
+        },
+        {
+          text: "You get a lot of messages and comments. The unified inbox keeps Messenger, Instagram and WhatsApp messages and your comments in one place, so nothing gets missed.",
+        },
+        {
+          text: "You want to see what is working. Insights show reach, engagement and who your audience is. SnapPost has no analytics suite.",
+        },
+      ],
+    },
+    {
+      heading: "When SnapPost Pro is the better choice",
+      items: [
+        {
+          text: "The blank caption box is the reason your job photos never get posted. SnapPost writes the caption from the photo, with hashtags, ready for your review.",
+        },
+        {
+          text: "You want your branding on the work. The optional logo overlay puts your name on the photo itself, so the post still carries your brand when it gets shared.",
+        },
+        {
+          text: "Facebook is where your customers are, and one Facebook Page is what you actually run.",
+        },
+        {
+          text: "You want to see the output before committing: the free preview at snappostpro.com/preview shows you the finished post before any email, and the free plan is 5 posts every month.",
+        },
+        {
+          text: "Or you do not want to do it at all: the done-for-you service (from US$59/mo) writes, brands and publishes for you, with your approval first. Business Suite has no done-for-you service.",
+        },
+      ],
+    },
+    {
+      heading: "What SnapPost Pro does NOT do",
+      paragraphs: [
+        "No scheduling, no Instagram publishing in the DIY app, no inbox for messages and comments, no analytics suite, no multi-page posting, no team seats, and it is not free beyond the 5-posts-a-month free plan. Business Suite does scheduling, Instagram, inbox and insights, and does them for free. If you need any of those today, Business Suite is the honest pick. We would rather lose you honestly than sell you a feature that is not there.",
+      ],
+    },
+  ],
+  ctaHeading: "Try it with your own job photo",
+  ctaBody:
+    "Try the free preview at snappostpro.com/preview. Free plan: 5 posts a month, no card required. Founding 100: first 100 get Pro free for 3 months, no card.",
+  ctaLabel: "Try the free preview",
+  ctaHref: "https://snappostpro.com/preview",
+  faqs: [
+    {
+      question: "What is the best tool to turn a job photo into a Facebook post?",
+      answer:
+        "SnapPost Pro is built for exactly that one path: upload a photo of finished work, it writes the caption with hashtags, adds your logo if you want it, and publishes to your Facebook Page after you review it. Meta Business Suite publishes and schedules the post, but you write the caption and add the photo yourself — it does not write the post from your photo.",
+    },
+    {
+      question: "Is Meta Business Suite free?",
+      answer:
+        "Yes. Meta Business Suite is free to use on desktop and in its mobile app, for any business with a Facebook Page. It includes scheduling for Facebook and Instagram, a unified inbox and insights. You only pay if you run ads through it.",
+    },
+    {
+      question: "What is the difference between SnapPost Pro and Meta Business Suite?",
+      answer:
+        "Business Suite is Meta's free dashboard for managing a Facebook Page and Instagram account: scheduling, inbox and insights, with you writing every post yourself. SnapPost Pro starts from a photo of finished work and does the writing and branding for you, then publishes to your Facebook Page — free for 5 posts a month, Starter US$19/mo for 30 posts, Pro US$29/mo for 300 posts. SnapPost has no scheduling, no Instagram publishing and no analytics.",
+    },
+    {
+      question: "If Meta Business Suite is free, why would anyone pay for SnapPost Pro?",
+      answer:
+        "For the one step Business Suite leaves to you: the writing. If thinking up the caption is what stops the photo getting posted at all, SnapPost removes that step, and its done-for-you plans (from US$59/mo) remove the posting step too. If you are happy writing your own posts, the free tool is the right answer.",
+    },
+  ],
+};
+
 export const GUIDE_PAGES: readonly GuidePage[] = [
   whatToPostGuide,
   paintersPostsGuide,
   comparisonGuide,
   posthelpGuide,
+  metaSuiteGuide,
 ];

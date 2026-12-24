@@ -50,6 +50,7 @@ export const KNOWN_CLIENT_PATHS: readonly string[] = [
   "/guides/facebook-post-ideas-for-painters",
   "/guides/snap-post-pro-vs-buffer-canva-hootsuite",
   "/guides/snap-post-pro-vs-posthelp",
+  "/guides/snap-post-pro-vs-meta-business-suite",
   "/privacy",
   "/terms",
   "/data-deletion",

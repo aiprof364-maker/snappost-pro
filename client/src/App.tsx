@@ -64,6 +64,7 @@ const FreeSampleChickenEggTracker = lazy(
 const FreeSampleCleaningKit = lazy(
   () => import("./pages/FreeSampleCleaningKit")
 );
+const FreeSampleGbpKit = lazy(() => import("./pages/FreeSampleGbpKit"));
 const Terms = lazy(() => import("./pages/Terms"));
 const DataDeletion = lazy(() => import("./pages/DataDeletion"));
 const NotFound = lazy(() => import("./pages/NotFound"));
@@ -160,6 +161,10 @@ function Router() {
         <Route
           path={"/free-samples/cleaning-business-kit"}
           component={FreeSampleCleaningKit}
+        />
+        <Route
+          path={"/free-samples/google-business-profile-kit"}
+          component={FreeSampleGbpKit}
         />
         <Route path={"/privacy"} component={Privacy} />
         <Route path={"/terms"} component={Terms} />

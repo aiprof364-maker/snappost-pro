@@ -7,6 +7,17 @@ export type FreeSampleOfferLink = {
 };
 
 /**
+ * An optional step-up offer shown after a page's own offer: a bigger set
+ * that contains this page's kit, for the reader who wants the whole system
+ * rather than the one kit.
+ */
+export type FreeSampleStepUp = {
+  heading: string;
+  paragraphs: string[];
+  offerLinks: FreeSampleOfferLink[];
+};
+
+/**
  * A free pre-sell page for one of the Copy Plan kits. The page gives the
  * reason before the price: the problem in the owner's own words, one
  * complete piece of the kit free on the page, then the offer for the full
@@ -34,6 +45,8 @@ export type FreeSamplePage = {
   /** Short price line for the sticky buy bar, e.g. "NZ$29 on Etsy". */
   priceShort: string;
   offerLinks: FreeSampleOfferLink[];
+  /** Step-up offer rendered after this page's own offer, where one applies. */
+  stepUp?: FreeSampleStepUp;
   closing?: string;
   faqs: readonly TradeFaq[];
 };
@@ -543,6 +556,39 @@ export const cleaningKitSample: FreeSamplePage = {
   ],
 };
 
+/**
+ * The five-kit bundle sold on Gumroad and Etsy, presented on the
+ * /free-samples hub as the complete set and as the step-up on the Google
+ * Business Profile kit page, the one bundle kit with a sample page here.
+ */
+export const MARKETING_KIT_BUNDLE: {
+  name: string;
+  kits: string[];
+  priceLine: string;
+  offerLinks: FreeSampleOfferLink[];
+} = {
+  name: "The Small Business Marketing Kit Bundle",
+  kits: [
+    "Google Business Profile Template Kit",
+    "Google Review Request Pack",
+    "Old School Job-Getting Kit",
+    "Post Without the Second Job",
+    "Before You Spend Another Dollar on Ads",
+  ],
+  priceLine:
+    "US$49 on Gumroad, or NZ$79 on Etsy. Bought separately, the five kits come to US$85 on Gumroad and NZ$145 on Etsy, so the bundle saves US$36 / NZ$66.",
+  offerLinks: [
+    {
+      label: "Get the bundle on Gumroad",
+      href: "https://creativeassetslab.gumroad.com/l/small-business-marketing-kit-bundle",
+    },
+    {
+      label: "Get the bundle on Etsy",
+      href: "https://www.etsy.com/listing/4649158513/the-small-business-marketing-kit-bundle",
+    },
+  ],
+};
+
 export const gbpKitSample: FreeSamplePage = {
   title:
     "Free Sample: The Trades Description Template From the Google Business Profile Template Kit | SnapPost Pro",
@@ -603,6 +649,14 @@ export const gbpKitSample: FreeSamplePage = {
       href: "https://www.etsy.com/nz/listing/4649072436/the-google-business-profile-template-kit",
     },
   ],
+  stepUp: {
+    heading: "Or get all five kits",
+    paragraphs: [
+      "This kit is one of five in The Small Business Marketing Kit Bundle: the Google Business Profile Template Kit, the Google Review Request Pack, the Old School Job-Getting Kit, Post Without the Second Job, and Before You Spend Another Dollar on Ads.",
+      MARKETING_KIT_BUNDLE.priceLine,
+    ],
+    offerLinks: MARKETING_KIT_BUNDLE.offerLinks,
+  },
   closing:
     "Want the description written for you instead? The free Google Business Profile description generator on this site builds one from these same templates when you fill in a short form: snappostpro.com/free-google-business-description-generator.",
   faqs: [

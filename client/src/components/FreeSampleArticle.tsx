@@ -87,6 +87,81 @@ function SampleSection({ section, index }: { section: GuideSection; index: numbe
   );
 }
 
+/**
+ * The one buy block for a kit, repeated identically down the page: after the
+ * free sample, inside the offer card, and after the questions. Same wording,
+ * same links, every time, with the guarantee stated at the button.
+ */
+function OfferButtons({ page, onPrimary }: { page: FreeSamplePage; onPrimary?: boolean }) {
+  return (
+    <>
+      <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
+        {page.offerLinks.map((link, index) =>
+          index === 0 ? (
+            <a key={link.href} href={link.href} className="inline-flex">
+              <Button
+                size="lg"
+                variant={onPrimary ? "secondary" : "default"}
+                className="gap-2 px-8 py-6 text-base font-bold"
+              >
+                {link.label} <ArrowRight className="h-5 w-5" />
+              </Button>
+            </a>
+          ) : (
+            <a
+              key={link.href}
+              href={link.href}
+              className="text-base font-semibold underline"
+            >
+              {link.label}
+            </a>
+          )
+        )}
+      </div>
+      <p className="mt-4 text-sm font-medium">
+        Instant download · 30-day money-back guarantee
+      </p>
+    </>
+  );
+}
+
+function OfferCta({ page }: { page: FreeSamplePage }) {
+  return (
+    <div className="rounded-3xl border border-border bg-muted/20 px-6 py-10 text-center sm:px-10">
+      <h2 className="font-display text-2xl font-bold sm:text-3xl">
+        Get the full kit: {page.kitName}
+      </h2>
+      <p className="mx-auto mt-4 max-w-2xl leading-7 text-muted-foreground">
+        {page.priceLine} The sample above is free. The full kit is the rest of
+        the system, ready to use today.
+      </p>
+      <OfferButtons page={page} />
+    </div>
+  );
+}
+
+function StickyBuyBar({ page }: { page: FreeSamplePage }) {
+  const primary = page.offerLinks[0];
+  if (!primary) return null;
+  return (
+    <div className="sticky bottom-0 z-40 border-t border-border bg-background/95 backdrop-blur">
+      <div className="container flex max-w-3xl items-center justify-between gap-4 py-3">
+        <div className="min-w-0">
+          <p className="truncate text-sm font-semibold">{page.kitName}</p>
+          <p className="truncate text-xs text-muted-foreground">
+            {page.priceShort} · 30-day money-back guarantee
+          </p>
+        </div>
+        <a href={primary.href} className="shrink-0">
+          <Button className="gap-2">
+            {primary.label} <ArrowRight className="h-4 w-4" />
+          </Button>
+        </a>
+      </div>
+    </div>
+  );
+}
+
 export default function FreeSampleArticle({ page }: { page: FreeSamplePage }) {
   useTradePageMetadata({
     title: page.title,
@@ -147,11 +222,21 @@ export default function FreeSampleArticle({ page }: { page: FreeSamplePage }) {
           </div>
         </section>
 
+        <section className="py-10">
+          <div className="container max-w-3xl">
+            <OfferCta page={page} />
+          </div>
+        </section>
+
         <section className="py-12">
           <div className="container max-w-3xl">
             <h2 className="font-display text-2xl font-bold sm:text-3xl">
               What the full kit adds: {page.kitName}
             </h2>
+            <p className="mt-4 leading-7 text-foreground/90">
+              <strong>Already yours, free above:</strong> {page.sampleName},
+              complete. The full kit adds everything below.
+            </p>
             <ul className="mt-4 list-disc space-y-3 pl-6 leading-7 text-foreground/90">
               {page.kitInside.map(item => (
                 <li key={item.slice(0, 40)}>{item}</li>
@@ -170,29 +255,7 @@ export default function FreeSampleArticle({ page }: { page: FreeSamplePage }) {
                 {page.priceLine} Instant download, ready straight after
                 purchase.
               </p>
-              <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
-                {page.offerLinks.map((link, index) =>
-                  index === 0 ? (
-                    <a key={link.href} href={link.href} className="inline-flex">
-                      <Button
-                        size="lg"
-                        variant="secondary"
-                        className="gap-2 px-8 py-6 text-base font-bold"
-                      >
-                        {link.label} <ArrowRight className="h-5 w-5" />
-                      </Button>
-                    </a>
-                  ) : (
-                    <a
-                      key={link.href}
-                      href={link.href}
-                      className="text-base font-semibold underline"
-                    >
-                      {link.label}
-                    </a>
-                  )
-                )}
-              </div>
+              <OfferButtons page={page} onPrimary />
             </div>
             {page.closing ? (
               <p className="mx-auto mt-8 max-w-3xl leading-7 text-muted-foreground">
@@ -226,7 +289,14 @@ export default function FreeSampleArticle({ page }: { page: FreeSamplePage }) {
             </Accordion>
           </div>
         </section>
+
+        <section className="pb-16 md:pb-20">
+          <div className="container max-w-3xl">
+            <OfferCta page={page} />
+          </div>
+        </section>
       </main>
+      <StickyBuyBar page={page} />
       <SiteFooter />
     </div>
   );

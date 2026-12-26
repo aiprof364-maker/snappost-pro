@@ -23,7 +23,7 @@ const HUB_FAQS: readonly TradeFaq[] = [
   {
     question: "What do the full kits cost?",
     answer:
-      "Between NZ$19 and NZ$29 on Etsy, with a 30% launch sale running until 23 January 2027. The Cleaning Business Template Kit and the Google Business Profile Template Kit are also on Gumroad at US$17. Each sample page links to its kit.",
+      "Between NZ$19 and NZ$29 on Etsy, with a 30% launch sale running until 23 January 2027. The Cleaning Business Template Kit and the Google Business Profile Template Kit are also on Gumroad at US$17. Each sample page links to its kit, and every kit comes with a 30-day money-back guarantee.",
   },
 ];
 

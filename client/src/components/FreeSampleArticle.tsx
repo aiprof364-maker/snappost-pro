@@ -11,6 +11,7 @@ import { useTradePageMetadata } from "@/lib/pageSeo";
 import type { GuideSection } from "@shared/guidePages";
 import {
   FREE_SAMPLES_HUB_PATH,
+  type FreeSampleOfferLink,
   type FreeSamplePage,
 } from "@shared/freeSamplePages";
 import { ArrowLeft, ArrowRight } from "lucide-react";
@@ -92,11 +93,17 @@ function SampleSection({ section, index }: { section: GuideSection; index: numbe
  * free sample, inside the offer card, and after the questions. Same wording,
  * same links, every time, with the guarantee stated at the button.
  */
-function OfferButtons({ page, onPrimary }: { page: FreeSamplePage; onPrimary?: boolean }) {
+function OfferButtons({
+  links,
+  onPrimary,
+}: {
+  links: readonly FreeSampleOfferLink[];
+  onPrimary?: boolean;
+}) {
   return (
     <>
       <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
-        {page.offerLinks.map((link, index) =>
+        {links.map((link, index) =>
           index === 0 ? (
             <a key={link.href} href={link.href} className="inline-flex">
               <Button
@@ -135,7 +142,32 @@ function OfferCta({ page }: { page: FreeSamplePage }) {
         {page.priceLine} The sample above is free. The full kit is the rest of
         the system, ready to use today.
       </p>
-      <OfferButtons page={page} />
+      <OfferButtons links={page.offerLinks} />
+    </div>
+  );
+}
+
+/**
+ * The step-up block, rendered after a page's own offer on pages whose data
+ * carries one: the bigger set this kit belongs to, at its bundle price.
+ */
+function StepUpCta({ page }: { page: FreeSamplePage }) {
+  const stepUp = page.stepUp;
+  if (!stepUp) return null;
+  return (
+    <div className="rounded-3xl border border-border bg-muted/20 px-6 py-10 text-center sm:px-10">
+      <h2 className="font-display text-2xl font-bold sm:text-3xl">
+        {stepUp.heading}
+      </h2>
+      {stepUp.paragraphs.map(paragraph => (
+        <p
+          key={paragraph.slice(0, 40)}
+          className="mx-auto mt-4 max-w-2xl leading-7 text-muted-foreground"
+        >
+          {paragraph}
+        </p>
+      ))}
+      <OfferButtons links={stepUp.offerLinks} />
     </div>
   );
 }
@@ -255,7 +287,7 @@ export default function FreeSampleArticle({ page }: { page: FreeSamplePage }) {
                 {page.priceLine} Instant download, ready straight after
                 purchase.
               </p>
-              <OfferButtons page={page} onPrimary />
+              <OfferButtons links={page.offerLinks} onPrimary />
             </div>
             {page.closing ? (
               <p className="mx-auto mt-8 max-w-3xl leading-7 text-muted-foreground">
@@ -295,6 +327,14 @@ export default function FreeSampleArticle({ page }: { page: FreeSamplePage }) {
             <OfferCta page={page} />
           </div>
         </section>
+
+        {page.stepUp ? (
+          <section className="pb-16 md:pb-20">
+            <div className="container max-w-3xl">
+              <StepUpCta page={page} />
+            </div>
+          </section>
+        ) : null}
       </main>
       <StickyBuyBar page={page} />
       <SiteFooter />

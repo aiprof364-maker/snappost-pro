@@ -1,9 +1,11 @@
 import SiteFooter from "@/components/SiteFooter";
 import SiteHeader from "@/components/SiteHeader";
+import { Button } from "@/components/ui/button";
 import { useTradePageMetadata } from "@/lib/pageSeo";
 import {
   FREE_SAMPLE_PAGES,
   FREE_SAMPLES_HUB_PATH,
+  MARKETING_KIT_BUNDLE,
 } from "@shared/freeSamplePages";
 import type { TradeFaq } from "@shared/tradeLandingPages";
 import { ArrowRight } from "lucide-react";
@@ -77,6 +79,53 @@ export default function FreeSamplesHub() {
                 </p>
               </div>
             ))}
+          </div>
+        </section>
+
+        <section className="pb-16 md:pb-20">
+          <div className="container max-w-3xl">
+            <div className="rounded-3xl border border-border bg-muted/20 px-6 py-7 sm:px-8">
+              <h2 className="font-display text-2xl font-bold">
+                The complete set: {MARKETING_KIT_BUNDLE.name}
+              </h2>
+              <p className="mt-3 leading-7 text-muted-foreground">
+                Five of our kits work as one set for a small business that
+                needs to be found, reviewed and posted about:
+              </p>
+              <ul className="mt-4 list-disc space-y-2 pl-6 leading-7 text-muted-foreground">
+                {MARKETING_KIT_BUNDLE.kits.map(kit => (
+                  <li key={kit}>{kit}</li>
+                ))}
+              </ul>
+              <p className="mt-4 leading-7 text-muted-foreground">
+                {MARKETING_KIT_BUNDLE.priceLine}
+              </p>
+              <div className="mt-6 flex flex-wrap items-center gap-4">
+                {MARKETING_KIT_BUNDLE.offerLinks.map((link, index) =>
+                  index === 0 ? (
+                    <a key={link.href} href={link.href} className="inline-flex">
+                      <Button
+                        size="lg"
+                        className="gap-2 px-8 py-6 text-base font-bold"
+                      >
+                        {link.label} <ArrowRight className="h-5 w-5" />
+                      </Button>
+                    </a>
+                  ) : (
+                    <a
+                      key={link.href}
+                      href={link.href}
+                      className="text-base font-semibold underline"
+                    >
+                      {link.label}
+                    </a>
+                  )
+                )}
+              </div>
+              <p className="mt-4 text-sm font-medium">
+                Instant download · 30-day money-back guarantee
+              </p>
+            </div>
           </div>
         </section>
       </main>

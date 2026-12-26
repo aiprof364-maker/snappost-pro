@@ -467,12 +467,92 @@ export const cleaningKitSample: FreeSamplePage = {
   ],
 };
 
+export const gbpKitSample: FreeSamplePage = {
+  title:
+    "Free Sample: The Trades Description Template From the Google Business Profile Template Kit | SnapPost Pro",
+  description:
+    "One complete template from the Google Business Profile Template Kit, free: the trades and home services description, counted to fit Google's 750 character limit, ready to fill in and paste. No email, no signup.",
+  path: "/free-samples/google-business-profile-kit",
+  h1: "Your Google profile is the first listing customers see. Most leave the description blank.",
+  hook: "One complete description template from the Google Business Profile Template Kit, free: the trades and home services one.",
+  problem: [
+    "When a customer searches for what you do, your Google Business Profile is the listing they find first: your phone number they can tap, your hours, your photos and your reviews, sitting above the ordinary search results. And on most profiles the description field, the one place you get to say in your own words why they should call you, sits empty, because writing it means starting from a blank box and guessing at Google's rules.",
+    "Below is one complete template from the Google Business Profile Template Kit, the trades and home services description, exactly as it ships. Fill in the brackets with your own details and paste it into your profile today. It is counted to fit Google's 750 character limit, with room to spare once your own words go in.",
+  ],
+  sampleHeading: "Free sample: the trades and home services description template",
+  sampleIntro: [
+    "Template 1 of 6 in the kit. Every word in [square brackets] is a placeholder waiting for your details. The count under the template is the count as written, brackets included.",
+  ],
+  sample: [
+    {
+      paragraphs: [
+        "\"[Business Name] is a [trade] team based in [suburb], [city]. We handle [service 1], [service 2] and [service 3] for homes and small businesses across [service area]. Every job is quoted before we start, done by qualified staff, and backed by a written guarantee. Tidy work, honest timelines, and a real person on the phone when you call. Call [phone] or request a quote at [website].\"",
+        "As written: 383 of 750 characters.",
+      ],
+    },
+    {
+      heading: "How to run it",
+      ordered: true,
+      items: [
+        { text: "Replace every bracket with your own details. The first sentence carries the words customers type into Google, your trade and your place, so get those right first." },
+        { text: "Read it out loud once. If it sounds like a person wrote it, it is ready. If it sounds like an advert, cut the adjectives and keep the facts." },
+        { text: "Paste it into your profile under Edit profile, in the business information section, and save." },
+        { text: "Update it when the business changes: a new service, a new area, a new hours pattern. Two minutes, twice a year." },
+      ],
+    },
+  ],
+  sampleNote:
+    "The kit holds five more templates in the same pattern: food and hospitality, beauty, wellness and fitness, retail, property and events, and pet and care services. Each one is counted the same way, and each one follows the same rules: service and place first, plain words, and nothing in it you cannot back up today.",
+  kitName: "Google Business Profile Template Kit",
+  kitInside: [
+    "The 15 step setup sequence that finishes the whole profile properly in one sitting, in order",
+    "All six business description templates (trades, food, beauty and wellness, retail, property and events, pet and care), each counted and inside Google's 750 character limit, ready to fill in and paste",
+    "Services list templates worded the way customers type them into Google, with full worked examples for a plumber, a cafe and a hair salon",
+    "Google post templates for all three formats: What's New, Offer and Event, two worked examples of each with the character and title guidance for each",
+    "The photo checklist: logo, cover, exterior, interior, team, at work and finished work, in upload order, with sizes and a file naming pattern",
+    "Eight question and answer seeds with model answers: the questions customers ask Google about your business, answered once and kept current",
+    "Categories and attributes checklist, plus the common mistakes that hold profiles back: keyword-stuffed names, PO Box addresses, wrong primary categories and stale hours",
+    "An 11 page PDF, ready to print or keep open beside you while you work through the profile",
+  ],
+  priceLine: `US$17 on Gumroad, or NZ$29 on Etsy. ${SALE_LINE} on Etsy.`,
+  offerLinks: [
+    {
+      label: "Get the full kit on Gumroad",
+      href: "https://creativeassetslab.gumroad.com/l/mpvycn",
+    },
+    {
+      label: "Get the full kit on Etsy",
+      href: "https://www.etsy.com/nz/listing/4649072436/the-google-business-profile-template-kit",
+    },
+  ],
+  closing:
+    "Want the description written for you instead? The free Google Business Profile description generator on this site builds one from these same templates when you fill in a short form: snappostpro.com/free-google-business-description-generator.",
+  faqs: [
+    {
+      question: "Is this sample the real template?",
+      answer:
+        "Yes. The template above is template 1 of 6 exactly as it ships in the kit, brackets and character count included. The full kit adds the other five templates and the rest of the profile system around it.",
+    },
+    {
+      question: "Will my filled-in version fit Google's limit?",
+      answer:
+        "Yes, with room to spare. As written, brackets included, the template runs to 383 of Google's 750 characters. Real names, trades and services are shorter than the placeholders they replace, so a filled-in version lands close to that count. The kit counts every template the same way.",
+    },
+    {
+      question: "What if my business is not a trade?",
+      answer:
+        "Use the template closest to your business, or take the kit: it holds templates for food and hospitality, beauty, wellness and fitness, retail, property and events, and pet and care services, each written for the way those customers search.",
+    },
+  ],
+};
+
 export const FREE_SAMPLE_PAGES: readonly FreeSamplePage[] = [
   tradieTrackerSample,
   airbnbWelcomeBookSample,
   adhdPlannerSample,
   chickenEggTrackerSample,
   cleaningKitSample,
+  gbpKitSample,
 ];
 
 export const FREE_SAMPLES_HUB_PATH = "/free-samples";

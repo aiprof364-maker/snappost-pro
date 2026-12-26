@@ -23,7 +23,7 @@ const HUB_FAQS: readonly TradeFaq[] = [
   {
     question: "What do the full kits cost?",
     answer:
-      "Between NZ$19 and NZ$29 on Etsy, with a 30% launch sale running until 23 January 2027. The Cleaning Business Template Kit is also on Gumroad at US$17. Each sample page links to its kit.",
+      "Between NZ$19 and NZ$29 on Etsy, with a 30% launch sale running until 23 January 2027. The Cleaning Business Template Kit and the Google Business Profile Template Kit are also on Gumroad at US$17. Each sample page links to its kit.",
   },
 ];
 
@@ -31,7 +31,7 @@ export default function FreeSamplesHub() {
   useTradePageMetadata({
     title: "Free Samples From Our Kits | SnapPost Pro",
     description:
-      "One complete piece of each of our small business kits, free on the page: a tradie quote log, an Airbnb house rules page, an ADHD daily page, a chicken egg log, and a cleaning before and after post. No email, no signup.",
+      "One complete piece of each of our small business kits, free on the page: a tradie quote log, an Airbnb house rules page, an ADHD daily page, a chicken egg log, a cleaning before and after post, and a Google business description template. No email, no signup.",
     path: FREE_SAMPLES_HUB_PATH,
     faqs: HUB_FAQS,
   });

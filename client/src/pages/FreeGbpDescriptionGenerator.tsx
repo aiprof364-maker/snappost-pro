@@ -29,9 +29,7 @@ const PAGE_DESCRIPTION =
   "Pick your business type, fill in your details and get one finished Google Business Profile description inside Google's 750 character limit. Free, no signup, no email.";
 const PAGE_PATH = "/free-google-business-description-generator";
 
-// SWAP AFTER LISTING: point this at the Template Kit's own Gumroad product
-// page once the kit is listed. Until then it links to the storefront.
-const KIT_STOREFRONT_URL = "https://creativeassetslab.gumroad.com";
+const KIT_PRODUCT_URL = "https://creativeassetslab.gumroad.com/l/mpvycn";
 const REVIEW_PACK_URL = "https://creativeassetslab.gumroad.com/l/fugtcy";
 
 const FAQS: readonly TradeFaq[] = [
@@ -499,7 +497,7 @@ export default function FreeGbpDescriptionGenerator() {
                 and attributes checklist, and the 15-step setup order that
                 sequences the whole profile in one sitting. US$17.
               </p>
-              <a href={KIT_STOREFRONT_URL} className="mt-8 inline-flex">
+              <a href={KIT_PRODUCT_URL} className="mt-8 inline-flex">
                 <Button
                   size="lg"
                   variant="secondary"
@@ -509,6 +507,17 @@ export default function FreeGbpDescriptionGenerator() {
                 </Button>
               </a>
               <p className="mt-5 text-sm opacity-90">
+                Want to read one template in full first? The trades
+                description template from the kit is{" "}
+                <a
+                  href="/free-samples/google-business-profile-kit"
+                  className="underline"
+                >
+                  free on the sample page
+                </a>
+                .
+              </p>
+              <p className="mt-3 text-sm opacity-90">
                 Reviews are the other half of the profile. The companion{" "}
                 <a href={REVIEW_PACK_URL} className="underline">
                   Google Review Request Pack

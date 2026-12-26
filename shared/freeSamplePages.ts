@@ -22,6 +22,8 @@ export type FreeSamplePage = {
   /** The problem, in the owner's own words. */
   problem: string[];
   sampleHeading: string;
+  /** Short name of the free piece, used to mark it inside the contents stack. */
+  sampleName: string;
   sampleIntro: string[];
   /** The free sample itself, rendered as guide-style sections. */
   sample: GuideSection[];
@@ -29,12 +31,21 @@ export type FreeSamplePage = {
   kitName: string;
   kitInside: string[];
   priceLine: string;
+  /** Short price line for the sticky buy bar, e.g. "NZ$29 on Etsy". */
+  priceShort: string;
   offerLinks: FreeSampleOfferLink[];
   closing?: string;
   faqs: readonly TradeFaq[];
 };
 
 const SALE_LINE = "30% launch sale on now until 23 January 2027";
+
+/** The guarantee every kit carries, stated the same way on every page. */
+const GUARANTEE_FAQ: TradeFaq = {
+  question: "What if it is not right for me?",
+  answer:
+    "Every kit comes with a 30-day money-back guarantee. If it is not right for you, message us through the store you bought it from within 30 days of purchase and we will refund you in full.",
+};
 
 export const tradieTrackerSample: FreeSamplePage = {
   title: "Free Sample: The Quote Log From the Tradie Quote & Job Cost Tracker | SnapPost Pro",
@@ -48,6 +59,7 @@ export const tradieTrackerSample: FreeSamplePage = {
     "It starts with something smaller: knowing what happened to every quote you sent. Most owners cannot say how many quotes they sent last month, how many they won, or which ones they never followed up. That is the piece below. It is the Quotes page from the Tradie Quote & Job Cost Tracker, complete, with its example rows left in so you can see exactly how it works.",
   ],
   sampleHeading: "Free sample: the quote log",
+  sampleName: "The quote log (the Quotes page)",
   sampleIntro: [
     "One row for every quote you send, and what happened to it. Log the quote the day you send it, set a follow-up date, and mark it Won or Lost when you hear back. The two example rows below are the ones that ship inside the tracker.",
   ],
@@ -84,6 +96,7 @@ export const tradieTrackerSample: FreeSamplePage = {
     "One XLSX file that works in Google Sheets (free) and Microsoft Excel. Type only in the yellow cells; every grey cell calculates itself",
   ],
   priceLine: `NZ$29 on Etsy. ${SALE_LINE}.`,
+  priceShort: "NZ$29 on Etsy",
   offerLinks: [
     {
       label: "Get the full tracker on Etsy",
@@ -106,6 +119,17 @@ export const tradieTrackerSample: FreeSamplePage = {
       answer:
         "Each log page in the tracker has 30 rows ready, and you can add more rows as you go. The formulas carry down.",
     },
+    {
+      question: "How do I get the tracker after I pay?",
+      answer:
+        "It is an instant download from Etsy, straight after purchase. You get the XLSX file to keep, and you can download it again from your Etsy account at any time.",
+    },
+    {
+      question: "Who is the tracker made for?",
+      answer:
+        "Sole traders and small crews who quote jobs and want to know what each job actually made. If you already run accounting software with job costing built in, you do not need it. If your quotes live in a sent folder and your costs in a shoebox, it was built for you.",
+    },
+    GUARANTEE_FAQ,
   ],
 };
 
@@ -121,6 +145,7 @@ export const airbnbWelcomeBookSample: FreeSamplePage = {
     "A welcome book fixes the loop when it is written the way a good host talks: warm first, clear second. Below is one complete page of the Airbnb Welcome Book Template, the house rules page, exactly as it ships. Swap the bracketed words for your own details and it is ready to use today.",
   ],
   sampleHeading: "Free sample: the house rules page",
+  sampleName: "The house rules page",
   sampleIntro: [
     "Nothing scary, just the few things that keep the house lovely for the next guests, and keep our neighbours happy too. That is the tone of the page, and here it is in full.",
   ],
@@ -180,6 +205,7 @@ export const airbnbWelcomeBookSample: FreeSamplePage = {
     "Editable PowerPoint (PPTX) file that also edits in Canva and Google Slides, plus a print-ready PDF. 12 pages, A4",
   ],
   priceLine: `NZ$29 on Etsy. ${SALE_LINE}.`,
+  priceShort: "NZ$29 on Etsy",
   offerLinks: [
     {
       label: "Get the full welcome book on Etsy",
@@ -202,6 +228,17 @@ export const airbnbWelcomeBookSample: FreeSamplePage = {
       answer:
         "Yes. The template never names a platform inside the guest pages. It suits beach houses, city apartments, farm stays, cabins and holiday homes on any platform, or booked direct.",
     },
+    {
+      question: "How do I get the template after I pay?",
+      answer:
+        "It is an instant download from Etsy, straight after purchase. You get the editable PowerPoint file and the print-ready PDF to keep, and you can download them again from your Etsy account at any time.",
+    },
+    {
+      question: "How long does it take to finish the book?",
+      answer:
+        "Most hosts finish it in an afternoon. The words are written for you; your part is swapping the bracketed placeholders for your own details and choosing your photos.",
+    },
+    GUARANTEE_FAQ,
   ],
 };
 
@@ -217,6 +254,7 @@ export const adhdPlannerSample: FreeSamplePage = {
     "This planner is built the other way around. Three priorities a day. Time you can see. A place to park every interrupting thought. Below is the complete daily page, exactly as it ships in the ADHD Planner. Print it, copy it into a notebook, or lay it out in your notes app. It works on its own.",
   ],
   sampleHeading: "Free sample: the daily page",
+  sampleName: "The daily page",
   sampleIntro: [
     "One day. Three things. Every daily page in the planner carries the same layout, and here is every part of it.",
   ],
@@ -284,6 +322,7 @@ export const adhdPlannerSample: FreeSamplePage = {
     "A 24 page printable PDF in A4. Print the pages you need as often as you need them, or use it in GoodNotes or Notability. Undated, so it never expires",
   ],
   priceLine: `NZ$24 on Etsy. ${SALE_LINE}.`,
+  priceShort: "NZ$24 on Etsy",
   offerLinks: [
     {
       label: "Get the full planner on Etsy",
@@ -306,6 +345,17 @@ export const adhdPlannerSample: FreeSamplePage = {
       answer:
         "Both. It is an A4 PDF you can print as often as you like, and it imports into tablet notes apps such as GoodNotes and Notability.",
     },
+    {
+      question: "Who is the planner made for?",
+      answer:
+        "Adults with ADHD who have abandoned planners that punish a missed day. It runs on three priorities a day, time you can see, and a fresh restart on every page. If a detailed hourly schedule already works for you, this one will feel too light.",
+    },
+    {
+      question: "How do I get the planner after I pay?",
+      answer:
+        "It is an instant download from Etsy, straight after purchase. You get the 24 page A4 PDF to keep, ready to print or import into GoodNotes or Notability, and you can download it again from your Etsy account at any time.",
+    },
+    GUARANTEE_FAQ,
   ],
 };
 
@@ -321,6 +371,7 @@ export const chickenEggTrackerSample: FreeSamplePage = {
     "It starts with one honest page: a log of every day's eggs. Below is the Egg Log from the Chicken Flock & Egg Tracker, complete, with the example rows that ship inside the file so you can see exactly how a filled-in week reads.",
   ],
   sampleHeading: "Free sample: the egg log",
+  sampleName: "The egg log",
   sampleIntro: [
     "One row for each day you collect. Type in the eggs collected, any broken or cracked, how many you kept for home, and how many dozen you sold. The income works itself out from your price per dozen.",
   ],
@@ -359,6 +410,7 @@ export const chickenEggTrackerSample: FreeSamplePage = {
     "One XLSX file that works in Google Sheets (free) and Microsoft Excel. Type only in the yellow cells; every grey cell calculates itself",
   ],
   priceLine: `NZ$19 on Etsy. ${SALE_LINE}.`,
+  priceShort: "NZ$19 on Etsy",
   offerLinks: [
     {
       label: "Get the full tracker on Etsy",
@@ -381,6 +433,17 @@ export const chickenEggTrackerSample: FreeSamplePage = {
       answer:
         "The Costs page logs every feed and supply purchase. The Dashboard divides your total costs by the eggs collected, so the cost per egg stays honest instead of hopeful.",
     },
+    {
+      question: "How do I get the tracker after I pay?",
+      answer:
+        "It is an instant download from Etsy, straight after purchase. You get the XLSX file to keep, and you can download it again from your Etsy account at any time.",
+    },
+    {
+      question: "Who is the tracker made for?",
+      answer:
+        "Backyard and small-scale keepers who sell eggs at the gate or give them away, and want to know what each egg costs. It keeps one flock in one file. If you run a commercial laying operation with shed software, you have outgrown it.",
+    },
+    GUARANTEE_FAQ,
   ],
 };
 
@@ -396,6 +459,7 @@ export const cleaningKitSample: FreeSamplePage = {
     "Below is one complete template from the Cleaning Business Template Kit, the Before and After post, exactly as it ships: the layout, the caption written for you, and the tip that comes with it. Fill in three brackets and post it today.",
   ],
   sampleHeading: "Free sample: the Before and After post",
+  sampleName: "The Before and After post template",
   sampleIntro: [
     "Social post template 1 of 6 in the kit. Two photo boxes side by side, labelled BEFORE and AFTER, your own photos dropped in, and this caption underneath, ready to copy.",
   ],
@@ -436,6 +500,7 @@ export const cleaningKitSample: FreeSamplePage = {
     "Editable PowerPoint (PPTX) file that also edits in Canva and Google Slides, plus a print-ready PDF. 11 pages, A4",
   ],
   priceLine: `NZ$29 on Etsy, or US$17 on Gumroad. ${SALE_LINE} on Etsy.`,
+  priceShort: "NZ$29 on Etsy · US$17 on Gumroad",
   offerLinks: [
     {
       label: "Get the full kit on Etsy",
@@ -464,6 +529,17 @@ export const cleaningKitSample: FreeSamplePage = {
       answer:
         "Yes. The kit uses one design system across every page, deep teal and aqua on warm cream, and you can change it to your brand colour in a couple of clicks.",
     },
+    {
+      question: "How do I get the kit after I pay?",
+      answer:
+        "It is an instant download from Etsy or Gumroad, straight after purchase. You get the editable PowerPoint file and the print-ready PDF to keep, and you can download them again from your account on the store you bought from, at any time.",
+    },
+    {
+      question: "Who is the kit made for?",
+      answer:
+        "Solo cleaners and small cleaning teams who do good work and never post it. The pages cover social posts, a price list, a booking confirmation and a thank you card. If you already have a designer on call, you do not need it.",
+    },
+    GUARANTEE_FAQ,
   ],
 };
 
@@ -480,6 +556,7 @@ export const gbpKitSample: FreeSamplePage = {
     "Below is one complete template from the Google Business Profile Template Kit, the trades and home services description, exactly as it ships. Fill in the brackets with your own details and paste it into your profile today. It is counted to fit Google's 750 character limit, with room to spare once your own words go in.",
   ],
   sampleHeading: "Free sample: the trades and home services description template",
+  sampleName: "The trades and home services description template",
   sampleIntro: [
     "Template 1 of 6 in the kit. Every word in [square brackets] is a placeholder waiting for your details. The count under the template is the count as written, brackets included.",
   ],
@@ -515,6 +592,7 @@ export const gbpKitSample: FreeSamplePage = {
     "An 11 page PDF, ready to print or keep open beside you while you work through the profile",
   ],
   priceLine: `US$17 on Gumroad, or NZ$29 on Etsy. ${SALE_LINE} on Etsy.`,
+  priceShort: "US$17 on Gumroad · NZ$29 on Etsy",
   offerLinks: [
     {
       label: "Get the full kit on Gumroad",
@@ -543,6 +621,17 @@ export const gbpKitSample: FreeSamplePage = {
       answer:
         "Use the template closest to your business, or take the kit: it holds templates for food and hospitality, beauty, wellness and fitness, retail, property and events, and pet and care services, each written for the way those customers search.",
     },
+    {
+      question: "How do I get the kit after I pay?",
+      answer:
+        "It is an instant download from Gumroad or Etsy, straight after purchase. You get the 11 page PDF to keep, and you can download it again from your account on the store you bought from, at any time.",
+    },
+    {
+      question: "Who is the kit made for?",
+      answer:
+        "Any local business whose Google Business Profile sits half finished: trades, food and hospitality, beauty, wellness and fitness, retail, property and events, and pet and care services. If your profile is complete, current and bringing in calls, you have already done what the kit walks you through.",
+    },
+    GUARANTEE_FAQ,
   ],
 };
 

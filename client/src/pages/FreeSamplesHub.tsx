@@ -1,3 +1,4 @@
+import AvatarAdVideo from "@/components/AvatarAdVideo";
 import SiteFooter from "@/components/SiteFooter";
 import SiteHeader from "@/components/SiteHeader";
 import { Button } from "@/components/ui/button";
@@ -57,6 +58,23 @@ export default function FreeSamplesHub() {
             <p className="mt-6 text-lg font-semibold leading-8">
               No email, no signup, no card. The samples are the sales pitch.
             </p>
+          </div>
+        </section>
+
+        <section className="pb-16 md:pb-20">
+          <div className="container max-w-3xl">
+            <div className="rounded-3xl border border-border bg-muted/20 px-6 py-7 sm:px-8">
+              <h2 className="font-display text-2xl font-bold">
+                See it work first
+              </h2>
+              <p className="mt-3 leading-7 text-muted-foreground">
+                One photo of your finished job becomes a Facebook post. Watch
+                it happen:
+              </p>
+              <div className="mx-auto mt-6 w-full max-w-[260px]">
+                <AvatarAdVideo />
+              </div>
+            </div>
           </div>
         </section>
 

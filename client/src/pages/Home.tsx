@@ -3,6 +3,7 @@ import { useAuth } from "@/_core/hooks/useAuth";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
 import OfferBanner from "@/components/OfferBanner";
+import AvatarAdVideo from "@/components/AvatarAdVideo";
 import PricingCards from "@/components/PricingCards";
 import SiteFooter from "@/components/SiteFooter";
 import SiteHeader from "@/components/SiteHeader";
@@ -256,6 +257,29 @@ export default function Home() {
                 without your approval
               </p>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Avatar ad video */}
+      <section
+        aria-labelledby="avatar-ad-heading"
+        className="border-t border-border/60 py-16 md:py-20"
+      >
+        <div className="container">
+          <div className="mx-auto max-w-2xl text-center">
+            <h2
+              id="avatar-ad-heading"
+              className="font-display text-3xl font-bold sm:text-4xl"
+            >
+              See it in action
+            </h2>
+            <p className="mt-4 text-base leading-7 text-muted-foreground">
+              One photo of your finished job becomes a Facebook post.
+            </p>
+          </div>
+          <div className="mx-auto mt-10 w-full max-w-[260px]">
+            <AvatarAdVideo />
           </div>
         </div>
       </section>

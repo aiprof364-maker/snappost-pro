@@ -1,7 +1,7 @@
 import { Play } from "lucide-react";
 import { useState } from "react";
 
-const VIDEO_ID = "TMHhBvLe9p4";
+const VIDEO_ID = "XU05jQpzPy4";
 const VIDEO_TITLE =
   "SnapPost Pro — Turn One Photo of Your Finished Job Into a Facebook Post";
 const THUMBNAIL_URL = `https://i.ytimg.com/vi/${VIDEO_ID}/oar2.jpg`;

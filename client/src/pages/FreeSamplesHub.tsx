@@ -72,7 +72,10 @@ export default function FreeSamplesHub() {
                 it happen:
               </p>
               <div className="mx-auto mt-6 w-full max-w-[260px]">
-                <AvatarAdVideo />
+                <AvatarAdVideo
+                  videoId="W-Yqaj6U4Rc"
+                  videoTitle="Word-of-Mouth Dave, Ep.1: The Camera Roll Funeral"
+                />
               </div>
             </div>
           </div>
@@ -151,3 +154,4 @@ export default function FreeSamplesHub() {
     </div>
   );
 }
+

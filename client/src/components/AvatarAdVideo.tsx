@@ -4,12 +4,20 @@ import { useState } from "react";
 const VIDEO_ID = "XU05jQpzPy4";
 const VIDEO_TITLE =
   "SnapPost Pro — Turn One Photo of Your Finished Job Into a Facebook Post";
-const THUMBNAIL_URL = `https://i.ytimg.com/vi/${VIDEO_ID}/oar2.jpg`;
-const EMBED_URL = `https://www.youtube-nocookie.com/embed/${VIDEO_ID}`;
-const WATCH_URL = `https://www.youtube.com/watch?v=${VIDEO_ID}`;
 
-export default function AvatarAdVideo() {
+interface AvatarAdVideoProps {
+  videoId?: string;
+  videoTitle?: string;
+}
+
+export default function AvatarAdVideo({
+  videoId = VIDEO_ID,
+  videoTitle = VIDEO_TITLE,
+}: AvatarAdVideoProps) {
   const [active, setActive] = useState(false);
+  const thumbnailUrl = `https://i.ytimg.com/vi/${videoId}/oar2.jpg`;
+  const embedUrl = `https://www.youtube-nocookie.com/embed/${videoId}`;
+  const watchUrl = `https://www.youtube.com/watch?v=${videoId}`;
 
   return (
     <figure className="flex h-full flex-col">
@@ -17,8 +25,8 @@ export default function AvatarAdVideo() {
         {active ? (
           <iframe
             className="absolute inset-0 h-full w-full border-0"
-            src={`${EMBED_URL}?autoplay=1`}
-            title={VIDEO_TITLE}
+            src={`${embedUrl}?autoplay=1`}
+            title={videoTitle}
             loading="lazy"
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
             allowFullScreen
@@ -26,16 +34,16 @@ export default function AvatarAdVideo() {
           />
         ) : (
           <a
-            href={WATCH_URL}
+            href={watchUrl}
             onClick={event => {
               event.preventDefault();
               setActive(true);
             }}
-            aria-label={`Play video: ${VIDEO_TITLE}`}
+            aria-label={`Play video: ${videoTitle}`}
             className="group absolute inset-0 block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
           >
             <img
-              src={THUMBNAIL_URL}
+              src={thumbnailUrl}
               alt=""
               width={1080}
               height={1920}

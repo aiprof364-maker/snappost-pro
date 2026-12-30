@@ -1,3 +1,7 @@
+import {
+  EmailResultGate,
+  useEmailUnlock,
+} from "@/components/EmailCapture";
 import SiteFooter from "@/components/SiteFooter";
 import SiteHeader from "@/components/SiteHeader";
 import {
@@ -26,7 +30,7 @@ import { toast } from "sonner";
 const PAGE_TITLE =
   "Free Google Business Profile Description Generator | SnapPost Pro";
 const PAGE_DESCRIPTION =
-  "Pick your business type, fill in your details and get one finished Google Business Profile description inside Google's 750 character limit. Free, no signup, no email.";
+  "Pick your business type, fill in your details and get one finished Google Business Profile description inside Google's 750 character limit. Free to use: an email reveals your finished description.";
 const PAGE_PATH = "/free-google-business-description-generator";
 
 const KIT_PRODUCT_URL = "https://creativeassetslab.gumroad.com/l/mpvycn";
@@ -36,7 +40,7 @@ const FAQS: readonly TradeFaq[] = [
   {
     question: "Is this description generator really free?",
     answer:
-      "Yes. It runs in your browser from the same templates used in the Google Business Profile Template Kit, so there is no account, no email address and no card involved. The free tool writes one description. The kit holds all six trade templates and the rest of the profile system.",
+      "Yes. It runs in your browser from the same templates used in the Google Business Profile Template Kit, so there is no account and no card involved. We ask for your email to reveal the finished description, and we send one practical tip a week to that address. Every email carries a one-click unsubscribe. The free tool writes one description. The kit holds all six trade templates and the rest of the profile system.",
   },
   {
     question: "Why does the character count matter?",
@@ -80,6 +84,7 @@ export default function FreeGbpDescriptionGenerator() {
   const [standout, setStandout] = useState("");
   const [description, setDescription] = useState("");
   const [copied, setCopied] = useState(false);
+  const { unlocked, unlock } = useEmailUnlock();
 
   const activeCategory = GBP_CATEGORIES.find(entry => entry.id === category);
 
@@ -188,8 +193,9 @@ export default function FreeGbpDescriptionGenerator() {
               one finished description that fits Google's 750 character limit.
             </p>
             <p className="mt-4 text-lg leading-8 text-muted-foreground">
-              No signup, no email, no card. The generator runs in your browser,
-              and the description is yours to keep.
+              No account, no card. The generator runs in your browser.
+              Enter your email to reveal the finished description, and it is
+              yours to keep.
             </p>
 
             <div className="mt-10 rounded-3xl border border-border bg-card p-6 shadow-sm sm:p-8">
@@ -375,7 +381,15 @@ export default function FreeGbpDescriptionGenerator() {
                 <PenLine className="h-5 w-5" /> Generate my description
               </Button>
 
-              {description ? (
+              {description && !unlocked ? (
+                <EmailResultGate
+                  readyHeading="Your description is ready"
+                  revealLabel="Reveal my description"
+                  onUnlock={unlock}
+                />
+              ) : null}
+
+              {description && unlocked ? (
                 <div className="mt-8">
                   <div className="rounded-2xl border border-border bg-muted/30 p-5">
                     <p className="leading-7 text-foreground/90">{description}</p>

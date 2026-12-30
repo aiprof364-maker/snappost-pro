@@ -1,4 +1,5 @@
 import AvatarAdVideo from "@/components/AvatarAdVideo";
+import { EmailCaptureForm } from "@/components/EmailCapture";
 import SiteFooter from "@/components/SiteFooter";
 import SiteHeader from "@/components/SiteHeader";
 import { Button } from "@/components/ui/button";
@@ -77,6 +78,33 @@ export default function FreeSamplesHub() {
                   videoTitle="Word-of-Mouth Dave, Ep.1: The Camera Roll Funeral"
                 />
               </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="pb-16 md:pb-20">
+          <div className="container max-w-3xl">
+            <div className="rounded-3xl border border-border bg-muted/20 px-6 py-7 sm:px-8">
+              <h2 className="font-display text-2xl font-bold">
+                Dave's weekly tips for owners
+              </h2>
+              <p className="mt-3 leading-7 text-muted-foreground">
+                I am Dave. Forty years building decks, and for most of that
+                time my finished jobs sat in my camera roll where nobody
+                could see them. Once a week I send one short email with the
+                marketing lesson I wish someone had sent me, plus first word
+                when a new free template lands. The samples on this page stay
+                free either way. This is just the email.
+              </p>
+              <div className="mt-5">
+                <EmailCaptureForm
+                  buttonLabel="Send me the tips"
+                  inputId="hub-tips-email"
+                />
+              </div>
+              <p className="mt-4 text-sm text-muted-foreground">
+                Free. No spam. Every email carries a one-click unsubscribe.
+              </p>
             </div>
           </div>
         </section>

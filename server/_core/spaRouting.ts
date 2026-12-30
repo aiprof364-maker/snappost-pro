@@ -61,6 +61,7 @@ export const KNOWN_CLIENT_PATHS: readonly string[] = [
   "/free-samples/chicken-egg-tracker",
   "/free-samples/cleaning-business-kit",
   "/free-samples/google-business-profile-kit",
+  "/free-samples/salon-and-beauty-business-kit",
   "/privacy",
   "/terms",
   "/data-deletion",

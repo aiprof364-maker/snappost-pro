@@ -1,3 +1,7 @@
+import {
+  EmailResultGate,
+  useEmailUnlock,
+} from "@/components/EmailCapture";
 import SiteFooter from "@/components/SiteFooter";
 import SiteHeader from "@/components/SiteHeader";
 import {
@@ -22,7 +26,7 @@ import { toast } from "sonner";
 
 const PAGE_TITLE = "Free Google Review Link Generator | SnapPost Pro";
 const PAGE_DESCRIPTION =
-  "Paste your Google Place ID and get your Google review link in Google's standard format, plus a ready-to-send message that asks for the review. Free, no signup, no email.";
+  "Paste your Google Place ID and get your Google review link in Google's standard format, plus a ready-to-send message that asks for the review. Free to use: an email reveals your finished link and message.";
 const PAGE_PATH = "/free-google-review-link-generator";
 
 const PLACE_ID_FINDER_URL =
@@ -35,7 +39,7 @@ const FAQS: readonly TradeFaq[] = [
   {
     question: "Is this review link generator really free?",
     answer:
-      "Yes. It runs in your browser and builds your link in Google's standard format, so there is no account, no email address and no card involved. The link and the ask message are yours to keep. The paid Review Request Pack holds the full set of scripts and templates around them.",
+      "Yes. It runs in your browser and builds your link in Google's standard format, so there is no account and no card involved. We ask for your email to reveal the finished link and message, and we send one practical tip a week to that address. Every email carries a one-click unsubscribe. The link and the ask message are yours to keep. The paid Review Request Pack holds the full set of scripts and templates around them.",
   },
   {
     question: "What is a Place ID?",
@@ -83,6 +87,7 @@ export default function FreeReviewLinkGenerator() {
   const [result, setResult] = useState<ReviewResult | null>(null);
   const [copiedLink, setCopiedLink] = useState(false);
   const [copiedMessage, setCopiedMessage] = useState(false);
+  const { unlocked, unlock } = useEmailUnlock();
 
   const buildResult = (nextPlaceId: string, nextName: string) => {
     setResult({
@@ -148,8 +153,9 @@ export default function FreeReviewLinkGenerator() {
               that asks for the review with the link already in it.
             </p>
             <p className="mt-4 text-lg leading-8 text-muted-foreground">
-              No signup, no email, no card. The generator runs in your
-              browser, and the link is yours to keep.
+              No account, no card. The generator runs in your
+              browser. Enter your email to reveal your link and message, and
+              they are yours to keep.
             </p>
 
             <div className="mt-10 rounded-3xl border border-border bg-card p-6 shadow-sm sm:p-8">
@@ -213,7 +219,15 @@ export default function FreeReviewLinkGenerator() {
                 <Link2 className="h-5 w-5" /> Build my review link
               </Button>
 
-              {result ? (
+              {result && !unlocked ? (
+                <EmailResultGate
+                  readyHeading="Your review link and message are ready"
+                  revealLabel="Reveal my link and message"
+                  onUnlock={unlock}
+                />
+              ) : null}
+
+              {result && unlocked ? (
                 <div className="mt-8 space-y-6">
                   <div>
                     <p className="text-sm font-medium">Your review link</p>

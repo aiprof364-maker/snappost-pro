@@ -1,3 +1,7 @@
+import {
+  EmailResultGate,
+  useEmailUnlock,
+} from "@/components/EmailCapture";
 import SiteFooter from "@/components/SiteFooter";
 import SiteHeader from "@/components/SiteHeader";
 import {
@@ -25,14 +29,14 @@ import { toast } from "sonner";
 const PAGE_TITLE =
   "Free Facebook Caption Generator for Local Businesses | SnapPost Pro";
 const PAGE_DESCRIPTION =
-  "Pick your business type, type one line about the job, pick a tone and get 3 ready-to-use Facebook captions. Free, no signup, no email. Then turn the photo itself into a branded post with SnapPost Pro.";
+  "Pick your business type, type one line about the job, pick a tone and get 3 ready-to-use Facebook captions. Free to use: an email reveals your finished captions. Then turn the photo itself into a branded post with SnapPost Pro.";
 const PAGE_PATH = "/free-caption-generator";
 
 const FAQS: readonly TradeFaq[] = [
   {
     question: "Is this caption generator really free?",
     answer:
-      "Yes. It runs in your browser from a set of caption templates, so there is no account, no email address and no card involved. Use it as often as you like.",
+      "Yes. It runs in your browser from a set of caption templates, so there is no account and no card involved. We ask for your email to reveal the finished captions, and we send one practical tip a week to that address. Every email carries a one-click unsubscribe. Use the tool as often as you like.",
   },
   {
     question: "How is this different from SnapPost Pro?",
@@ -68,6 +72,7 @@ export default function FreeCaptionGenerator() {
   const [detail, setDetail] = useState("");
   const [captions, setCaptions] = useState<string[]>([]);
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
+  const { unlocked, unlock } = useEmailUnlock();
 
   const activeType = CAPTION_BUSINESS_TYPES.find(
     entry => entry.id === businessType
@@ -112,8 +117,9 @@ export default function FreeCaptionGenerator() {
               today.
             </p>
             <p className="mt-4 text-lg leading-8 text-muted-foreground">
-              No signup, no email, no card. The generator runs in your browser,
-              and the captions are yours to keep.
+              No account, no card. The generator runs in your browser.
+              Enter your email to reveal the finished captions, and they are
+              yours to keep.
             </p>
 
             <div className="mt-10 rounded-3xl border border-border bg-card p-6 shadow-sm sm:p-8">
@@ -183,7 +189,15 @@ export default function FreeCaptionGenerator() {
                 <PenLine className="h-5 w-5" /> Generate 3 captions
               </Button>
 
-              {captions.length > 0 ? (
+              {captions.length > 0 && !unlocked ? (
+                <EmailResultGate
+                  readyHeading="Your 3 captions are ready"
+                  revealLabel="Reveal my captions"
+                  onUnlock={unlock}
+                />
+              ) : null}
+
+              {captions.length > 0 && unlocked ? (
                 <div className="mt-8 space-y-4">
                   {captions.map((caption, index) => (
                     <div

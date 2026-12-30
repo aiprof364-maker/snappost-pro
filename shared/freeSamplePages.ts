@@ -689,6 +689,91 @@ export const gbpKitSample: FreeSamplePage = {
   ],
 };
 
+export const salonBeautyKitSample: FreeSamplePage = {
+  title:
+    "Free Sample: Client Record Card and Booking Policy From the Salon and Beauty Business Kit | SnapPost Pro",
+  description:
+    "Two pages of the Salon and Beauty Business Kit, free: the client record card and the booking policy page, the two pages that end the most arguments in a salon. Enter your email and the sample PDF is yours.",
+  path: "/free-samples/salon-and-beauty-business-kit",
+  h1: "The client records and policies behind a fully booked chair",
+  hook: "The client record card and booking policy page from the Salon and Beauty Business Kit, free from Paula at The Copper Comb.",
+  problem: [
+    "Clients come back to the stylist who remembers: their formula, their last cut, what they said about the wedding in March. And the deposit arguments, the no-shows, the \"I did not know\" cancellations: those end when the policy was sent before the booking, not explained after it.",
+    "Paula has run The Copper Comb for nineteen years. Four chairs, two wash stations, one apprentice who cannot find a broom, and an empty chair called Kevin who only works Tuesdays. The paperwork in this kit is the paperwork Paula wishes someone had handed her in year three, when her client records were a shoebox and her booking policy was whatever she could remember saying out loud.",
+  ],
+  sampleHeading: "Free sample: the client record card and booking policy",
+  sampleName: "The client record card and booking policy page",
+  sampleIntro: [
+    "Two pages from the kit, free as a PDF: the client record card (service and formula history for every client, on one card) and the booking policy page (deposits, cancellations, late arrivals and no-shows in plain words you can send at booking time). Enter your email on the page and the download appears. Paula will also send you the Sunday Night Reset, her weekly note for salon owners. No noise, unsubscribe any time.",
+  ],
+  sample: [
+    {
+      heading: "The client record card",
+      items: [
+        { lead: "Client details:", text: "name, phone, email, first visit date, and how they found you." },
+        { lead: "Allergies and sensitivities:", text: "pulled from the patch test record, on the card where you will see it before every service." },
+        { lead: "Service history:", text: "one row per visit: date, service, formula, products or design used, and price." },
+        { lead: "Preferences and notes:", text: "likes, dislikes, and the life events worth remembering at the next visit." },
+      ],
+    },
+    {
+      heading: "The booking policy page",
+      items: [
+        { lead: "Booking deposits:", text: "appointments over a set length are held with a deposit, taken off the bill on the day, and not refunded for no-shows or late cancellations." },
+        { lead: "Cancelling or moving:", text: "move or cancel ahead of the notice window and the deposit carries over once; inside it, the deposit is used, because that slot usually cannot be refilled." },
+        { lead: "Running late:", text: "past the late limit the service may be shortened or rebooked, so the next client is not kept waiting." },
+        { lead: "No-shows:", text: "two no-shows and future bookings need full payment up front." },
+      ],
+    },
+  ],
+  sampleNote:
+    "The figures in square brackets on the policy page are yours to set: the deposit amount, the notice window and the late limit that suit your salon.",
+  kitName: "Salon and Beauty Business Kit",
+  kitInside: [
+    "Client record card with service and formula history",
+    "Consultation form, consent and waiver, patch test record",
+    "Price list template and a plain-words booking policy page",
+    "Aftercare cards for hair colour, nails and lashes, plus a rebooking and review card",
+    "Appointment and income tracker spreadsheet",
+  ],
+  priceLine: `NZ$29 on Etsy. ${SALE_LINE}.`,
+  priceShort: "NZ$29 on Etsy",
+  offerLinks: [
+    {
+      label: "Get the full kit on Etsy",
+      href: "https://www.etsy.com/listing/4651824789",
+    },
+  ],
+  faqs: [
+    {
+      question: "Is the free sample the real thing?",
+      answer:
+        "Yes. The two pages in the sample PDF are pages of the kit exactly as it ships: the client record card and the booking policy page. The full kit adds the consultation form, consent and waiver, patch test record, price list, aftercare cards and the tracker around them.",
+    },
+    {
+      question: "Why does this sample ask for an email?",
+      answer:
+        "The sample is a PDF file rather than a page of text, so the email is how it is handed over: enter it and the download appears straight away. The same signup puts you on Paula's Sunday Night Reset, her weekly note for salon owners. Every email carries a one-click unsubscribe.",
+    },
+    {
+      question: "What do I need to use the kit?",
+      answer:
+        "The forms are a print-ready PDF: print them and fill them in by hand, or fill them in on screen. The tracker is a spreadsheet that works in Google Sheets (free) and Microsoft Excel. There is no app and no subscription.",
+    },
+    {
+      question: "How do I get the kit after I pay?",
+      answer:
+        "It is an instant download from Etsy, straight after purchase. You get the PDF and the spreadsheet to keep, and you can download them again from your Etsy account at any time.",
+    },
+    {
+      question: "Who is the kit made for?",
+      answer:
+        "Salon owners, chair renters and home-based beauty businesses taking their own bookings: hair, nails, lashes and beauty. If your client records live in a shoebox and your policies live in your head, it was built for you.",
+    },
+    GUARANTEE_FAQ,
+  ],
+};
+
 export const FREE_SAMPLE_PAGES: readonly FreeSamplePage[] = [
   tradieTrackerSample,
   airbnbWelcomeBookSample,
@@ -696,6 +781,7 @@ export const FREE_SAMPLE_PAGES: readonly FreeSamplePage[] = [
   chickenEggTrackerSample,
   cleaningKitSample,
   gbpKitSample,
+  salonBeautyKitSample,
 ];
 
 export const FREE_SAMPLES_HUB_PATH = "/free-samples";

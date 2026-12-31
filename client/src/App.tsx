@@ -66,6 +66,7 @@ const FreeSampleCleaningKit = lazy(
 );
 const FreeSampleGbpKit = lazy(() => import("./pages/FreeSampleGbpKit"));
 const SalonBeautyKitPage = lazy(() => import("./pages/SalonBeautyKitPage"));
+const MeetDavePaulaPage = lazy(() => import("./pages/MeetDavePaulaPage"));
 const Terms = lazy(() => import("./pages/Terms"));
 const DataDeletion = lazy(() => import("./pages/DataDeletion"));
 const NotFound = lazy(() => import("./pages/NotFound"));
@@ -170,6 +171,10 @@ function Router() {
         <Route
           path={"/free-samples/salon-and-beauty-business-kit"}
           component={SalonBeautyKitPage}
+        />
+        <Route
+          path={"/meet-dave-and-paula"}
+          component={MeetDavePaulaPage}
         />
         <Route path={"/privacy"} component={Privacy} />
         <Route path={"/terms"} component={Terms} />

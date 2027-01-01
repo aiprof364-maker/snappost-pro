@@ -15,6 +15,7 @@ import {
 import { checkoutStartedTrialOrPaidPlan } from "./trialEligibility";
 import { entitlementFromSubscription, getStripe } from "./stripe";
 import { getSessionUser } from "./auth";
+import { verifyFacebookOAuthState } from "./facebookOAuthState";
 import { queueAccountEmail } from "./accountEmailAutomation";
 import { promotionCodeUsedOnCheckout } from "./promotionCodes";
 import { onReferralInvoicePaid, settleQualifiedCredits } from "./referrals";
@@ -45,22 +46,26 @@ export function registerIntegrationRoutes(app: Express) {
     const state = getQueryParam(req, "state");
     const error = getQueryParam(req, "error");
 
-    // state = "<userId>:<origin>"
-    const origin = state?.split(":").slice(1).join(":") || "";
-    const dashboard = `${origin || ""}/dashboard`;
+    // The state is signed when the signed-in user starts the connection and
+    // binds the attempt to that user and to an allowed origin. Anything
+    // unsigned, expired, or foreign is rejected and the redirect falls back
+    // to the canonical site origin, never to a value from the request.
+    const verifiedState = state ? verifyFacebookOAuthState(state) : null;
+    const origin = verifiedState?.origin || "";
+    const dashboard = `${origin || "https://snappostpro.com"}/dashboard`;
 
     if (error) {
       res.redirect(302, `${dashboard}?facebook=denied`);
       return;
     }
-    if (!code || !state) {
+    if (!code || !state || !verifiedState) {
       res.redirect(302, `${dashboard}?facebook=error`);
       return;
     }
 
     try {
       const userId = await resolveUserId(req);
-      if (!userId) {
+      if (!userId || verifiedState.userId !== userId) {
         res.redirect(302, `${dashboard}?facebook=session`);
         return;
       }

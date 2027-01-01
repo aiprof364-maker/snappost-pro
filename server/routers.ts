@@ -1211,8 +1211,16 @@ export const appRouter = router({
           });
         }
         const { buildFacebookAuthUrl } = await import("./facebook");
+        const { createFacebookOAuthState, isAllowedFacebookOAuthOrigin } =
+          await import("./facebookOAuthState");
+        if (!isAllowedFacebookOAuthOrigin(input.origin)) {
+          throw new TRPCError({
+            code: "BAD_REQUEST",
+            message: "Unsupported origin for the Facebook connection.",
+          });
+        }
         const redirectUri = `${input.origin}/api/facebook/callback`;
-        const state = `${ctx.user.id}:${input.origin}`;
+        const state = createFacebookOAuthState(ctx.user.id, input.origin);
         await logConversionEvent(ctx.user.id, "facebook_connection_clicked");
         return { url: buildFacebookAuthUrl(redirectUri, state) };
       }),

@@ -183,6 +183,9 @@ export default function Home() {
           }}
         />
         <div className="container pb-3 pt-4 sm:pb-3 sm:pt-5 md:pb-3 md:pt-6">
+          <div className="mx-auto mb-5 w-full max-w-[240px]">
+            <AvatarAdVideo />
+          </div>
           <p className="font-display mx-auto mb-4 max-w-3xl rounded-2xl border border-primary/20 bg-primary/5 px-4 py-3 text-center text-xl font-bold leading-tight text-foreground sm:px-6 sm:text-2xl">
             Customers can spot stock and AI images. Your real job photos win the
             job.
@@ -257,29 +260,6 @@ export default function Home() {
                 without your approval
               </p>
             </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Avatar ad video */}
-      <section
-        aria-labelledby="avatar-ad-heading"
-        className="border-t border-border/60 py-16 md:py-20"
-      >
-        <div className="container">
-          <div className="mx-auto max-w-2xl text-center">
-            <h2
-              id="avatar-ad-heading"
-              className="font-display text-3xl font-bold sm:text-4xl"
-            >
-              See it in action
-            </h2>
-            <p className="mt-4 text-base leading-7 text-muted-foreground">
-              One photo of your finished job becomes a Facebook post.
-            </p>
-          </div>
-          <div className="mx-auto mt-10 w-full max-w-[260px]">
-            <AvatarAdVideo />
           </div>
         </div>
       </section>
